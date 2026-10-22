@@ -1,7 +1,8 @@
 label-studio project: [digilinka ‐ knihy ‐ VLM](https://label-studio.semant.cz/projects/136/)
 
 Each task shows a title page and the metadata a model (Luna) read from it, as JSON. **Correct the JSON so that it
-says exactly what is printed on the page**, following the field rules below, then set the page status and submit.
+says exactly what is printed on the page**, following the field rules below, then submit. Submitting means you have
+checked the page; whether you changed anything is recorded automatically.
 
 - [The task](#the-task)
 - [Editing the JSON](#editing-the-json)
@@ -12,9 +13,7 @@ says exactly what is printed on the page**, following the field rules below, the
 
 ## The task
 
-- **Page status** (required)
-  - `ok` – nothing changed
-  - `corrected` – you changed something
+- **Flags** – tick only when needed, usually leave both empty:
   - `unsure` – you are not sure about some value (say which in the note)
   - `unusable` – not a title page, no metadata, or unreadable
 - **Hint boxes** on the image show where each value was found in the OCR. The label is the field; click a box to see
