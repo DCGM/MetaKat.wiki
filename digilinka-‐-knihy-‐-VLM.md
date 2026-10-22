@@ -1,5 +1,7 @@
 # Reviewing title-page metadata
 
+label-studio project: [https://label-studio.semant.cz/projects/136/](https://label-studio.semant.cz/projects/136/)
+
 Each task shows a title page and the metadata a model (Luna) read from it, as JSON. **Correct the JSON so that it
 says exactly what is printed on the page**, following the field rules below, then set the page status and submit.
 
