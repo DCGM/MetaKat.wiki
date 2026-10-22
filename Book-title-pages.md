@@ -1,5 +1,3 @@
-# Book title pages
-
 label-studio project: [digilinka ‐ knihy ‐ VLM](https://label-studio.semant.cz/projects/136/)
 
 Each task shows a title page and the metadata a model (Luna) read from it, as JSON. **Correct the JSON so that it
