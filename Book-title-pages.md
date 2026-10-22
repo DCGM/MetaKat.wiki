@@ -42,7 +42,8 @@ checked the page; whether you changed anything is recorded automatically.
 These apply to every field.
 
 1. **Only what is printed on this page.** No values from other pages, from your knowledge or from the online
-   catalogue. Not printed = `null` / `[]`.
+   catalogue. Not printed = `null` / `[]`. (The library record is used only to check the role of a printed agent,
+   see [agents](#agents).)
 2. **Copy exactly as printed** – same spelling, casing, word order, abbreviations, old orthography. Do not correct,
    modernize, expand or translate. Join line breaks with a single space; join a word hyphenated only by the line
    break, but keep hyphens that belong to the word. Text printed s p a c e d out is written normally ("JAN NOVÁK").
@@ -119,7 +120,7 @@ These apply to every field.
 | [`series.seriesEditor`](#series) | Persons who edit or direct the series ("Řídí …", "Rediguje …"), names only. |
 | [`statementOfResponsibility`](#statementofresponsibility) | Every statement naming who made the work, copied WHOLE (role words, titles, descriptions included). |
 | [`agents[]`](#agents) | One object per person or body responsible for the book. |
-| [`agents.role`](#agents) | author, editor, translator, illustrator, photographer, composer, reviewer, issuingBody. |
+| [`agents.role`](#agents) | author, editor, translator, illustrator, photographer, composer, reviewer, issuingBody, other; check against the library record. |
 | [`agents.name`](#agents) | Name as printed (same case and inflection), without role words and academic titles. |
 | [`agents.termsOfAddress`](#agents) | Academic titles and honorifics printed with the name: "Dr.", "Prof.", "CSc." |
 | [`agents.description`](#agents) | Position, profession or affiliation printed with the name, whole. |
@@ -284,7 +285,15 @@ Decide in this order:
   | `composer` | "hudbu složil", "hudba", "nápěvy složil", "komponoval", "Musik von", "vertont von" |
   | `reviewer` | "recenzent", "recenzovali", "lektoroval", "odborný lektor", "posudek" – not an administrative approval |
   | `issuingBody` | an institution responsible for the work, printed as such, usually as a heading without a role word |
+  | `other` | a contribution that fits none of the roles above, e.g. help or assistance with the work ("vydal za pomoci …", "za spolupráce …", "unter Mitwirkung von …") |
 
+  - **Check the role against the library record.** Open the book via *Document online* and compare the person's role
+    in the library's catalogue record (MODS / role, e.g. "other", "contributor") with the one in the JSON; prefer
+    the catalogue's role when the page supports it. The record only helps decide the role of a person printed on
+    the page – it never adds a person or a value that is not printed.
+  - **A role the list does not have** (in the record or on the page – e.g. a commentator, a compiler of an index, a
+    proofreader): use `other`, tick the `unsure` flag and write the role into the note ("role in record: …"), so we
+    can decide whether to add it to the roles used in annotation.
   - A name without a role word outside the imprint: a person is an `author`, an institution an `issuingBody`. A name
     without a role word in the imprint is the publisher.
   - `issuingBody`: the body with its subordinate units is one name, line breaks merged ("UNIVERZITA KARLOVA V PRAZE
