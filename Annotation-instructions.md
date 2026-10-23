@@ -4,3 +4,4 @@ in the task's instructions (the info button in the labeling view).
 | Task | What you do |
 |---|---|
 | [[Book title pages]] | Check and correct the bibliographic metadata a model read from a book's title page (JSON), using the page image and the OCR hints. |
+| [[Article title pages]] | Check and correct the metadata a model read from the first page of a journal article or review (JSON: one item per study or review), using the page image and the OCR hints. |
