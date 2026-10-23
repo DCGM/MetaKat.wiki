@@ -1,4 +1,4 @@
-label-studio project: [[digilinka - periodika - VLM](https://label-studio.semant.cz/projects/140)]
+label-studio project: [digilinka - periodika - VLM](https://label-studio.semant.cz/projects/140)
 
 Each task shows a title page and the metadata a model (Luna) read from it, as JSON. **Correct the JSON so that it
 says exactly what is printed on the page**, following the field rules below, then submit. Submitting means you have
