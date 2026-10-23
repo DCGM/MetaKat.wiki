@@ -14,9 +14,13 @@ checked the page; whether you changed anything is recorded automatically.
 
 ## The task
 
-- **Flags** – tick only when needed, usually leave both empty:
-  - `unsure` – you are not sure about some value (say which in the note)
-  - `unusable` – not a title page, no metadata, or unreadable
+- **Flag** – choose at most one, and only when needed; usually leave it empty:
+  - `unsure` – the page is corrected, but someone should rather check it: you are not sure about some value (say
+    which in the note).
+  - `reprocess` – the model output is so messy or confused that correcting it by hand would take too long. Submit
+    without correcting; the page will be read again by a larger model and come back for review.
+  - `unusable` – not a valid sample for this dataset (not a title page, no metadata, unreadable); the page is left
+    out of the dataset. Do not correct the JSON.
 - **Hint boxes** on the image show where each value was found in the OCR. The label is the field; click a box to see
   the exact path and value. They are only a help: hide them in the region list (eye icon), all or per label.
   - Black **`unusedText`** boxes are large printed lines that no value came from. Check whether they belong somewhere
@@ -293,7 +297,7 @@ Decide in this order:
     the catalogue's role when the page supports it. The record only helps decide the role of a person printed on
     the page – it never adds a person or a value that is not printed.
   - **A role the list does not have** (in the record or on the page – e.g. a commentator, a compiler of an index, a
-    proofreader): use `other`, tick the `unsure` flag and write the role into the note ("role in record: …"), so we
+    proofreader): use `other`, choose the `unsure` flag and write the role into the note ("role in record: …"), so we
     can decide whether to add it to the roles used in annotation.
   - A name without a role word outside the imprint: a person is an `author`, an institution an `issuingBody`. A name
     without a role word in the imprint is the publisher.
