@@ -1,3 +1,4 @@
 **[[Annotation instructions]]**
 - [[Book title pages]]
+- [[Periodical title pages]]
 - [[Article title pages]]
