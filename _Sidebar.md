@@ -1,7 +1,7 @@
 **[[Annotation instructions]]**
-- [[Book title pages]]
-- [[Book tables of contents]]
-- [[Periodical title pages]]
-- [[Article title pages]]
-- [[Article tables of contents]]
-
+- [[DL - knihy - titulky - VLM]]
+- [[DL - knihy - obsahy - VLM]]
+- [[DL - perio - titulky - VLM]]
+- [[DL - články - titulky - VLM]]
+- [[DL - články - obsahy - VLM]]
+- [[DL - knihy - kapitoly - VLM]]
