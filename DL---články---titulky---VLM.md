@@ -1,16 +1,232 @@
 **Label Studio:** [DL - články - titulky - VLM - pub](https://label-studio.semant.cz/projects/138/data)
 
+**Jazyk / Language:** [Česky](#cestina) · [English](#english)
+
+<a name="cestina"></a>
+
+# Česky
+
+Každý úkol obsahuje první stránku časopiseckého článku či recenze a metadata, která z ní model (Luna) přečetl,
+ve formátu JSON. **Opravte JSON tak, aby přesně odpovídal tomu, co je na stránce vytištěno**, podle pravidel níže,
+a úkol odešlete. Odesláním potvrzujete kontrolu stránky; případné změny se zaznamenávají automaticky.
+
+- [Úkol](#cs-the-task)
+- [Úprava JSONu](#cs-editing-the-json)
+- [Položky: co se extrahuje](#cs-items-what-is-extracted)
+- [Obecná pravidla](#cs-general-rules)
+- [Rychlý přehled](#cs-quick-reference)
+- [Podrobný popis polí](#cs-fields-in-detail)
+- [Nejčastější chyby modelu](#cs-most-frequent-model-errors)
+
+<a name="cs-the-task"></a>
+
+## Úkol
+
+- **Příznak (Flag)** – vyberte nejvýše jeden, pouze když je potřeba; obvykle jej nechte prázdný:
+  - `unsure` – stránka je opravená, ale měl by ji ještě někdo zkontrolovat: nejste si jistí některou hodnotou
+    (uveďte kterou v poznámce).
+  - `reprocess` – výstup je natolik neuspořádaný či zmatený, že by ruční oprava trvala příliš dlouho. Odešlete
+    bez oprav; stránku znovu přečte větší model a vrátí se ke kontrole.
+  - `unusable` – neplatný vzorek (nejde o první stránku článku či recenze, nečitelné); stránka se vyřadí z datasetu.
+    JSON neopravujte. Platná stránka, na níž nezačíná studie ani recenze, není nepoužitelná: opravte ji na `{"items": []}`.
+- **Pomocné rámečky (Hint boxes)** ukazují, kde byla hodnota nalezena v OCR. Štítek označuje pole; kliknutím
+  zobrazíte cestu a hodnotu (`items[1].agents[0].name = …`). Jde jen o pomůcku: skrývejte je ikonou oka v seznamu
+  oblastí, všechny nebo podle štítku.
+  - Černé **`unusedText`** označují výrazné tištěné řádky bez převzaté hodnoty. Ověřte, zda někam nepatří
+    (vynechaný název, podnázev, autor či celá položka). Průběžná záhlaví a názvy časopisů jsou nepoužité správně.
+- **Upozornění (Warnings)** uvádějí hodnoty **nenalezené v OCR** (ověřte tisk i čtení), hodnoty **odlišné od OCR**
+  (nepřečetl je model chybně nebo je „neopravil“?) a **výrazný nepoužitý text**.
+- **Šablony (Templates)** pod editorem: pro novou položku, původce, název či recenzované dílo zkopírujte celý objekt.
+- **Article online** otevře článek (DOI, stránku článku nebo PDF) pro další stránku či lepší obrázek.
+  **Picked as** uvádí, zda byla stránka vybrána jako článek či recenze – jen vodítko, rozhoduje stránka.
+
+<a name="cs-editing-the-json"></a>
+
+## Úprava JSONu
+
+- JSON má podobu `{"items": [ … ]}` – jeden objekt na studii či recenzi začínající na stránce.
+- Zachovejte všechny klíče na místě. Chybějící jednotlivá hodnota je `null` (bez uvozovek), chybějící seznam `[]`.
+  Klíče nikdy nemažte ani nepřidávejte. Celé položky (nebo původce, recenzovaná díla…) přidávejte či mažte jen
+  jako úplné objekty.
+- Text patří do dvojitých uvozovek. Položky seznamu oddělujte čárkami, bez čárky za poslední; objekty oddělujte `}, {`.
+- Rovnou dvojitou uvozovku v hodnotě pište jako `\"`; české „…“ není třeba upravovat.
+- `startPage` je číslo `0` bez uvozovek (index stránky, ne tištěné číslo strany).
+- Export JSON kontroluje. Neplatná stránka se vrátí s chybou a číslem řádku.
+
+<a name="cs-items-what-is-extracted"></a>
+
+## Položky: co se extrahuje
+
+- **Jedna položka pro každou studii a recenzi, která na stránce ZAČÍNÁ**, v pořadí čtení (po sloupcích).
+  - `"genre": "study"` – odborný či vědecký článek, také diskusní příspěvek nebo polemika s vlastní argumentací.
+  - `"genre": "review"` – kritický rozbor konkrétního díla či děl (knihy, sborníku, výstavy…). Text v rozsahu
+    odstavce či více o konkrétním díle, obvykle podepsaný, je recenzí, i když dílo převážně popisuje.
+- **Nejsou položkami** (vynechte): zprávy o událostech, konferencích či institucích (zpráva, kronika), nekrology,
+  medailony a jubilejní texty, několik řádků pouze oznamujících knihu (anotace), rozhovory, úvodníky, obsahy,
+  bibliografie a reklamy.
+- Text, který **začal na předchozí stránce** a zde jen pokračuje či končí, nikdy není položkou – ani pokud je zde
+  jeho podpis, abstrakt či klíčová slova. Text s názvem, nadpisem nebo citací **nahoře** na stránce zde začíná.
+- Více recenzí pod nadpisem „Recenze“ tvoří více položek. Nadpis pouze uvádějící recenze pod ním
+  („Z knižní produkce nakladatelství …“) není názvem a neextrahuje se.
+- Žádná položka → `{"items": []}`.
+
+<a name="cs-general-rules"></a>
+
+## Obecná pravidla
+
+1. **Pouze to, co je vytištěno na této stránce.** Žádné hodnoty z jiných stránek, vlastních znalostí či online
+   záznamu. Není vytištěno = `null` / `[]`.
+2. **Opisujte přesně podle tisku** – hodnotu ze stránky přebíráte, nepřeformulováváte: stejný pravopis, slovosled,
+   zkratky, tiskové chyby a písmo (cyrilice i řečtina zůstávají). Řádky spojujte mezerou, slovo rozdělené jen
+   koncem řádku spojte, skutečné spojovníky zachovejte. Prostrkaný text pište normálně („JAN NOVÁK“).
+   - **Velikost písmen podle obrázku, nikdy OCR.** Plné verzálky zůstávají velké („JANA SKALOVÁ“). Kapitálky podle
+     tvaru písmen: vysoká iniciála velká, menší kapitálka malá („Fei Liao“, „Ivan Foletti“, jsou-li tak vysázeny).
+   - Částečně nejasný text: nejpravděpodobnější viditelné čtení. Nečitelné: `null` nebo vynechat ze seznamu.
+3. **Bez koncové interpunkce**: vynechte závěrečné `.` `,` `:` `;` `/` `=` jen ukončující hodnotu
+   („Kritika v denním tisku.“ → „Kritika v denním tisku“). Tečka zkratky či iniciály („s.“, „pp.“, „a kol.“,
+   „Cutler, D.F.“), „?“ a „!“, uzavírací závorky a uvozovky zůstávají. **Výjimka:** abstrakty, copyright, licence
+   a financování zachovávají koncovou interpunkci.
+4. **Každé pole obsahuje jen vlastní text.** Tištěná čísla stran, název časopisu, čísla ročníků a čísel,
+   telefony a webové adresy nikam nepatří (výjimkou je rubrika v průběžném záhlaví, datum čísla a webová adresa
+   uvnitř licence).
+
+<a name="cs-quick-reference"></a>
+
+## Rychlý přehled
+
+| Pole | Stručně |
+|---|---|
+| `startPage` | Zde vždy `0` (jedna stránka na úkol). |
+| `language` | Kód jazyka hlavního textu (`["cze"]`; český článek s anglickým abstraktem má `["cze"]`). |
+| `genre` | `study` nebo `review`. |
+| `peerReviewStatement` | „Recenzovaný článek“, „Peer-reviewed article“ … podle tisku; nikoli slovo „Recenze“. |
+| `section` | Rubrika nad položkou, jinak nad předchozím textem, jinak v průběžném záhlaví. |
+| `titleInfo[]` | Jeden objekt na jazykovou verzi názvu; `[]` u recenze uvedené pouze citací. |
+| `titleInfo.title` / `subTitle` | Hlavní název / podnázev (za dvojtečkou či oddělený menším písmem). |
+| `titleInfo.partNumber` / `partName` | Jen u článku na pokračování: „Část 2. Výsledky“ → „2“, „Výsledky“. |
+| `agents[]` | Autoři a další původci položky, objekt na osobu/instituci a roli. Recenzent = autor recenze. |
+| `agents.name` | Jméno podle tisku, bez akademických titulů, horních indexů a označení rolí. |
+| `agents.termsOfAddress` | Tituly a hodnosti u jména: `["doc.", "PhDr.", "CSc."]`. |
+| `agents.affiliation` | Celé instituce přiřazené osobě (indexy, rozvržení); bez e-mailu, ORCID a telefonu. |
+| `agents.email` / `orcid` | E-mail / ORCID přiřazené osobě (ORCID bez „https://orcid.org/“). |
+| `etal` | „a kol.“, „et al.“ vytištěné s autory položky. |
+| `authorCipher` | Autor jen iniciálami či šifrou („J. N.“, „-ek-“); pak pro něj nevytvářejte agent. |
+| `abstracts[]` | Každý abstrakt, jeden na jazyk, bez popisku. |
+| `keywords[]` | Každý seznam klíčových slov, jeden na jazyk, rozdělený podle tištěných oddělovačů. |
+| `classification[]` | Kódy MSC, JEL, UDC/MDT… s klasifikačním systémem. |
+| `reviewedWorks[]` | U recenze objekt na recenzované dílo; u studie `[]`. |
+| `reviewedWorks.citation` | Celá citace díla podle tisku až k začátku recenzního textu. |
+| `reviewedWorks.*` | Rozebraná citace: název, původci, etal, publication (místo, nakladatel, rok, vydání), edice, ISBN, rozsah, původní jazyk. |
+| `dateIssued` | Datum čísla časopisu („2/2025“ → „2025“); stejné pro všechny položky na stránce. |
+| `dateReceived` / `dateRevised` / `dateAccepted` / `datePublished` | Označená data podle tisku, bez označení. |
+| `doi` | Vlastní DOI položky od „10.“ dál. |
+| `copyrightStatement` / `licenceStatement` | „© 2023 The Author(s)“ / celá licenční věta. |
+| `fundingStatement` | Celá poznámka s grantem či projektem, bez „Acknowledgements:“. |
+
+<a name="cs-fields-in-detail"></a>
+
+## Podrobný popis polí
+
+<a name="cs-titleinfo"></a>
+
+### titleInfo
+
+- Jeden objekt na jazykovou verzi názvu, v tištěném pořadí, každý s `lang`. Nejde o název časopisu, čísla,
+  rubriky ani edice.
+- **Podnázev** určujte v tomto pořadí: (1) začíná první dvojtečkou za názvem (ne dvojtečkou uvnitř citátu či
+  jména); (2) odděleně vytištěný text menším, slabším či jiným písmem je podnázev; (3) vše ostatní zůstává
+  v názvu – i fráze pokračující za čárkou.
+- **Části** jen u pokračování: „Část 2“, „Part IV“, samotné „IV.“ → `partNumber` bez slova; `partName` jen je-li
+  vytištěn přímo za označením části. „(Pokračování.)“, „(Dokončení.)“ se neextrahují.
+- Recenze s vlastním nadpisem jej má jako název; recenze uvedená jen citací knihy má `"titleInfo": []`.
+
+<a name="cs-agents"></a>
+
+### agents
+
+- Role: `author` (bez označení role; u recenze RECENZENT), `editor` („ed.“, „uspořádal“, „sestavil“, „herausgegeben
+  von“…), `translator`, `illustrator`, `photographer`, `composer`, `issuingBody` (vzácně) a `other` (jen pro anotaci,
+  model ji nepoužívá): příspěvek neodpovídající rolím, např. pomoc či spolupráce („za spolupracovnictví …“,
+  „za spolupráce …“, „unter Mitwirkung von …“).
+  - **Role, kterou seznam neobsahuje**, ale měla by zůstat (komentátor, sestavovatel rejstříku…): použijte `other`,
+    příznak `unsure` a zapište roli do poznámky („role: …“), abychom mohli rozhodnout o jejím doplnění.
+- Typy: `personal`, `corporate` (instituce, rada, pracovní skupina na místě autora), `conference`.
+- Osoba ve dvou rolích = dva objekty. Redaktoři a pracovníci časopisu nikdy nejsou původci; autor předmluvy či
+  sponzor není původcem; instituce pouze jako afiliace není původcem.
+- Jméno recenzenta bývá až v podpisu na KONCI recenze – počítá se, jen když uzavírá TUTO recenzi na této stránce.
+  Podpis nad začátkem recenze patří předchozímu textu. Není vidět → žádný autor.
+- `affiliation`: celý vytištěný údaj (katedra, fakulta, instituce, adresa je-li součástí) u každé přiřazené osoby;
+  instituce nepřiřazená osobě → u všech `[]`.
+- `email`, `orcid`: jen pokud jsou přiřazeny právě jedné osobě; nikdy kontaktní adresa časopisu.
+
+<a name="cs-reviewedworks"></a>
+
+### reviewedWorks
+
+- `citation`: celá citace knihy podle tisku – osoby s rolemi, název, vydání, místo, nakladatel, rok, strany,
+  edice, ISBN, cena, poznámky – až k začátku recenzního textu; bez vlastního názvu recenze a recenzenta.
+  Více svazků rozdělených do objektů dostává každý celou citaci. Kniha jmenovaná pouze v textu recenze → `null`.
+- Rozebraná pole přebírají hodnoty **jen z citace**, nikdy z recenzního textu, bez oddělující interpunkce
+  a úvodních slov („Edice“, „přeložil“, „ISBN“):
+  - `titleInfo` – název a podnázev (v citaci za dvojtečkou nebo za tečkou, pokud stále popisuje dílo);
+    svazek vícesvazkového díla → `partNumber` / `partName`. Svazky s vlastním číslem, rokem či stránkami →
+    jedno recenzované dílo na svazek.
+  - `agents` – autoři, editoři, překladatelé… KNIHY (jména podle tisku, i v genitivu), `etal`.
+  - `publication` – JEDEN objekt: `placeTerm` s vytištěnou předložkou („v Praze“), prvek na místo
+    („Berlin-Stuttgart“ je jedno); `publisher` prvek na nakladatele („Argo/Dokořán“ → dva), místo v názvu
+    nakladatele není místem vydání; `dateIssued`; celé `edition` („2. vyd.“).
+  - `series` – název bez „Edice“; `seriesPartNumber` VČETNĚ slova („sv. 12“).
+  - `isbn` (se spojovníky), `extent` se zkratkou i tečkou („249 s.“), `originalLanguage` jen pokud citace
+    uvádí „z angličtiny přeložil“…
+  - Cena se samostatně neextrahuje.
+
+<a name="cs-section-dates-doi-copyright-licence-funding"></a>
+
+### section, data, DOI, copyright, licence, financování
+
+- `section`: podle tisku; nikdy název časopisu ani žánr („Recenze“ jen je-li vytištěna jako rubrika).
+- `dateIssued`: „č. 2/2025“ → „2025“ (nikdy měsíc); ne rok copyrightu ani datum v DOI.
+- Označená data bez popisku a závorek; samotné „Přijato“ = received, „Přijato k publikaci“ = accepted.
+- `doi`: vytištěné u TÉTO položky (záhlaví, průběžné záhlaví, za posledním odstavcem); ne z literatury či
+  recenzované knihy.
+- Copyright a licence uvedené společně se rozdělí: „© …“ do `copyrightStatement`, licenční věta do `licenceStatement`.
+
+<a name="cs-most-frequent-model-errors"></a>
+
+## Nejčastější chyby modelu
+
+Ze srovnání modelu se silnějším modelem na 100 stránkách:
+
+- **Velikost písmen**: jména a názvy ve verzálkách či kapitálkách zapsané nesprávně (OCR ztrácí velká písmena).
+- **Vynechané údaje**: druhá afiliace, akademické tituly, podpis recenzenta na konci recenze, konec dlouhého názvu,
+  abstrakt či licence – kontrolujte upozornění a nepoužité rámečky.
+- **„Opravování“ tiskových chyb** v citaci knihy (vytištěné „Volsklieder“ → ponechat).
+- **Drobné normalizace**: vynechání tečky v „296 str.“, přidávání spojovníků do ISBN, zápis „1“ místo vytištěného „I“.
+- **Vynechaná recenze nahoře na stránce**, jako by pokračovala z předchozí.
+- **Hodnoty převzaté z recenzního textu** místo citace (edice či podnázev zmíněné jen v textu).
+- **Hranice položek**: sloučené či vynechané krátké recenze, zprávy a oznámení vrácené jako recenze.
+
+---
+
+<a name="english"></a>
+
+# English
+
+[Česky ↑](#cestina)
+
 Each task shows the first page of a journal article or review and the metadata a model (Luna) read from it, as
 JSON. **Correct the JSON so that it says exactly what is printed on the page**, following the field rules below, then
 submit. Submitting means you have checked the page; whether you changed anything is recorded automatically.
 
-- [The task](#the-task)
-- [Editing the JSON](#editing-the-json)
-- [Items: what is extracted](#items-what-is-extracted)
-- [General rules](#general-rules)
-- [Quick reference](#quick-reference)
-- [Fields in detail](#fields-in-detail)
-- [Most frequent model errors](#most-frequent-model-errors)
+- [The task](#en-the-task)
+- [Editing the JSON](#en-editing-the-json)
+- [Items: what is extracted](#en-items-what-is-extracted)
+- [General rules](#en-general-rules)
+- [Quick reference](#en-quick-reference)
+- [Fields in detail](#en-fields-in-detail)
+- [Most frequent model errors](#en-most-frequent-model-errors)
+
+<a name="en-the-task"></a>
 
 ## The task
 
@@ -33,6 +249,8 @@ submit. Submitting means you have checked the page; whether you changed anything
 - **Article online** opens the article (DOI, article page or PDF) when you need the next page or a better image.
   **Picked as** says whether the page was chosen as an article or a review – only a hint, the page decides.
 
+<a name="en-editing-the-json"></a>
+
 ## Editing the JSON
 
 - The JSON is `{"items": [ … ]}` – one object per study or review that begins on the page.
@@ -43,6 +261,8 @@ submit. Submitting means you have checked the page; whether you changed anything
 - A straight double quote inside a value is written as `\"`; Czech quotes „…“ need nothing.
 - `startPage` is the number `0` (the page index, not the printed page number) without quotes.
 - The export checks the JSON. An invalid page comes back to you with the error and its line.
+
+<a name="en-items-what-is-extracted"></a>
 
 ## Items: what is extracted
 
@@ -62,6 +282,8 @@ submit. Submitting means you have checked the page; whether you changed anything
   ("Z knižní produkce nakladatelství …") is not a title and is not extracted.
 - No item at all → `{"items": []}`.
 
+<a name="en-general-rules"></a>
+
 ## General rules
 
 1. **Only what is printed on this page.** No values from other pages, from your knowledge or from the online
@@ -80,6 +302,8 @@ submit. Submitting means you have checked the page; whether you changed anything
 4. **Each field only its own text.** Printed page numbers, the journal's title, volume and issue numbers, phone
    numbers and web addresses belong to no field (except the section in a running head, the issue date, a web address
    inside a licence).
+
+<a name="en-quick-reference"></a>
 
 ## Quick reference
 
@@ -112,7 +336,11 @@ submit. Submitting means you have checked the page; whether you changed anything
 | `copyrightStatement` / `licenceStatement` | "© 2023 The Author(s)" / the licence sentence, whole. |
 | `fundingStatement` | The note naming the grant or project, whole, without "Acknowledgements:". |
 
+<a name="en-fields-in-detail"></a>
+
 ## Fields in detail
+
+<a name="en-titleinfo"></a>
 
 ### titleInfo
 - One object per language version of the title, in the printed order, each with its `lang`. Not the journal's,
@@ -124,6 +352,8 @@ submit. Submitting means you have checked the page; whether you changed anything
   when printed right after the part marker. "(Pokračování.)", "(Dokončení.)" are not extracted.
 - A review with its own heading gets that heading as its title; a review headed only by the citation of the book has
   `"titleInfo": []`.
+
+<a name="en-agents"></a>
 
 ### agents
 - Roles: `author` (no role word; for a review the REVIEWER), `editor` ("ed.", "uspořádal", "sestavil", "herausgegeben
@@ -141,6 +371,8 @@ submit. Submitting means you have checked the page; whether you changed anything
 - `affiliation`: the whole affiliation statement as printed (department, faculty, institution, address when part of
   it) for each linked person; an institution not linked to a person → `[]` for everyone.
 - `email`, `orcid`: only when linked to exactly one person; never a journal's contact address.
+
+<a name="en-reviewedworks"></a>
 
 ### reviewedWorks
 - `citation`: the whole citation of the book as printed – persons with role words, title, edition, place, publisher,
@@ -161,6 +393,8 @@ submit. Submitting means you have checked the page; whether you changed anything
     citation says "z angličtiny přeložil" …
   - The price is not extracted.
 
+<a name="en-section-dates-doi-copyright-licence-funding"></a>
+
 ### section, dates, DOI, copyright, licence, funding
 - `section`: copied as printed; never the journal title or the genre ("Recenze" only when printed as the section).
 - `dateIssued`: "č. 2/2025" → "2025" (never a month); not a copyright year or a date in a DOI.
@@ -169,6 +403,8 @@ submit. Submitting means you have checked the page; whether you changed anything
   reviewed book.
 - Copyright and licence printed together are split: "© …" to `copyrightStatement`, the licence sentence to
   `licenceStatement`.
+
+<a name="en-most-frequent-model-errors"></a>
 
 ## Most frequent model errors
 

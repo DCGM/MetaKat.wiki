@@ -1,16 +1,226 @@
 **Label Studio:** [DL - knihy - kapitoly - VLM - pub](https://label-studio.semant.cz/projects/141/data)
 
+**Jazyk / Language:** [Česky](#cestina) · [English](#english)
+
+<a name="cestina"></a>
+
+# Česky
+
+Každý úkol obsahuje jednu cílovou stránku kapitoly či oddílu a nadpisy, které z ní model (Luna) přečetl, ve formátu
+JSON. **Opravte viditelný obsah dodaných položek tak, aby přesně odpovídal tisku na této stránce**, a úkol odešlete.
+Zachovejte hierarchii a indexy původního obsahu knihy (TOC). Odesláním potvrzujete kontrolu celé stránky,
+i když nebylo třeba nic měnit.
+
+- [Úkol](#cs-the-task)
+- [Úprava JSONu](#cs-editing-the-json)
+- [Obecná pravidla](#cs-general-rules)
+- [Rychlý přehled](#cs-quick-reference)
+- [Podrobný popis polí](#cs-fields-in-detail)
+- [Nejčastější chyby modelu](#cs-most-frequent-model-errors)
+
+<a name="cs-the-task"></a>
+
+## Úkol
+
+- **Příznak (Flag)** – vyberte nejvýše jeden, pouze když je potřeba; obvykle jej nechte prázdný:
+  - `unsure` – stránka je opravená, ale hodnota, funkce nadpisu či přiřazení k dodané položce obsahu potřebuje
+    další kontrolu. Uveďte konkrétní problém v poznámce.
+  - `reprocess` – návrh je příliš zmatený na ruční opravu. Vysvětlete problém a odložte jej k novému zpracování.
+    Samotný příznak nespouští další model.
+  - `unusable` – neplatný vzorek pro tento dataset nebo skutečně nečitelná stránka; vyřaďte z revidovaných dat.
+- **Pomocné rámečky (Hint boxes)** ukazují, kde byly v OCR nalezeny označení kapitoly, číslo části a název.
+  Kliknutím zobrazíte přesnou cestu, např. `entries[0].titleInfo[0].title`. Skrývejte je ikonou oka v seznamu
+  oblastí, všechny či podle štítku. Jde jen o pomůcku: chybějící či chybný rámeček nedokazuje chybu a po změně
+  JSONu se rámečky neaktualizují.
+- **Upozornění (Warnings)** uvádějí hodnoty nenalezené v OCR nebo odlišné od něj. Ověřte obrázek: chybu může mít
+  model i OCR.
+- **Původní návrhy (Original proposals)** pod editorem zobrazují dodané kandidáty z obsahu, včetně položek,
+  které model vynechal. Potvrdíte-li položku na stránce, zkopírujte celý dodaný objekt. Návrhy jsou kontext, ne důkaz.
+- **Odkaz na cílovou stránku** otevře skutečnou stránku v digitální knihovně pro lepší zobrazení. **Odkazy na obsah**
+  otevírají příslušné původní skeny obsahu ve vzestupném pořadí. Slouží k určení totožnosti položky; jejich zněním
+  nepřepisujte odlišný nadpis viditelně vytištěný na cílové stránce.
+
+Tři úkoly mají zpočátku `unsure` a poznámku: možné průběžné záhlaví, incipit písně proti jejímu tištěnému názvu
+a popisek fotografie. Poznámku přečtěte, pokud lze problém vyřešit, příznak zrušte; jinak jej ponechte a poznámku
+upravte pro další kontrolu. Prázdný návrh nedokazuje nepoužitelnost stránky. Chybějící rámečky samy neodůvodňují
+příznak. Nenačte-li se obrázek, použijte knihovní odkaz a problém se zobrazením popište v poznámce.
+
+<a name="cs-editing-the-json"></a>
+
+## Úprava JSONu
+
+- Zachovejte každý klíč v ponechaných položkách. Chybějící jednotlivá hodnota je `null` bez uvozovek, seznam `[]`.
+  Nikdy nepřidávejte nové názvy polí, stavy rozhodnutí, indexy položek, spolehlivost ani geometrii.
+- Text patří do dvojitých uvozovek. Položky seznamu oddělujte čárkami, bez čárky za poslední. Rovnou dvojitou
+  uvozovku uvnitř hodnoty pište jako `\"`; české „…“ a »…« není třeba upravovat.
+- `level` a `tocPage` jsou celá čísla bez uvozovek. `partNumber` je řetězec nebo `null`; pole `ordinal` neexistuje.
+- `entries` obsahuje jen potvrzené dodané položky v pořadí čtení cílové stránky. Nepřítomné odeberte;
+  vynechané obnovujte pouze zkopírováním z původních návrhů. **Zcela nové položky nejsou povoleny.**
+- `kind`, `level` a `tocPage` ponechte beze změny u všech ponechaných či obnovených položek. Při změně pořadí není
+  třeba opravovat žádné odkazy pomocí indexů položek.
+- `pageReference`, `pages` a `titleInfo[].description` se zde nerevidují. Nepřidávejte je ani neopravujte.
+  Zůstávají u příslušné položky a při exportu se obnoví.
+- Export kontroluje syntaxi, duplicitní klíče, schéma revize a převzatá metadata položek. Nelze-li výrazně upravené
+  položky bezpečně přiřadit, skrytá pole vyžadují ruční přiřazení, nikoli odhad. Validace nedokazuje správnost
+  přepisu. Platný JSON s `unsure` se uchovává s poznámkou; `reprocess` a `unusable` se do revidovaného JSONu nezahrnují.
+
+<a name="cs-general-rules"></a>
+
+## Obecná pravidla
+
+Platí pro všechna viditelná pole. Pole převzatá z obsahu jsou výslovnou výjimkou z přepisu této stránky.
+
+1. **Pouze to, co je vytištěno na této stránce.** Obsah určuje kandidáty, cílový obrázek jejich viditelné znění.
+   Nedoplňujte chybějící text z obsahu, samotného OCR, jiných stránek, katalogu či vlastních znalostí. Je-li totožnost
+   položky jasná, ale jednotlivá hodnota chybí či je nečitelná, použijte `null`; nevyřazujte položku jen proto,
+   že na stránce chybí označení uvedené v obsahu.
+2. **Opisujte přesně podle tisku** – pravopis, velikost písmen, slovosled, zkratky, tiskové chyby i historický
+   pravopis. Nemodernizujte, nepřekládejte ani neopravujte knihu. Řádky spojte mezerou, slovo rozdělené pouze
+   sazbou spojte; skutečné spojovníky ponechte. Prostrkaná písmena spojte do slov.
+3. **Velikost písmen čtěte z obrázku.** Plné verzálky zůstávají velké: `LES A VODA` zůstává `LES A VODA`.
+   U kapitálek vysoká iniciála zůstává velká a menší kapitálky se píší malými písmeny; slovo celé v kapitálkách
+   bez vysoké iniciály je malé. Nikdy nepřebírejte velikost písmen z OCR.
+4. **Bez koncové interpunkce v názvech**: vynechte závěrečnou tečku, čárku, dvojtečku, středník, lomítko či rovnítko
+   pouze ukončující či oddělující hodnotu. Vnitřní interpunkci, koncové otazníky/vykřičníky, ohraničující
+   uvozovky/závorky a tečky zkratek/iniciál zachovejte. `designation` má úplnou interpunkci označení.
+5. **Každého dodaného kandidáta kontrolujte na celé stránce.** Nadpis může být uprostřed stránky, ve sloupci či
+   pod ilustrací. Nekončete po první shodě a nespoléhejte na negativní výsledek zarovnání OCR.
+6. **Totožnost kandidáta se nemění.** Název v obsahu může být zkrácený či jinak formulovaný. Posuzujte společně
+   znění, číslování, rozvržení nadpisu a kontext obsahu; přesná shoda názvů není nutná. Jeden tištěný nadpis
+   nepotvrzuje všechny stejně nazvané kandidáty jinde v knize. Nejasné přiřazení označte `unsure`.
+7. **Nadpis musí fungovat jako nadpis.** Zmínka v próze, bibliografická citace v běžném textu, průběžné záhlaví,
+   folio či jiný obsah nejsou úvodním nadpisem kandidáta. Samostatný titul, patitul či podnázev na titulním listu
+   může být platný i bez běžného textu. Neodmítejte jej jen proto, že připomíná titulní stranu knihy.
+   Zachovejte dodanou hierarchii a druh položky.
+8. **Žádné nové položky ani doplňování rodičů.** Ponechte pouze dodané kandidáty potvrzené zde. Nesouvisející
+   viditelný nadpis nepřidávejte; závažné opomenutí popište v poznámce. Nelze-li potvrdit žádného kandidáta,
+   ponechte `entries: []` a zvolte `unsure` pro nejasné přiřazení, nebo `unusable` pro jasně nevhodnou stránku.
+   Neznamená to, že oddíl chybí v celé knize.
+
+<a name="cs-quick-reference"></a>
+
+## Rychlý přehled
+
+| Pole | Stručně |
+|---|---|
+| [`designation`](#cs-designation) | Úplné označení skutečně vytištěné u nadpisu, včetně slov a interpunkce; jinak `null`. |
+| [`partNumber`](#cs-partnumber) | Číselná/písmenná část viditelného označení, bez obecných slov a vnější interpunkce; jinak `null`. |
+| [`titleInfo[]`](#cs-titleinfo-title) | Objekt na každou viditelnou jazykovou verzi, s `title` a `lang`. |
+| [`titleInfo.title`](#cs-titleinfo-title) | Úplný viditelný název a podnázev, bez samostatného označení a folia. |
+| [`titleInfo.lang`](#cs-titleinfolang) | Jazyk viditelného názvu v povoleném ISO 639-2/B kódu; při nejistotě `null`. |
+| [`kind`](#cs-kind-level-tocpage) | Ponechte dodanou hodnotu z obsahu: `item` či `heading`. |
+| [`level`](#cs-kind-level-tocpage) | Ponechte dodanou hloubku hierarchie; nezplošťujte ani nedoplňujte rodiče. |
+| [`tocPage`](#cs-kind-level-tocpage) | Ponechte původní index skenu obsahu od nuly; nikdy číslo cílové stránky. |
+
+<a name="cs-fields-in-detail"></a>
+
+## Podrobný popis polí
+
+<a name="cs-designation"></a>
+
+### designation
+
+- Úplné označení skutečně vytištěné s nadpisem: `Kapitola VIII.`, `II.`, `a)`, `§ 1.`. Zachovejte slova i interpunkci;
+  vynechte název a folio. Není-li označení viditelné/čitelné, `null`.
+- Označení nad názvem patří téže položce. Odlišné řádky či písma nevytvářejí další položku ani rodiče.
+  Chybějící označení nedoplňujte z obsahu.
+- **Známý problém**: jasný název je odmítnut, protože na stránce chybí jeho označení z obsahu. Identifikovanou
+  položku ponechte, případně s `designation: null` a `partNumber: null`.
+
+<a name="cs-partnumber"></a>
+
+### partNumber
+
+- Pouze číselná/písmenná část: `Kapitola VIII.` → `VIII`, `§ 1.` → `1`, `a)` → `a`, `2.3.1` → `2.3.1`,
+  `Kapitola čtvrtá` → `čtvrtá`. Vynechte obecná označovací slova a ohraničující/oddělující interpunkci.
+- Zachovejte římské, arabské, písmenné, složené i slovní tvary. Nepřevádějte, nepřečíslovávejte a neodvozujte
+  ze sousední položky. Rok tvořící součást názvu není automaticky číslem položky.
+- Pouze číslované nadpisy zachovávají viditelné designation/partNumber a `titleInfo: []`, není-li název viditelný.
+  Nevymýšlejte název z obsahu, abyste zaplnili seznam.
+
+<a name="cs-titleinfo-title"></a>
+
+### titleInfo: title
+
+- Úplný viditelný název a podnázev ponechte společně v `title`, včetně vnitřní spojovací interpunkce. Zalomení,
+  dvojtečka ani změna písma nevytvářejí samostatné pole podnázvu či další položku.
+- Vynechte samostatné označení, folio a běžný úvodní text. Synopse kapitol se zde nekontrolují; nedělejte ze
+  synopse, epigrafu či popisku fotografie název jen proto, že je blízko nadpisu.
+- Údaj o odpovědnosti tvořící součást nadpisu zůstává podle konvence knižních obsahů v názvu. Nevytvářejte seznam
+  autorů a nekopírujte jméno pouze z obsahu.
+- Čtěte každý mezilehlý řádek, i drobné osamocené `o` či `a` mezi velkými řádky názvu.
+- Historické a frakturní tvary kontrolujte po písmenech. Zachovejte tištěné `w`, `i/j/y`, diakritiku a zdvojené
+  souhlásky. Dlouhé s přepisujte jako běžné `s`; dvě dlouhá s dávají `ss`. Neměňte potichu `Swět` na `Svět`
+  ani `wíra` na `víra`.
+- Jeden objekt `titleInfo` na jazykovou verzi viditelnou zde, v tištěném pořadí. Nekopírujte překlad pouze
+  z obsahu a nerozdělujte překlady do samostatných kandidátů. Nečitelný název je `null`; přepisujte jen
+  viditelné čtení, chybějící slova nedoplňujte z obsahu.
+- Jasnou tištěnou konvenci opakování rozepište jen tehdy, když je na dodané stránce zřejmá předloha i nahrazovaný
+  úsek. Zachovejte její pravopis a velikost písmen; nevymýšlejte prefix z rodiče v obsahu.
+- **Známé problémy**: zkrácené znění z obsahu místo názvu stránky, vynechaná spojovací slova, modernizovaný
+  historický pravopis či odmítnutý samostatný titul/patitul, protože nemá běžný text.
+
+<a name="cs-titleinfolang"></a>
+
+### titleInfo.lang
+
+- Jazyk viditelného názvu, nikoli odvozený z okolní knihy či obsahu.
+- Povolené ISO 639-2/B kódy, např. `cze`, `slo`, `ger`, `eng`, `fre`, `lat`; `mis` pro určitelný jazyk mimo
+  seznam schématu, `null`, nelze-li určit. Nepoužívejte `ces`, `deu` ani `cs`.
+
+<a name="cs-kind-level-tocpage"></a>
+
+### kind, level, tocPage
+
+- **Všechny tři dodané hodnoty ponechte beze změny.** `kind` a `level` popisují zdrojový obsah, jehož hierarchii
+  z cílové stránky nemusí být možné zjistit. Titulní list neopravňuje k překlasifikování dodané položky.
+- Stránka představuje podmnožinu: může začínat na `level: 2` či hlouběji, vynechávat rodiče nebo mezi ponechanými
+  položkami přeskakovat úrovně. Neuplatňujte pravidlo úplného obsahu začínat na úrovni 1 a zahrnout všechny rodiče.
+- `tocPage` je index původního obrázku obsahu od nuly, na kterém položka začíná. Může být nenulový, i když úkol
+  zobrazuje jedinou cílovou stránku. Při změně pořadí položek se nemění.
+
+<a name="cs-most-frequent-model-errors"></a>
+
+## Nejčastější chyby modelu
+
+Prompt a místní namátkové kontroly určily tyto priority. Nejde o změřené pořadí četnosti chyb v celém datasetu.
+
+1. **Změněný historický pravopis** – `w` změněné na `v`, zkrácené zdvojené souhlásky či modernizovaná diakritika.
+   Obtížná slova nadpisu prohlédněte písmeno po písmenu.
+2. **Vynechaná drobná spojovací slova** – zvlášť osamocená slova mezi velkými řádky. Čtěte celý blok i při
+   vynechaném řádku OCR.
+3. **Chybně odmítnuté titulní listy** – vynechaný dodaný titul, patitul či podnázev, viditelně vytištěný na
+   samostatném listu, protože stránka nevypadá jako začátek kapitoly.
+4. **Kopírované znění obsahu** – zkrácený název, chybějící označení či překlad doplněný z obsahu místo přepisu stránky.
+5. **Záhlaví, próza či popisek přijaté jako nadpis** – ověřte jejich funkci i totožnost dodané položky.
+6. **Vynechané další dodané nadpisy** – prohlédněte všechny kandidáty a celou stránku, ne jen první shodný název.
+7. **Zaměněné opakující se názvy** – jeden nadpis přiřazen více stejně nazvaným položkám bez určení, o kterou jde.
+   Použijte kontext obsahu a číslování; nejasné přiřazení označte příznakem.
+8. **Převzatá velikost písmen z OCR** – snížené plné verzálky či kapitálky zapsané samými velkými písmeny.
+9. **Změněná převzatá pole či nové položky** – ponechte `kind`, `level` a `tocPage`, obnovujte jen dodané kandidáty
+   a stránkové odkazy i popisy ponechte mimo editor.
+
+---
+
+<a name="english"></a>
+
+# English
+
+[Česky ↑](#cestina)
+
 Each task shows one chapter or section destination page and the headings a model (Luna) read from it, as JSON.
 **Correct the supplied entries so that their visible content says exactly what is printed on this page**, then
 submit. Keep the hierarchy and source TOC indexes. Submitting means you have checked the whole page, even if
 nothing needed changing.
 
-- [The task](#the-task)
-- [Editing the JSON](#editing-the-json)
-- [General rules](#general-rules)
-- [Quick reference](#quick-reference)
-- [Fields in detail](#fields-in-detail)
-- [Most frequent model errors](#most-frequent-model-errors)
+- [The task](#en-the-task)
+- [Editing the JSON](#en-editing-the-json)
+- [General rules](#en-general-rules)
+- [Quick reference](#en-quick-reference)
+- [Fields in detail](#en-fields-in-detail)
+- [Most frequent model errors](#en-most-frequent-model-errors)
+
+<a name="en-the-task"></a>
 
 ## The task
 
@@ -35,6 +245,8 @@ and a photograph caption. Read the note, resolve and clear the flag if possible,
 review. An empty proposal is not proof the page is unusable. Missing boxes alone do not justify a flag. If the image
 fails to load, use the library link and report the display problem in the note.
 
+<a name="en-editing-the-json"></a>
+
 ## Editing the JSON
 
 - Keep every key in each retained entry. A missing single value is `null` without quotes, a missing list is `[]`.
@@ -52,6 +264,8 @@ fails to load, use the library link and report the display problem in the note.
   entries cannot be associated safely, their hidden fields require manual association rather than guessing.
   Validation does not prove transcription accuracy. Valid `unsure` JSON is retained with its note;
   `reprocess` and `unusable` records are excluded from reviewed JSON.
+
+<a name="en-general-rules"></a>
 
 ## General rules
 
@@ -84,20 +298,26 @@ These apply to every visible field. The inherited TOC fields are the explicit ex
    confirmed, keep `entries: []` and use `unsure` for an unresolved association or `unusable` for a clearly unsuitable
    page. This does not assert the section is absent from the whole book.
 
+<a name="en-quick-reference"></a>
+
 ## Quick reference
 
 | Field | In short |
 |---|---|
-| [`designation`](#designation) | Complete marker actually printed with the heading, including its label and punctuation; otherwise `null`. |
-| [`partNumber`](#partnumber) | Number/letter component of the visible marker, without generic label or surrounding punctuation; otherwise `null`. |
-| [`titleInfo[]`](#titleinfo-title) | One object per visible title language version, containing `title` and `lang`. |
-| [`titleInfo.title`](#titleinfo-title) | Complete visible title and subtitle, without separate designation or folio. |
-| [`titleInfo.lang`](#titleinfolang) | Language of that visible title, using allowed ISO 639-2/B codes; `null` if unclear. |
-| [`kind`](#kind-level-tocpage) | Keep the supplied TOC value: `item` or `heading`. |
-| [`level`](#kind-level-tocpage) | Keep the supplied TOC hierarchy depth; do not flatten or insert absent parents. |
-| [`tocPage`](#kind-level-tocpage) | Keep the zero-based original TOC scan index; never the destination page number. |
+| [`designation`](#en-designation) | Complete marker actually printed with the heading, including its label and punctuation; otherwise `null`. |
+| [`partNumber`](#en-partnumber) | Number/letter component of the visible marker, without generic label or surrounding punctuation; otherwise `null`. |
+| [`titleInfo[]`](#en-titleinfo-title) | One object per visible title language version, containing `title` and `lang`. |
+| [`titleInfo.title`](#en-titleinfo-title) | Complete visible title and subtitle, without separate designation or folio. |
+| [`titleInfo.lang`](#en-titleinfolang) | Language of that visible title, using allowed ISO 639-2/B codes; `null` if unclear. |
+| [`kind`](#en-kind-level-tocpage) | Keep the supplied TOC value: `item` or `heading`. |
+| [`level`](#en-kind-level-tocpage) | Keep the supplied TOC hierarchy depth; do not flatten or insert absent parents. |
+| [`tocPage`](#en-kind-level-tocpage) | Keep the zero-based original TOC scan index; never the destination page number. |
+
+<a name="en-fields-in-detail"></a>
 
 ## Fields in detail
+
+<a name="en-designation"></a>
 
 ### designation
 
@@ -108,6 +328,8 @@ These apply to every visible field. The inherited TOC fields are the explicit ex
 - **Known problem**: a clear title is rejected because its TOC designation is absent on this page. Keep the
   identified entry, with `designation: null` and `partNumber: null` when appropriate.
 
+<a name="en-partnumber"></a>
+
 ### partNumber
 
 - Only the number/letter component: `Kapitola VIII.` → `VIII`, `§ 1.` → `1`, `a)` → `a`, `2.3.1` → `2.3.1`,
@@ -116,6 +338,8 @@ These apply to every visible field. The inherited TOC fields are the explicit ex
   neighbouring entry. A year integral to a title is not automatically an entry number.
 - Number-only headings retain their visible designation/partNumber and `titleInfo: []` when no title is visible.
   Do not invent a title from the TOC to fill the list.
+
+<a name="en-titleinfo-title"></a>
 
 ### titleInfo: title
 
@@ -137,11 +361,15 @@ These apply to every visible field. The inherited TOC fields are the explicit ex
 - **Known problems**: shortened TOC wording copied instead of the page title, omitted connecting words, historical
   spelling modernized, or an isolated title/half-title wrongly rejected because it has no body text.
 
+<a name="en-titleinfolang"></a>
+
 ### titleInfo.lang
 
 - Language of the visible title, not a language inferred from the surrounding book or the TOC.
 - Use allowed ISO 639-2/B codes such as `cze`, `slo`, `ger`, `eng`, `fre`, `lat`; `mis` for an identifiable language
   outside the schema's list, `null` if unidentifiable. Do not use `ces`, `deu` or `cs`.
+
+<a name="en-kind-level-tocpage"></a>
 
 ### kind, level, tocPage
 
@@ -151,6 +379,8 @@ These apply to every visible field. The inherited TOC fields are the explicit ex
   Do not apply the full-TOC requirement to start at level 1 or include every intermediate parent.
 - `tocPage` is the zero-based source TOC attachment on which the entry starts. It can be nonzero even though this
   task shows one destination image. It does not change when entries are reordered.
+
+<a name="en-most-frequent-model-errors"></a>
 
 ## Most frequent model errors
 
