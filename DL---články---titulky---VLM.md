@@ -1,4 +1,4 @@
-label-studio project: [digilinka ‐ články ‐ VLM](https://label-studio.semant.cz/projects/138/)
+**Label Studio:** [DL - články - titulky - VLM - pub](https://label-studio.semant.cz/projects/138/data)
 
 Each task shows the first page of a journal article or review and the metadata a model (Luna) read from it, as
 JSON. **Correct the JSON so that it says exactly what is printed on the page**, following the field rules below, then

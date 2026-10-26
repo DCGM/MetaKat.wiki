@@ -1,3 +1,5 @@
+**Label Studio:** [DL - knihy - obsahy - VLM - pub](https://label-studio.semant.cz/projects/142/data)
+
 Each task shows **one complete book table of contents (TOC)** and its proposed
 JSON. Several consecutive scans may be joined into one long image. Correct the
 JSON against all of those scans, then submit. The task is complete when you have

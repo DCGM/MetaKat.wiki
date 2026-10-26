@@ -1,3 +1,5 @@
+**Label Studio:** [DL - články - obsahy - VLM - pub](https://label-studio.semant.cz/projects/143/data)
+
 Each task shows **one complete article table of contents (TOC)** from a journal issue or volume, together with proposed JSON. Consecutive scans are joined into one image. Check the entire TOC, including the final scan, correct the JSON, and submit.
 
 - [The task](#the-task)

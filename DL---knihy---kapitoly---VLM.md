@@ -1,3 +1,5 @@
+**Label Studio:** [DL - knihy - kapitoly - VLM - pub](https://label-studio.semant.cz/projects/141/data)
+
 Each task shows one chapter or section destination page and the headings a model (Luna) read from it, as JSON.
 **Correct the supplied entries so that their visible content says exactly what is printed on this page**, then
 submit. Keep the hierarchy and source TOC indexes. Submitting means you have checked the whole page, even if

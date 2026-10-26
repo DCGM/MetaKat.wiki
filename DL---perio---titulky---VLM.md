@@ -1,4 +1,4 @@
-label-studio project: [digilinka - periodika - VLM](https://label-studio.semant.cz/projects/140)
+**Label Studio:** [DL - perio - titulky - VLM - pub](https://label-studio.semant.cz/projects/140/data)
 
 Each task shows one page of a periodical – usually the first page of an issue with its masthead, or the title page
 of a volume or of an annual publication (yearbook, annual report, calendar) – and the metadata a model (Luna) read from
