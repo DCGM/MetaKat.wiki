@@ -44,10 +44,11 @@ flowchart LR
    unnumbered pages before page 1 get bracketed letter labels (`[1a]`, `[1b]`), and extra inserted leaves take
    the preceding number with a letter suffix (`[12a]`). Supplied numbers carry a lower confidence than printed
    ones, so they stand out for review.
-2. **Page types and document boundaries.** Each page gets a type from the NDK description rules: title
-   page, table of contents, cover, blank, index, normal page and so on. Depending on the engine used, MetaKat
-   also tells whether the page is a left, right or single page. From the types, MetaKat decides where one
-   document ends and the next begins.
+2. **Page types and document boundaries.** MetaKat looks at each page together with the pages around it,
+   their images, text and page numbers, and decides three things: the page type from the NDK description
+   rules (title page, table of contents, cover, blank, index, normal page and so on), whether it is a left,
+   right or single page, and whether a new document, such as a book or an issue, begins on it. From these
+   decisions it splits the batch into its individual documents.
 3. **Bibliographic metadata.** From a document's title pages, MetaKat reads the title and subtitle, part
    number and name, authors and other contributors with their roles, publisher, place and date of
    publication, edition, series, and for periodicals the volume and issue numbering. It then assembles the
