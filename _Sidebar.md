@@ -6,6 +6,14 @@
 - [[Output formats]]
 - [[MetaKatIO reference]]
 
+**[[Deployment guide]]**
+- [[Deploying DocAPI]]
+- [[DocAPI administration]]
+- [[Deploying the worker]]
+- [[Engines and models]]
+- [[Installing MetaKat]]
+- [[Configuration reference]]
+
 **[[Datasets]]**
 - [[Page types|Dataset - Page types]]
 - [[Book title pages|Dataset - Book title pages]]

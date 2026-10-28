@@ -73,8 +73,8 @@ job moves to `queued` by itself.
 curl -H "X-API-Key: $KEY" "$API/v1/jobs/$JOB"
 ```
 
-`data.state` is the [job state](#job-states), `data.progress` runs from 0 to 1, and `data.log_user` carries a short
-message about the processing.
+`data.state` is the [job state](#job-states). MetaKat does not report intermediate progress: `data.progress` is 0
+until the job is finished and 1 afterwards. When a job fails, `data.log_user` carries a short message.
 
 **6. Download the result** once the state is `done`:
 
@@ -116,14 +116,14 @@ stateDiagram-v2
 |---|---|---|
 | `new` | Created, waiting for its files. | no |
 | `queued` | Complete, waiting for a free worker. Jobs are taken in the order they were created. | no |
-| `processing` | A worker is processing the job; `progress` and `log_user` are updated. | no |
+| `processing` | A worker is processing the job. | no |
 | `error` | The last attempt failed. The job is queued again automatically, up to a number of attempts set by the operators (3 by default). | no |
 | `done` | Finished; the result can be downloaded. | yes |
 | `failed` | Every attempt failed; there is no result. | yes |
 | `cancelled` | Cancelled by you; there is no result. | yes |
 
-A job whose worker stops reporting during `processing` is also put back into the queue after a timeout, and counts as
-an attempt. `error` is therefore not a reason to give up on a job: wait for `done` or `failed`.
+A job that stays in `processing` longer than a time limit set by the operators, for example because its worker
+stopped, is also put back into the queue, and counts as an attempt. `error` is therefore not a reason to give up on a job: wait for `done` or `failed`.
 
 ## Responses you are likely to meet
 
