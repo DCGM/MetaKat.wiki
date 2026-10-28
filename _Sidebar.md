@@ -14,6 +14,16 @@
 - [[Installing MetaKat]]
 - [[Configuration reference]]
 
+**[[Technical description]]**
+- [[Page number processing]]
+- [[Page type processing]]
+- [[Bibliographic processing]]
+- [[Chapter processing]]
+- [[Shared components]]
+- [[Input parsing]]
+- [[Exporters]]
+- [[Article title page sampler]]
+
 **[[Datasets]]**
 - [[Page types|Dataset - Page types]]
 - [[Book title pages|Dataset - Book title pages]]

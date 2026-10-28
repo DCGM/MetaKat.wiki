@@ -32,14 +32,14 @@ one of `core` and `bind` is an error.
 
 | Stage | `core` engines | `bind` engine | Options |
 |---|---|---|---|
-| `page_number` | `page_number_core_engine_yolo` | `page_number_bind_engine_base` | [page_number README](https://github.com/DCGM/MetaKat/blob/vlm-biblio-core/metakat/page_number/README.md) |
-| `page_type` | `page_type_core_engine_vit`, `page_type_core_engine_context` | `page_type_bind_engine_base` | [page_type README](https://github.com/DCGM/MetaKat/blob/vlm-biblio-core/metakat/page_type/README.md) |
-| `biblio` | `biblio_core_engine_yolo`, `biblio_core_engine_vlm` | `biblio_bind_engine_base` | [biblio README](https://github.com/DCGM/MetaKat/blob/vlm-biblio-core/metakat/biblio/README.md) |
-| `chapter` | `chapter_core_engine_pipeline`, with the stages `page_analysis` (`chapter_page_analysis_engine_yolo_alto`), `extraction` (`chapter_extraction_engine_yolo_alto`) and `alignment` (`chapter_alignment_engine_fuzzy`) | `chapter_bind_engine_base` | [chapter README](https://github.com/DCGM/MetaKat/blob/vlm-biblio-core/metakat/chapter/README.md) |
+| `page_number` | `page_number_core_engine_yolo` | `page_number_bind_engine_base` | [[Page number processing]] |
+| `page_type` | `page_type_core_engine_vit`, `page_type_core_engine_context` | `page_type_bind_engine_base` | [[Page type processing]] |
+| `biblio` | `biblio_core_engine_yolo`, `biblio_core_engine_vlm` | `biblio_bind_engine_base` | [[Bibliographic processing]] |
+| `chapter` | `chapter_core_engine_pipeline`, with the stages `page_analysis` (`chapter_page_analysis_engine_yolo_alto`), `extraction` (`chapter_extraction_engine_yolo_alto`) and `alignment` (`chapter_alignment_engine_fuzzy`) | `chapter_bind_engine_base` | [[Chapter processing]] |
 
-The options of each engine are described with the engine, in the README linked above, and will be covered in the
-Technical description. The vision-language model client shared by the VLM engines is described in the
-[vlm README](https://github.com/DCGM/MetaKat/blob/vlm-biblio-core/metakat/common/vlm/README.md).
+The options of each engine are described with the engine, on the page linked above, in the
+[[Technical description]]. The options of the vision-language model client shared by the VLM engines are described in
+[Shared components](Shared-components#configuration).
 
 ## Paths
 

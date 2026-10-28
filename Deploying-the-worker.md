@@ -28,6 +28,9 @@ printf '%s' 'metakat.<kid>.<secret>' > .docapi_worker_key
 chmod 600 .docapi_worker_key
 ```
 
+A missing or unreadable key file stops the script before the worker starts. The script sets no `PYTHONPATH`: MetaKat
+and its two submodules must be installed into the environment it activates.
+
 The rest of the script exports the settings of one particular machine. Copy it and set your own directories and the
 Python environment to activate, then start it:
 
@@ -68,12 +71,14 @@ Each setting is read from an environment variable and can also be given as a com
 | `LOGGING_CONSOLE_LEVEL` | `--log-level` | `INFO` | Console log level. |
 | `LOGGING_FILE_LEVEL` | `--log-file-level` | `INFO` | `worker.log` level. |
 
-The boolean options also have a `--no-` form, e.g. `--no-store-metakat-pdf`, to switch off what the environment
-switched on. Put `JOBS_DIR` on a disk with room for the batches; `ENGINES_DIR` needs a few hundred MB per engine
-version.
+The boolean options also have a `--no-` form, e.g. `--no-store-metakat-pdf`, to switch off what the environment switched
+on. At startup the worker creates the three directories when they are missing, and stops with a usage error when neither
+`BASE_DIR` nor both `JOBS_DIR` and `ENGINES_DIR` are set. Put `JOBS_DIR` on a disk with room for the batches;
+`ENGINES_DIR` needs a few hundred MB per engine version.
 
 The PDF and the MODS overview are inspection aids for the operators of the worker and stay on the worker; clients
-receive only `result.zip`. With `CLEANUP_JOB_DIR` they are deleted together with the job directory.
+receive only `result.zip`. With `CLEANUP_JOB_DIR` they are deleted together with the job directory, and the worker warns
+about that combination at startup.
 
 ## What a job leaves behind
 
@@ -87,6 +92,7 @@ Each job gets a directory `JOBS_DIR/<start time>.<attempt>.<job id>/`:
 | `worker.log` | The log of this job alone. |
 | `result.pdf`, `metakat.mods.txt` | With `STORE_METAKAT_PDF` and `STORE_MODS_OVERVIEW`. |
 
+A job without ALTO files, or with an image whose type is not in `ALLOWED_IMAGE_EXTENSIONS`, fails before processing.
 When a job fails, its client sees only a short message; the cause is in the job's `worker.log` and in the worker's
 `LOGGING_DIR/worker.log`.
 

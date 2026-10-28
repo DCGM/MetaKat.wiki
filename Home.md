@@ -109,7 +109,7 @@ The rest of this wiki is organized by what you want to do:
 |---|---|
 | **[[User guide]]** | Anyone sending batches to MetaKat or integrating it into another product: what to send, how to send it, what comes back. |
 | **[[Deployment guide]]** | Administrators running their own MetaKat service. |
-| **Technical description** | Readers who want to know how each stage works inside. |
+| **[[Technical description]]** | Readers who want to know how each stage works inside. |
 | **[[Datasets]]** | The annotated data MetaKat is trained and evaluated on. |
 | **[[Publications]]** | Papers connected to the project. |
 | **[[Annotation instructions]]** | Annotators working on the MetaKat datasets in Label Studio. |
