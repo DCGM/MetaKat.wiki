@@ -1,5 +1,11 @@
 **[[Home]]**
 
+**[[User guide]]**
+- [[Preparing input]]
+- [[Running jobs through DocAPI]]
+- [[Output formats]]
+- [[MetaKatIO reference]]
+
 **[[Datasets]]**
 - [[Page types|Dataset - Page types]]
 - [[Book title pages|Dataset - Book title pages]]

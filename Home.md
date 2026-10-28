@@ -37,9 +37,10 @@ flowchart LR
 ```
 
 1. **Page numbers.** MetaKat reads the page number printed on each page and works out the pagination of
-   the whole document, including unnumbered pages. As in catalog practice, numbers printed on a page are
-   kept apart from numbers that were only inferred; inferred ones are written in square brackets, such as
-   `[4]`.
+   the whole document, including pages that carry no number. Supplied numbers follow the NDK pagination
+   notation a cataloguer would use: a page missing from a running sequence gets its ordinary number, while
+   unnumbered pages before page 1 get numbers in square brackets, such as `[4]`, and an extra inserted leaf a
+   letter suffix. Supplied numbers carry a lower confidence than printed ones, so they stand out for review.
 2. **Page types and document boundaries.** Each page gets a type from the NDK description rules: title
    page, table of contents, cover, blank, index, normal page and so on, plus its side (left, right or single)
    where possible. From the types, MetaKat decides where one document ends and the next begins.
@@ -83,11 +84,11 @@ The rest of this wiki is organized by what you want to do:
 
 | Section | For whom |
 |---|---|
-| **User guide** | Anyone sending batches to MetaKat or integrating it into another product: what to send, how to send it, what comes back. |
+| **[[User guide]]** | Anyone sending batches to MetaKat or integrating it into another product: what to send, how to send it, what comes back. |
 | **Deployment guide** | Administrators running their own MetaKat service. |
 | **Technical description** | Readers who want to know how each stage works inside. |
-| **Datasets** | The annotated data MetaKat is trained and evaluated on. |
-| **Publications** | Papers connected to the project. |
+| **[[Datasets]]** | The annotated data MetaKat is trained and evaluated on. |
+| **[[Publications]]** | Papers connected to the project. |
 | **[[Annotation instructions]]** | Annotators working on the MetaKat datasets in Label Studio. |
 
 The source code is at <https://github.com/DCGM/MetaKat>.
