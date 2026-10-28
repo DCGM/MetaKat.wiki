@@ -19,9 +19,10 @@ holding many issues, or several volumes of a multipart work. MetaKat:
   volume, or the shared title of a multipart monograph;
 - describes the parts inside a document, such as the chapters of a book.
 
-Every value MetaKat produces carries a **confidence** and a record of where it came from: the page and the
-words on it. A cataloguer can therefore see what was read from the page, what was inferred, and how sure
-the system is.
+Every value MetaKat produces, such as a title, an author or a page number, comes with two pieces of
+information. A **confidence** says how sure MetaKat is about the value. A **source** says on which page it was
+found and exactly which printed words it was read from. A cataloguer can therefore check any value against the
+scan, and tell values read directly from the page from those MetaKat inferred.
 
 ## What it recognizes
 
