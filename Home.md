@@ -58,16 +58,23 @@ flowchart LR
    chapter structure with page ranges. This currently covers book chapters; journal articles and reviews,
    whose first pages are richer title pages of their own, are being added within the same stage.
 
-## Using existing catalog data
+## Using existing metadata
 
-MetaKat does not have to start from nothing. Two kinds of existing information can be sent with a batch:
+MetaKat does not have to start from nothing. Metadata that is already known can be sent with a batch, in one of two
+forms:
 
-- **ProArc data.** When a batch is prepared in [ProArc](https://github.com/proarc/proarc), its exported
-  catalog record (`packageInfo.json`) can be supplied. MetaKat compares what it reads on the pages with the
-  catalog record and uses it to complete or confirm the description.
-- **Values that are already known.** Page numbers or page types that a person has already checked can be
-  passed in and marked as annotated. MetaKat keeps them as they are and builds the rest of the description
-  around them.
+- **MODS records**, as a library keeps them in its catalog or exports them from a system such as
+  [ProArc](https://github.com/proarc/proarc). Any MODS can be supplied this way.
+- **MetaKat JSON**, the same format MetaKat returns, for example with page numbers or page types a person has
+  already checked.
+
+MetaKat converts supplied MODS into its own format, so both forms are handled alike: the supplied values are marked as
+known, MetaKat keeps them as they are, and it builds the rest of the description around them.
+
+- [ ] **TODO:** loading MODS into MetaKat's own format with the values marked as known is not implemented yet. MODS
+  is currently accepted only inside a ProArc `packageInfo.json` and is compared with what MetaKat reads on the title
+  pages; only page numbers and page types are kept exactly as supplied. Update this section once the MODS reader is
+  done.
 
 ## What you get back
 
