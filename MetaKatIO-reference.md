@@ -78,7 +78,7 @@ are each a statement of their own.
 | `parent_id` | The issue or volume the page belongs to. |
 | `pageIndex` | Position of the page within that issue or volume, from 1. |
 | `representative` | `true` for the page representing its issue or volume, usually its title page. |
-| `pageNumber` | The page number in NDK notation. A number not printed on the page is supplied as a cataloguer would: in square brackets, or with a letter suffix for an inserted leaf. Supplied numbers have a lower confidence and no position. |
+| `pageNumber` | The page number in NDK notation. A number not printed on the page is supplied as a cataloguer would: a gap in a running sequence as a plain number (`12`), missing numbers before the first printed one in brackets (`[1]`–`[4]` before page 5), unnumbered pages before page 1 as `[1a]`, `[1b]`, and inserted leaves with a letter suffix (`[12a]`). Supplied numbers have a lower confidence and no position. |
 | `pageType` | The page type, a word of the NDK description rules: `titlePage`, `tableOfContents`, `normalPage`, `frontCover`, `blank`, … (the full list is on [[Dataset - Page types]]). |
 | `side` | `left`, `right` or `singlePage`. |
 | `startsDocument` | Whether a new document (a book, an issue) begins on this page. `null` where not decided, including the first page. |
