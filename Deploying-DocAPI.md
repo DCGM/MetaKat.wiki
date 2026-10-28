@@ -61,7 +61,8 @@ The reference `compose.yml` adds two optional pieces:
 
 The reference file also sets `JOB_DEFINITION_*`, `META_JSON_*` and `RESULT_*` variables. They only change the texts and
 examples shown on the `/docs` page, so you can describe your own engines and metadata there; see
-[API documentation page](#api-documentation-page).
+[API documentation page](#api-documentation-page) and the values of the MetaKat service in
+[Documentation texts for MetaKat](#documentation-texts-for-metakat).
 
 ## The `.env` file
 
@@ -148,3 +149,157 @@ The remaining variables in `.env_example` have working defaults:
 | `SHOW_SECTIONS` | Which endpoint groups `/docs` lists, from `User, Worker, Admin`. A public service usually shows only `User`; the hidden endpoints still work. |
 | `SHOW_PUT_IMAGE`, `SHOW_PUT_ALTO`, `SHOW_PUT_PAGE`, `SHOW_PUT_METADATA` | Leave out of `/docs` the upload endpoints your workers do not use (they still work); MetaKat uses images, ALTO and metadata, not PAGE XML. |
 | `JOB_DEFINITION_*`, `META_JSON_*`, `RESULT_*` | Summary, description and examples shown for creating a job, uploading the metadata file and downloading the result. |
+
+## Documentation texts for MetaKat
+
+The `/docs` page of the MetaKat service at <https://metakat.smart.lib.cas.cz/docs> describes jobs, the metadata file
+and the result in MetaKat's terms instead of DocAPI's generic ones. To give your own service the same page, set in
+`.env`:
+
+```bash
+SHOW_SECTIONS="User, Admin"
+SHOW_PUT_PAGE=false
+```
+
+and add these variables to the `doc-api` service of `compose.yml`, beside `env_file`. They are multi-line, which is why
+they sit in `compose.yml` rather than in `.env`. The `*_EXAMPLES` values are JSON.
+
+```yaml
+services:
+  doc-api:
+    environment:
+      JOB_DEFINITION_SUMMARY: |
+        Create Job
+      JOB_DEFINITION_DESCRIPTION: |
+        Create a new job with the specified images and options.
+
+        The job definition must include a list of `images`, each with a unique `name` and `order`.
+
+        If ALTO XML and ProARC JSON files are required, the respective flags `alto_required`,
+        `meta_json_required` must be set to `true`.
+
+        The images must have specified extensions (e.g., `.jpg`, `.png`) in their names.
+      JOB_DEFINITION_EXAMPLES: |
+        {
+          "IMAGE job": {
+            "summary": "Default",
+            "description": "Simple job with two images.",
+            "value": {
+              "images": [
+                {
+                  "name": "image0.jpg",
+                  "order": 0
+                },
+                {
+                  "name": "image1.jpg",
+                  "order": 1
+                }
+              ],
+              "meta_json_required": false,
+              "alto_required": false
+            }
+          }
+        }
+      META_JSON_SUMMARY: |
+        Upload ProARC JSON
+      META_JSON_DESCRIPTION: |
+        Upload the ProARC JSON for a job.
+      META_JSON_EXAMPLES: |
+        {
+          "SingleMonograph": {
+            "summary": "Single monograph",
+            "value": {
+              "type": "monograph",
+              "objects": [
+                {
+                  "pid": "uuid:11d0ac33-40c3-4c69-9423-37b5e7ff5c6a",
+                  "model": "volume",
+                  "metadata": "MODS XML metadata for single-volume monograph"
+                }
+              ]
+            }
+          },
+          "MultipartMonograph": {
+            "summary": "Multipart monograph",
+            "value": {
+              "type": "monograph",
+              "objects": [
+                {
+                  "pid": "uuid:803cab7f-56f1-4c37-9cac-224cd7991cbf",
+                  "model": "title",
+                  "metadata": "MODS XML metadata for the monograph title"
+                },
+                {
+                  "pid": "uuid:2c4308f0-0b08-4015-9a87-9a13d39c9d77",
+                  "model": "volume",
+                  "metadata": "MODS XML metadata for volume 1"
+                },
+                {
+                  "pid": "uuid:acb2e195-4f62-4f3a-8ee4-53e3f5a86109",
+                  "model": "volume",
+                  "metadata": "MODS XML metadata for volume 2"
+                }
+              ]
+            }
+          },
+          "Periodical": {
+            "summary": "Periodical",
+            "value": {
+              "type": "periodical",
+              "objects": [
+                {
+                  "pid": "uuid:f7d254f4-d417-4b9f-bb52-2e35ce7455fd",
+                  "model": "title",
+                  "metadata": "MODS XML metadata for the periodical title"
+                },
+                {
+                  "pid": "uuid:5b1ed7a3-4c7c-48f2-a2a3-8ff73e2dc2b1",
+                  "model": "volume",
+                  "metadata": "MODS XML metadata for volume 1 (2020)"
+                },
+                {
+                  "pid": "uuid:40e9d84c-b1a5-4f69-b88d-6fd2bb00ab5d",
+                  "model": "unit",
+                  "metadata": "MODS XML metadata for issue 1/2020"
+                },
+                {
+                  "pid": "uuid:fb1a2b5c-9c12-4c6a-98a7-9eacb775f0f2",
+                  "model": "unit",
+                  "metadata": "MODS XML metadata for issue 2/2020"
+                },
+                {
+                  "pid": "uuid:c1762fd9-9b1e-4ee3-bc5f-7e4cf4f9a76b",
+                  "model": "volume",
+                  "metadata": "MODS XML metadata for volume 2 (2021)"
+                },
+                {
+                  "pid": "uuid:e9c56aa2-54d9-4e2f-b19b-2e9658c058a9",
+                  "model": "unit",
+                  "metadata": "MODS XML metadata for issue 1/2021"
+                }
+              ]
+            }
+          }
+        }
+      RESULT_SUMMARY: |
+        Download MetaKat JSON
+      RESULT_DESCRIPTION: |
+        Download the result ZIP archive with a single file metakat.json.
+
+        Metakat JSON [documentation](https://docs.google.com/document/d/1Uykam-HV7cmiWf2_Ct5eZ3INlOgpAwMIyvtJUX-EhDk/edit?usp=sharing), [schema](https://drive.google.com/file/d/18hxPafmylLpIu6WI4AdKT7MVh9ADIMdJ/view?usp=sharing), and [Pydantic](https://drive.google.com/file/d/1ScqdxQRyVH_CsYBojd2EEFZAD6ptnyi7/view?usp=sharing).
+      RESULT_EXAMPLE: |
+        The ZIP archive with metakat.json
+```
+
+These are the texts the service runs with now. Some of them describe MetaKat as it was before the current version, so
+correct them when you deploy it:
+
+- the metadata file is described as a plain ProArc JSON. It is still accepted, but the current format is the object
+  with `proarc_json`, `metakat_json` and `engine_config_override` described in [[Preparing input]];
+- the result is described as a ZIP with `metakat.json` only. It also holds `mods/`, one MODS record per title, volume,
+  issue, chapter and page, see [[Output formats]];
+- the links in `RESULT_DESCRIPTION` lead to older documents of the format; [[Output formats]] and
+  [[MetaKatIO reference]] describe the current one;
+- the example job has `alto_required` set to `false`, while MetaKat fails every job without ALTO.
+
+The `**Allowed roles:**` lines on the live page are added by DocAPI itself and are not part of these values.
