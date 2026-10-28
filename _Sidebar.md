@@ -1,5 +1,15 @@
 **[[Home]]**
 
+**[[Datasets]]**
+- [[Book title pages|Dataset - Book title pages]]
+- [[Periodical title pages|Dataset - Periodical title pages]]
+- [[Article title pages|Dataset - Article title pages]]
+- [[Book tables of contents|Dataset - Book tables of contents]]
+- [[Article tables of contents|Dataset - Article tables of contents]]
+- [[Book chapters|Dataset - Book chapters]]
+
+**[[Publications]]**
+
 **[[Annotation instructions]]**
 - [[DL - knihy - titulky - VLM]]
 - [[DL - knihy - obsahy - VLM]]
