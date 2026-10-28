@@ -15,7 +15,9 @@ and vision-language models (Llama 3.2-Vision, GPT-4o), reaching up to 67 F1.
 
 - **Dataset:** [Zenodo, doi:10.5281/zenodo.15683417](https://zenodo.org/records/15683417)
 - **Evaluation scripts:** <https://github.com/DCGM/biblio-dataset>
-- **Related:** [[Dataset - Book title pages]]
+- **Successor:** [[Dataset - Book title pages]] is a new JSON version of the dataset, based on BiblioPage and
+  extending it: it holds more title pages, more fields, and the relationships between fields, such as which place,
+  publisher and date make up one imprint, or which role and titles belong to which person.
 
 ```bibtex
 @inproceedings{kohut2025bibliopage,

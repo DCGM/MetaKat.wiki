@@ -8,8 +8,11 @@ The title page is where a book states what it is: its title, who made it, who pu
 the main source of a catalog record. This dataset teaches and tests MetaKat's bibliographic metadata stage in reading
 it: finding each piece of information on the page and assigning it to the right field.
 
-An earlier, published dataset of book title pages is [BiblioPage](https://zenodo.org/records/15683417); see
-[[Publications]].
+The dataset is a new JSON version of the published [BiblioPage](https://zenodo.org/records/15683417) dataset (see
+[[Publications]]), based on it and extending it in three ways: it holds more title pages, it describes more fields
+(series, parts of multi-volume works, printer, distributor, ISBN, illustrations, languages and more), and it records
+how the fields relate to each other: which place, publisher and date form one imprint, which role, academic titles
+and description belong to which person.
 
 ## What a sample holds
 
