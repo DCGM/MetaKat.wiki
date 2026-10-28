@@ -45,8 +45,9 @@ flowchart LR
    the preceding number with a letter suffix (`[12a]`). Supplied numbers carry a lower confidence than printed
    ones, so they stand out for review.
 2. **Page types and document boundaries.** Each page gets a type from the NDK description rules: title
-   page, table of contents, cover, blank, index, normal page and so on, plus its side (left, right or single)
-   where possible. From the types, MetaKat decides where one document ends and the next begins.
+   page, table of contents, cover, blank, index, normal page and so on. Depending on the engine used, MetaKat
+   also tells whether the page is a left, right or single page. From the types, MetaKat decides where one
+   document ends and the next begins.
 3. **Bibliographic metadata.** From a document's title pages, MetaKat reads the title and subtitle, part
    number and name, authors and other contributors with their roles, publisher, place and date of
    publication, edition, series, and for periodicals the volume and issue numbering. It then assembles the
