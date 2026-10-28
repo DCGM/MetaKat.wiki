@@ -87,6 +87,22 @@ MetaKat runs as a web service. A client application, or a script, sends the batc
 waits until processing finishes, and downloads the result. Using it requires an API key. The service and
 its API documentation are at <https://metakat.smart.lib.cas.cz/docs>.
 
+```mermaid
+flowchart LR
+    Client[Clients] -->|create jobs, upload files, download results| API
+    subgraph Server[API server]
+        API[DocAPI] --- DB[(PostgreSQL)]
+        API --- Files[(Data volume: uploads, results, engine packages)]
+    end
+    Worker1[MetaKat worker, GPU] -->|lease a job, download files, upload the result| API
+    Worker2[MetaKat worker, GPU] -->|...| API
+    Admin[Administrator] -->|keys, engines| API
+```
+
+Behind the API, MetaKat workers on GPU machines take the waiting batches one at a time, process them and return the
+results, so adding workers lets more batches be processed at once. Administrators issue the API keys and choose the
+engines: the versions of MetaKat's models and settings that the workers run.
+
 The rest of this wiki is organized by what you want to do:
 
 | Section | For whom |
