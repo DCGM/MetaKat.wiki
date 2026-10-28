@@ -39,9 +39,11 @@ flowchart LR
 
 1. **Page numbers.** MetaKat reads the page number printed on each page and works out the pagination of
    the whole document, including pages that carry no number. These get numbers in the NDK notation a
-   cataloguer would use: for example `[1a]`, `[1b]` for unnumbered pages before page 1, or `[1]` to `[4]`
-   when the printed numbering starts at 5. Supplied numbers carry a lower confidence than printed ones, so they
-   stand out for review.
+   cataloguer would use: a gap in a running sequence is filled with the plain number (`12` between 11 and 13),
+   pages before the first printed number get bracketed numbers (`[1]` to `[4]` when the numbering starts at 5),
+   unnumbered pages before page 1 get bracketed letter labels (`[1a]`, `[1b]`), and extra inserted leaves take
+   the preceding number with a letter suffix (`[12a]`). Supplied numbers carry a lower confidence than printed
+   ones, so they stand out for review.
 2. **Page types and document boundaries.** Each page gets a type from the NDK description rules: title
    page, table of contents, cover, blank, index, normal page and so on, plus its side (left, right or single)
    where possible. From the types, MetaKat decides where one document ends and the next begins.
