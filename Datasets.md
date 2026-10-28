@@ -4,11 +4,12 @@ the pages a table of contents points to.
 
 ## Datasets in preparation
 
-These datasets are being annotated now. Each page below describes what the dataset is about and what a sample
-holds; how to annotate it is in the linked annotation guide.
+Each page below describes what the dataset is about and what a sample holds; how to annotate it is in the linked
+annotation guide, where there is one.
 
 | Dataset | One sample | Used by | Annotation guide |
 |---|---|---|---|
+| [[Dataset - Page types]] | A page with its page type, kept inside its document | Page types and document boundaries | — |
 | [[Dataset - Book title pages]] | A title page of a book, with its bibliographic data | Bibliographic metadata | [[DL - knihy - titulky - VLM]] |
 | [[Dataset - Periodical title pages]] | The first page of a periodical issue, or the title page of a volume or annual publication | Bibliographic metadata | [[DL - perio - titulky - VLM]] |
 | [[Dataset - Article title pages]] | The first page of a journal article or review, with the metadata of each item on it | Articles and reviews | [[DL - články - titulky - VLM]] |

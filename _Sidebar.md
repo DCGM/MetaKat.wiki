@@ -1,6 +1,7 @@
 **[[Home]]**
 
 **[[Datasets]]**
+- [[Page types|Dataset - Page types]]
 - [[Book title pages|Dataset - Book title pages]]
 - [[Periodical title pages|Dataset - Periodical title pages]]
 - [[Article title pages|Dataset - Article title pages]]
