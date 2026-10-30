@@ -434,7 +434,7 @@ The value-object formats have these exact members:
 - **Range[]**: a list of `[pageIndex, entry_id]` pairs, used by `pageIndexStart`/`pageIndexEnd`. The index is 1-based
   within the containing document; the UUID identifies the range entry, not the page. Several pairs allow
   discontinuous runs. No text or confidence is attached to a pair.
-- **Group[]**: objects with `id`, `type`, `members`; see [Grouping and MODS export](#grouping-and-mods-export).
+- **Group[]**: objects with `id`, `type`, `members`; see [JSON groups](#json-groups).
   These are containers of value/group IDs, not readings with a confidence.
 
 `id`, `parent_id`, `batch_id`, record `type`, `hierarchy`, indices and `representative` are plain values, not wrapped
