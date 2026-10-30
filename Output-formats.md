@@ -2,6 +2,24 @@ MetaKat returns a hierarchy of documents, their internal parts and their pages. 
 `metakat.json` for the whole scan batch and a `mods/` directory with one MODS 3.8 record per element, named
 `<id>.xml`. JSON retains the complete structure and evidence; MODS contains the fields that map to library records.
 
+**On this page**
+
+- [Document hierarchy](#document-hierarchy)
+- [Bibliographic fields: title, volume, issue, supplement](#bibliographic-records-title-volume-issue-supplement)
+- [Internal-part fields: chapter, article](#internal-parts-chapter-article)
+- [Page fields](#pages)
+- [Reading MODS with the JSON hierarchy](#reading-mods-with-the-json-hierarchy)
+  - [MODS export rules](#mods-export-rules)
+  - [MetaKat provenance](#metakat-provenance)
+  - [Small MODS/provenance example](#small-modsprovenance-example)
+  - [Provenance versioning and availability](#provenance-versioning-and-availability)
+- [How JSON stores values](#how-json-stores-values)
+  - [Page-number notation](#page-number-notation)
+  - [JSON groups](#json-groups)
+- [Batch and processing information](#batch-and-processing-information)
+  - [VLM report objects](#vlm-report-objects)
+- [Complete JSON example](#worked-example)
+
 ## Document hierarchy
 
 There are three main arrangements. A single book is a `volume`; a multipart monograph has a shared `title` above
