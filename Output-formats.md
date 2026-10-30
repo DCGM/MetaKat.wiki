@@ -43,8 +43,9 @@ not extract it. None of these marks guarantees that a value will be found on a p
 
 The **bold shape** at the start of each meaning specifies the JSON representation. `[]` means a list;
 **Text**, **Title**, **Agent**, **Label** and **Boolean** are the object shapes defined under
-[How JSON stores values](#how-json-stores-values). Extra title/agent members are listed immediately below their
-owning field: for example, `author[]` / `.type` means `author[0].type`, not the record's top-level `type`.
+[How JSON stores values](#how-json-stores-values). Extra title/agent members are described in the same row as their
+owning field. For example, `type` on an author item means `author[0].type`, not the record's top-level `type`.
+When the VLM requirement differs, the last column states it separately for that extra member.
 All optional fields can be `null`.
 
 ## Bibliographic records: title, volume, issue, supplement
@@ -60,34 +61,21 @@ recorded in the `series…` fields, separately from that parent hierarchy.
 | `id` | all | `identifier[@type="uuid"]` | **UUID** — Record UUID; also the MODS filename. | No |
 | `parent_id` | volume, issue, supplement | JSON only | **UUID** — UUID of the parent record; `null` for a root. | No |
 | `hierarchy` | title, volume | JSON only | **string** — `monograph`, `multipart` or `periodical`; a `title` is multipart or periodical. | No |
-| `title` | all | `titleInfo/title` | **Title[]** — Title of the work, book, named issue or supplement. A periodical volume normally has only a number and year. | No |
-| `title[]`<br>`.translated` | all | `titleInfo`<br>`@type="translated"` | **boolean or null** — `true`: parallel title; `false`: main title; `null`: unknown. | Yes |
-| `subTitle` | all | `titleInfo/subTitle` | **Title[]** — Subtitle. | No |
-| `subTitle[]`<br>`.translated` | all | `titleInfo`<br>`@type="translated"` | **boolean or null** — `true`: parallel title; `false`: main title; `null`: unknown. | Yes |
+| `title` | all | `titleInfo/title`;<br>`translated` →<br>`titleInfo`<br>`@type="translated"` | **Title[]** — Title of the work, book, named issue or supplement. A periodical volume normally has only a number and year.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | No;<br>`translated`: Yes |
+| `subTitle` | all | `titleInfo/subTitle`;<br>`translated` →<br>`titleInfo`<br>`@type="translated"` | **Title[]** — Subtitle.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | No;<br>`translated`: Yes |
 | `partNumber` | all | `titleInfo/partNumber` | **Text[]** — Part, volume or issue designation. | No |
 | `partName` | all | `titleInfo/partName` | **Text[]** — Name of a part, such as a named book volume or special issue. | No |
-| `author` | all | `name/namePart`;<br>role `aut` | **Agent[]** — Author. | No |
-| `author[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `illustrator` | all | `name/namePart`;<br>role `ill` | **Agent[]** — Illustrator. | No |
-| `illustrator[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `photographer` | all | `name/namePart`;<br>role `pht` | **Agent[]** — Photographer; non-VLM extraction is available for books. | No |
-| `photographer[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `translator` | all | `name/namePart`;<br>role `trl` | **Agent[]** — Translator; non-VLM extraction is available for books. | No |
-| `translator[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `editor` | all | `name/namePart`;<br>role `edt` | **Agent[]** — Editor. | No |
-| `editor[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `redaktor` | all | `name/namePart`;<br>role `edt` | **Agent[]** — Periodical editor; distinguished from `editor` in JSON. | No |
-| `redaktor[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `composer` | all | `name/namePart`;<br>role `cmp` | **Agent[]** — Composer. | Yes |
-| `composer[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `reviewer` | all | `name/namePart`;<br>role `rev` | **Agent[]** — Reviewer. | Yes |
-| `reviewer[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `issuingBody` | all | `name/namePart`;<br>role `isb` | **Agent[]** — Issuing organisation. | Yes |
-| `issuingBody[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `contributor` | all | `name/namePart`;<br>role `ctb` | **Agent[]** — Contributor. | Yes |
-| `contributor[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `other` | all | `name/namePart`;<br>role `oth` | **Agent[]** — Person or organisation in another role. | Yes |
-| `other[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `author` | all | `name/namePart`;<br>role `aut`;<br>`type` → `name@type` | **Agent[]** — Author.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | No;<br>`type`: Yes |
+| `illustrator` | all | `name/namePart`;<br>role `ill`;<br>`type` → `name@type` | **Agent[]** — Illustrator.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | No;<br>`type`: Yes |
+| `photographer` | all | `name/namePart`;<br>role `pht`;<br>`type` → `name@type` | **Agent[]** — Photographer; non-VLM extraction is available for books.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | No;<br>`type`: Yes |
+| `translator` | all | `name/namePart`;<br>role `trl`;<br>`type` → `name@type` | **Agent[]** — Translator; non-VLM extraction is available for books.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | No;<br>`type`: Yes |
+| `editor` | all | `name/namePart`;<br>role `edt`;<br>`type` → `name@type` | **Agent[]** — Editor.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | No;<br>`type`: Yes |
+| `redaktor` | all | `name/namePart`;<br>role `edt`;<br>`type` → `name@type` | **Agent[]** — Periodical editor; distinguished from `editor` in JSON.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | No;<br>`type`: Yes |
+| `composer` | all | `name/namePart`;<br>role `cmp`;<br>`type` → `name@type` | **Agent[]** — Composer.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `reviewer` | all | `name/namePart`;<br>role `rev`;<br>`type` → `name@type` | **Agent[]** — Reviewer.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `issuingBody` | all | `name/namePart`;<br>role `isb`;<br>`type` → `name@type` | **Agent[]** — Issuing organisation.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `contributor` | all | `name/namePart`;<br>role `ctb`;<br>`type` → `name@type` | **Agent[]** — Contributor.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `other` | all | `name/namePart`;<br>role `oth`;<br>`type` → `name@type` | **Agent[]** — Person or organisation in another role.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
 | `termsOfAddress` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | **Text[]** — Academic title or rank, grouped with its name. | Yes |
 | `nameDate` | all | `name/namePart`<br>`[@type="date"]` | **Text[]** — Life dates printed with a name. | Yes |
 | `nameDescription` | all | `name/description` | **Text[]** — Printed description of the person, position or profession. | Yes |
@@ -113,13 +101,11 @@ recorded in the `series…` fields, separately from that parent hierarchy.
 | `form` | all | `physicalDescription/form`<br>`[@authority="marcform"]` | **Label** — Physical form; the currently defined value is `print`. | — |
 | `illustrativeContent` | volume, supplement | `physicalDescription/note`<br>`[@type="physical `<br>`details"]` | **Text[]** — Printed statement about illustrations, maps, etc.; book VLM engine. | Yes |
 | `statementOfResponsibility` | all | `note`<br>`[@type="statement of `<br>`responsibility"]` | **Text[]** — Responsibility statement transcribed as printed. | Yes |
-| `seriesName` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo/title` | **Title[]** — Publishing-series title, distinct from the parent work. | No |
-| `seriesName[]`<br>`.translated` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo`<br>`@type="translated"` | **boolean or null** — `true`: parallel title; `false`: main title; `null`: unknown. | Yes |
+| `seriesName` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo/title`;<br>`translated` →<br>`relatedItem`<br>`[@type="series"]`<br>`/titleInfo`<br>`@type="translated"` | **Title[]** — Publishing-series title, distinct from the parent work.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | No;<br>`translated`: Yes |
 | `seriesPartNumber` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo/partNumber` | **Text[]** — Number within the series. | No |
 | `seriesPartName` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo/partName` | **Text[]** — Series part name. | Yes |
 | `seriesIssn` | volume | `relatedItem`<br>`[@type="series"]`<br>`/identifier`<br>`[@type="issn"]` | **Text[]** — ISSN of the publishing series. | Yes |
-| `seriesEditor` | volume | `relatedItem`<br>`[@type="series"]/name`<br>`/namePart`;<br>role `edt` | **Agent[]** — Editor of the publishing series. | Yes |
-| `seriesEditor[]`<br>`.type` | volume | JSON only | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `seriesEditor` | volume | `relatedItem`<br>`[@type="series"]/name`<br>`/namePart`;<br>role `edt`;<br>`type` → JSON only | **Agent[]** — Editor of the publishing series.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
 | `seriesEditorTermsOfAddress` | volume | JSON only | **Text[]** — Series editor’s academic title or rank. | Yes |
 | `seriesEditorDate` | volume | JSON only | **Text[]** — Series editor’s printed life dates. | Yes |
 | `seriesEditorDescription` | volume | JSON only | **Text[]** — Printed description of the series editor. | Yes |
@@ -142,33 +128,20 @@ is explicit, but article extraction is not yet implemented.
 | `parent_id` | all | JSON only | **UUID** — Containing volume or issue, or parent chapter for a nested part. | No |
 | `pageIndexStart` | all | `part[@type="pageIndex"]`<br>`/extent/start` | **Range[]** — Resolved start scan of each run; 1-based within its document. | No |
 | `pageIndexEnd` | all | `part[@type="pageIndex"]`<br>`/extent/end` | **Range[]** — Resolved or inferred end scan of each run. | No |
-| `title` | all | `titleInfo/title` | **Title[]** — Title read on the part’s own opening page. | No |
-| `title[]`<br>`.translated` | all | `titleInfo`<br>`@type="translated"` | **boolean or null** — `true`: parallel title; `false`: main title; `null`: unknown. | Yes |
-| `subTitle` | all | `titleInfo/subTitle` | **Title[]** — Subtitle on the opening page; may be an article’s introductory summary. | — |
-| `subTitle[]`<br>`.translated` | all | `titleInfo`<br>`@type="translated"` | **boolean or null** — `true`: parallel title; `false`: main title; `null`: unknown. | — |
+| `title` | all | `titleInfo/title`;<br>`translated` →<br>`titleInfo`<br>`@type="translated"` | **Title[]** — Title read on the part’s own opening page.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | No;<br>`translated`: Yes |
+| `subTitle` | all | `titleInfo/subTitle`;<br>`translated` →<br>`titleInfo`<br>`@type="translated"` | **Title[]** — Subtitle on the opening page; may be an article’s introductory summary.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | — |
 | `partNumber` | all | `titleInfo/partNumber` | **Text[]** — Chapter/part number on the opening page. | — |
-| `author` | all | `name/namePart`;<br>role `aut` | **Agent[]** — Author, read on the opening page. | — |
-| `author[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `illustrator` | all | `name/namePart`;<br>role `ill` | **Agent[]** — Illustrator, read on the opening page. | — |
-| `illustrator[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `photographer` | all | `name/namePart`;<br>role `pht` | **Agent[]** — Photographer, read on the opening page. | — |
-| `photographer[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `translator` | all | `name/namePart`;<br>role `trl` | **Agent[]** — Translator, read on the opening page. | — |
-| `translator[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `editor` | all | `name/namePart`;<br>role `edt` | **Agent[]** — Editor, read on the opening page. | — |
-| `editor[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `redaktor` | all | `name/namePart`;<br>role `edt` | **Agent[]** — Periodical editor, read on the opening page. | — |
-| `redaktor[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `composer` | all | `name/namePart`;<br>role `cmp` | **Agent[]** — Composer, read on the opening page. | — |
-| `composer[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `reviewer` | all | `name/namePart`;<br>role `rev` | **Agent[]** — Reviewer, read on the opening page. | — |
-| `reviewer[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `issuingBody` | all | `name/namePart`;<br>role `isb` | **Agent[]** — Issuing organisation, read on the opening page. | — |
-| `issuingBody[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `contributor` | all | `name/namePart`;<br>role `ctb` | **Agent[]** — Contributor, read on the opening page. | — |
-| `contributor[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
-| `other` | all | `name/namePart`;<br>role `oth` | **Agent[]** — Agent in another role, read on the opening page. | — |
-| `other[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `author` | all | `name/namePart`;<br>role `aut`;<br>`type` → `name@type` | **Agent[]** — Author, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `illustrator` | all | `name/namePart`;<br>role `ill`;<br>`type` → `name@type` | **Agent[]** — Illustrator, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `photographer` | all | `name/namePart`;<br>role `pht`;<br>`type` → `name@type` | **Agent[]** — Photographer, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `translator` | all | `name/namePart`;<br>role `trl`;<br>`type` → `name@type` | **Agent[]** — Translator, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `editor` | all | `name/namePart`;<br>role `edt`;<br>`type` → `name@type` | **Agent[]** — Editor, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `redaktor` | all | `name/namePart`;<br>role `edt`;<br>`type` → `name@type` | **Agent[]** — Periodical editor, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `composer` | all | `name/namePart`;<br>role `cmp`;<br>`type` → `name@type` | **Agent[]** — Composer, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `reviewer` | all | `name/namePart`;<br>role `rev`;<br>`type` → `name@type` | **Agent[]** — Reviewer, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `issuingBody` | all | `name/namePart`;<br>role `isb`;<br>`type` → `name@type` | **Agent[]** — Issuing organisation, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `contributor` | all | `name/namePart`;<br>role `ctb`;<br>`type` → `name@type` | **Agent[]** — Contributor, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
+| `other` | all | `name/namePart`;<br>role `oth`;<br>`type` → `name@type` | **Agent[]** — Agent in another role, read on the opening page.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | — |
 | `termsOfAddress` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | **Text[]** — Opening-page agent’s academic title or rank. | — |
 | `nameDate` | all | `name/namePart`<br>`[@type="date"]` | **Text[]** — Opening-page agent’s printed life dates. | — |
 | `nameDescription` | all | `name/description` | **Text[]** — Opening-page description of the agent. | — |
@@ -185,32 +158,20 @@ is explicit, but article extraction is not yet implemented.
 | `reviewedWorkImprint` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/originInfo/publisher` | **Text[]** — Reviewed work’s place, publisher and date as one printed string. | — |
 | `pageIndexTocPage` | all | JSON only | **integer** — Scan carrying the TOC entry; 1-based within its document. | No |
 | `entryKindTocPage` | all | JSON only | **Label** — TOC entry kind: `heading` grouping entries below it, or `item`. | Yes |
-| `titleTocPage` | all | `titleInfo/title` | **Title[]** — Title read in the TOC entry. | No |
-| `titleTocPage[]`<br>`.translated` | all | `titleInfo`<br>`@type="translated"` | **boolean or null** — `true`: parallel title; `false`: main title; `null`: unknown. | Yes |
-| `subTitleTocPage` | all | `titleInfo/subTitle` | **Title[]** — Subtitle in the TOC entry. | No |
-| `subTitleTocPage[]`<br>`.translated` | all | `titleInfo`<br>`@type="translated"` | **boolean or null** — `true`: parallel title; `false`: main title; `null`: unknown. | Yes |
+| `titleTocPage` | all | `titleInfo/title`;<br>`translated` →<br>`titleInfo`<br>`@type="translated"` | **Title[]** — Title read in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | No;<br>`translated`: Yes |
+| `subTitleTocPage` | all | `titleInfo/subTitle`;<br>`translated` →<br>`titleInfo`<br>`@type="translated"` | **Title[]** — Subtitle in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | No;<br>`translated`: Yes |
 | `partNumberTocPage` | all | `titleInfo/partNumber` | **Text[]** — Chapter/part number in the TOC. | No |
 | `designationTocPage` | all | JSON only | **Text[]** — Whole printed TOC marker, e.g. “Kapitola VIII.”; separate from its number. | Yes |
-| `authorTocPage` | all | `name/namePart`;<br>role `aut` | **Agent[]** — Author, read in the TOC entry. | Yes |
-| `authorTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `illustratorTocPage` | all | `name/namePart`;<br>role `ill` | **Agent[]** — Illustrator, read in the TOC entry. | Yes |
-| `illustratorTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `photographerTocPage` | all | `name/namePart`;<br>role `pht` | **Agent[]** — Photographer, read in the TOC entry. | Yes |
-| `photographerTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `translatorTocPage` | all | `name/namePart`;<br>role `trl` | **Agent[]** — Translator, read in the TOC entry. | Yes |
-| `translatorTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `editorTocPage` | all | `name/namePart`;<br>role `edt` | **Agent[]** — Editor, read in the TOC entry. | Yes |
-| `editorTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `composerTocPage` | all | `name/namePart`;<br>role `cmp` | **Agent[]** — Composer, read in the TOC entry. | Yes |
-| `composerTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `reviewerTocPage` | all | `name/namePart`;<br>role `rev` | **Agent[]** — Reviewer, read in the TOC entry. | Yes |
-| `reviewerTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `issuingBodyTocPage` | all | `name/namePart`;<br>role `isb` | **Agent[]** — Issuing organisation, read in the TOC entry. | Yes |
-| `issuingBodyTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `contributorTocPage` | all | `name/namePart`;<br>role `ctb` | **Agent[]** — Contributor, read in the TOC entry. | Yes |
-| `contributorTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
-| `otherTocPage` | all | `name/namePart`;<br>role `oth` | **Agent[]** — Agent in another role, read in the TOC entry. | Yes |
-| `otherTocPage[]`<br>`.type` | all | `name@type` | **string or null** — `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `authorTocPage` | all | `name/namePart`;<br>role `aut`;<br>`type` → `name@type` | **Agent[]** — Author, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `illustratorTocPage` | all | `name/namePart`;<br>role `ill`;<br>`type` → `name@type` | **Agent[]** — Illustrator, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `photographerTocPage` | all | `name/namePart`;<br>role `pht`;<br>`type` → `name@type` | **Agent[]** — Photographer, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `translatorTocPage` | all | `name/namePart`;<br>role `trl`;<br>`type` → `name@type` | **Agent[]** — Translator, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `editorTocPage` | all | `name/namePart`;<br>role `edt`;<br>`type` → `name@type` | **Agent[]** — Editor, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `composerTocPage` | all | `name/namePart`;<br>role `cmp`;<br>`type` → `name@type` | **Agent[]** — Composer, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `reviewerTocPage` | all | `name/namePart`;<br>role `rev`;<br>`type` → `name@type` | **Agent[]** — Reviewer, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `issuingBodyTocPage` | all | `name/namePart`;<br>role `isb`;<br>`type` → `name@type` | **Agent[]** — Issuing organisation, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `contributorTocPage` | all | `name/namePart`;<br>role `ctb`;<br>`type` → `name@type` | **Agent[]** — Contributor, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
+| `otherTocPage` | all | `name/namePart`;<br>role `oth`;<br>`type` → `name@type` | **Agent[]** — Agent in another role, read in the TOC entry.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Yes |
 | `termsOfAddressTocPage` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | **Text[]** — TOC agent’s academic title or rank. | Yes |
 | `nameDateTocPage` | all | `name/namePart`<br>`[@type="date"]` | **Text[]** — TOC agent’s printed life dates. | Yes |
 | `nameDescriptionTocPage` | all | `name/description` | **Text[]** — Printed description of the TOC agent. | Yes |
