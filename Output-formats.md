@@ -5,6 +5,8 @@ MetaKat returns a hierarchy of documents, their internal parts and their pages. 
 **On this page**
 
 - [Document hierarchy](#document-hierarchy)
+  - [Monographs and chapters](#monographs-and-the-chapter-extension)
+  - [Periodicals and planned articles](#periodicals-and-the-planned-journal-extension)
 - [Bibliographic fields: title, volume, issue, supplement](#bibliographic-records-title-volume-issue-supplement)
 - [Internal-part fields: chapter, article](#internal-parts-chapter-article)
 - [Page fields](#pages)
@@ -22,33 +24,78 @@ MetaKat returns a hierarchy of documents, their internal parts and their pages. 
 
 ## Document hierarchy
 
-There are three main arrangements. A single book is a `volume`; a multipart monograph has a shared `title` above
-its volumes; a periodical has a `title`, volumes (years) and issues. Arrows below mean “contains”.
+The graphs show the document hierarchy produced by each engine and how an extended engine adds internal parts.
+Arrows mean “contains”; the boxes around the nodes identify the engine responsible for that part of the output.
+In JSON, the records are objects in `elements[]`, connected by `parent_id`.
+
+### Monographs and the chapter extension
+
+The **`monograph` engine (M)** handles either several independent single-volume books or the volumes of one
+multipart work. Independent books have separate `volume` roots; a multipart work has one shared `title` above its
+volumes. These are two alternative scan-batch arrangements.
+
+The **`chapter` engine (C)** includes the monograph processing and extends each book volume with its chapters,
+using its TOC and chapter-opening pages.
 
 ```mermaid
-flowchart LR
-    subgraph Periodical
-        direction TB
-        T1[title<br/>periodical] --> V1[volume<br/>year] --> I1[issue]
-        I1 --> C1[articles / chapters]
-        I1 --> P1[pages]
+flowchart TB
+    subgraph M["monograph engine (M): document hierarchy"]
+        subgraph SINGLE["Several independent single-volume books"]
+            A["volume<br/>Book A"]
+            B["volume<br/>Book B"]
+        end
+        subgraph MULTI["One multipart work"]
+            T["title<br/>Shared work"]
+            T --> V1["volume<br/>Part 1"]
+            T --> V2["volume<br/>Part 2"]
+        end
     end
-    subgraph Multipart[Multipart monograph]
-        direction TB
-        T2[title<br/>multipart work] --> V2[volume<br/>individual part]
-        V2 --> C2[chapters]
-        V2 --> P2[pages]
+    subgraph C["chapter engine (C): adds chapters to each volume"]
+        CA["chapters<br/>of Book A"]
+        CB["chapters<br/>of Book B"]
+        CV1["chapters<br/>of Part 1"]
+        CV2["chapters<br/>of Part 2"]
     end
-    subgraph Monograph[Single monograph]
-        direction TB
-        V3[volume<br/>book] --> C3[chapters]
-        V3 --> P3[pages]
-    end
+    A --> CA
+    B --> CB
+    V1 --> CV1
+    V2 --> CV2
 ```
 
-A `supplement` attaches to a volume or issue and has its own pages. Chapters can contain subchapters. Pages belong
-to their containing document; chapter/article page ranges identify which of those pages an internal part occupies.
-In JSON, all records are objects in `elements[]`, and `parent_id` links each one to its parent.
+### Periodicals and the planned journal extension
+
+The **`periodical` engine (P)** handles issues of one periodical, potentially spanning several volumes (years).
+It creates a shared `title`, the volumes, and their individual issues. The bottom-level document is an **issue**.
+
+The planned **`journal` engine** will include the periodical processing and extend each issue with its articles
+and reviews, using its article TOC and article title pages. **This extension is not implemented yet**; its box and
+links are dashed below.
+
+```mermaid
+flowchart TB
+    subgraph P["periodical engine (P): document hierarchy"]
+        T["title<br/>Periodical"]
+        T --> V1["volume<br/>Year 1"]
+        T --> V2["volume<br/>Year 2"]
+        V1 --> I1["issue<br/>Issue 1"]
+        V1 --> I2["issue<br/>Issue 2"]
+        V2 --> I3["issue<br/>Issue 1"]
+    end
+    subgraph J["journal engine: planned article extension"]
+        A1["articles / reviews<br/>of Year 1, Issue 1"]
+        A2["articles / reviews<br/>of Year 1, Issue 2"]
+        A3["articles / reviews<br/>of Year 2, Issue 1"]
+    end
+    I1 -.-> A1
+    I2 -.-> A2
+    I3 -.-> A3
+    style J stroke:#777,stroke-dasharray:5 5
+```
+
+Each bottom-level document also owns its `page` records. Chapter/article page ranges identify which of those pages
+an internal part occupies; pages remain attached to their document. Chapters can contain subchapters. A
+`supplement` attaches to a volume or issue and has its own pages. The field tables below describe these records;
+their engine marks cover the implemented M, P and C engines, not the planned journal extension.
 
 The three tables follow this hierarchy. **Used by** identifies the record types a field describes; **all** means
 all types in that table. These are shared field sets, so a particular record or engine will leave many fields
