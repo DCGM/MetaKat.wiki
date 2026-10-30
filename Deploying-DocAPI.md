@@ -298,8 +298,7 @@ correct them when you deploy it:
   with `proarc_json`, `metakat_json` and `engine_config_override` described in [[Preparing input]];
 - the result is described as a ZIP with `metakat.json` only. It also holds `mods/`, one MODS record per title, volume,
   issue, chapter and page, see [[Output formats]];
-- the links in `RESULT_DESCRIPTION` lead to older documents of the format; [[Output formats]] and
-  [[MetaKatIO reference]] describe the current one;
+- the links in `RESULT_DESCRIPTION` lead to older documents of the format; [[Output formats]] describes the current one;
 - the example job has `alto_required` set to `false`, while MetaKat fails every job without ALTO.
 
 The `**Allowed roles:**` lines on the live page are added by DocAPI itself and are not part of these values.

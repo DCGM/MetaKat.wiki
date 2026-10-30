@@ -60,7 +60,7 @@ flowchart TD
   pages are metadata-rich title pages. The current implementation handles book chapters; article/review processing is
   planned within this same stage.
 
-These stages update a shared `MetakatIO` (described in the [[MetaKatIO reference]]), preserving page order and
+These stages update a shared `MetakatIO` (described in the [[Output formats]]), preserving page order and
 recording document hierarchy and internal parts together. Enabled stages run in the order above; their engine
 implementations are configurable. The diagram below shows how each stage is invoked and its result passed to the next
 stage.

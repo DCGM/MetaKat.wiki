@@ -4,7 +4,6 @@
 - [[Preparing input]]
 - [[Running jobs through DocAPI]]
 - [[Output formats]]
-- [[MetaKatIO reference]]
 
 **[[Deployment guide]]**
 - [[Deploying DocAPI]]

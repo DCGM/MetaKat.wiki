@@ -51,8 +51,7 @@ flowchart LR
 - [[Preparing input]]: what a batch is, image and ALTO requirements, and the optional metadata file.
 - [[Running jobs through DocAPI]]: the requests step by step, job states, the responses you are likely to meet, and a
   ready-made command-line client.
-- [[Output formats]]: the content of `result.zip`, the MetaKat JSON and the MODS records.
-- [[MetaKatIO reference]]: the MetaKat JSON field by field, for integrators.
+- [[Output formats]]: the result archive, hierarchy, field-by-field JSON/MODS mappings and JSON examples.
 
 ## Current limitations
 

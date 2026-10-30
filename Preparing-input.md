@@ -79,7 +79,7 @@ record had been supplied, and the problem appears only in the worker's log. In p
 ### Known values
 
 Values that are already known, typically checked by a person, can be supplied in `metakat_json`, a MetaKat JSON in the
-format of the result (see [[MetaKatIO reference]]). Its pages are matched to the uploaded images through
+format of the result (see [[Output formats]]). Its pages are matched to the uploaded images through
 `page_to_image_mapping`, which maps a page's `id` to its image name; each supplied page must carry the `batch_index` of
 its image in the job order. Images without a supplied page get a new one.
 
