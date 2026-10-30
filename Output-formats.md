@@ -35,7 +35,7 @@ In JSON, all records are objects in `elements[]`, and `parent_id` links each one
 The three tables follow this hierarchy. **Used by** identifies the record types a field describes; **all** means
 all types in that table. These are shared field sets, so a particular record or engine will leave many fields
 empty. **JSON field** is relative to one object in `elements[]`. **MODS** is relative to that object's `<mods>` record;
-“JSON only” means the field is not exported to MODS.
+“JSON only” means the field is not exported to MODS. Long MODS paths continue on the next line within their cell.
 
 **VLM only?** refers to current automatic extraction: **Yes** requires the appropriate VLM engine; **No** is also
 available without a VLM or is set by the pipeline; **—** means the format supports the field but current engines do
@@ -50,7 +50,7 @@ recorded in the `series…` fields, separately from that parent hierarchy.
 
 | JSON field | Used by | MODS | Meaning | VLM only? |
 |---|---|---|---|---|
-| `type` | all | `genre`; a periodical supplement also has `genre@type="issue_supplement"` or `"volume_supplement"` | Record kind: `title`, `volume`, `issue`, `supplement`; supplement kind follows its parent. | No |
+| `type` | all | `genre`;<br>a periodical supplement also has `genre@type=`<br>`"issue_supplement"` or `"volume_supplement"` | Record kind: `title`, `volume`, `issue`, `supplement`; supplement kind follows its parent. | No |
 | `id` | all | `identifier[@type="uuid"]` | Record UUID; also the MODS filename. | No |
 | `parent_id` | volume, issue, supplement | JSON only | UUID of the parent record; `null` for a root. | No |
 | `hierarchy` | title, volume | JSON only | `monograph`, `multipart` or `periodical`; a `title` is multipart or periodical. | No |
@@ -58,50 +58,50 @@ recorded in the `series…` fields, separately from that parent hierarchy.
 | `subTitle` | all | `titleInfo/subTitle` | Subtitle. | No |
 | `partNumber` | all | `titleInfo/partNumber` | Part, volume or issue designation. | No |
 | `partName` | all | `titleInfo/partName` | Name of a part, such as a named book volume or special issue. | No |
-| `author` | all | `name/namePart`; role `aut` | Author. | No |
-| `illustrator` | all | `name/namePart`; role `ill` | Illustrator. | No |
-| `photographer` | all | `name/namePart`; role `pht` | Photographer; non-VLM extraction is available for books. | No |
-| `translator` | all | `name/namePart`; role `trl` | Translator; non-VLM extraction is available for books. | No |
-| `editor` | all | `name/namePart`; role `edt` | Editor. | No |
-| `redaktor` | all | `name/namePart`; role `edt` | Periodical editor; distinguished from `editor` in JSON. | No |
-| `composer` | all | `name/namePart`; role `cmp` | Composer. | Yes |
-| `reviewer` | all | `name/namePart`; role `rev` | Reviewer. | Yes |
-| `issuingBody` | all | `name/namePart`; role `isb` | Issuing organisation. | Yes |
-| `contributor` | all | `name/namePart`; role `ctb` | Contributor. | Yes |
-| `other` | all | `name/namePart`; role `oth` | Person or organisation in another role. | Yes |
-| `termsOfAddress` | all | `name/namePart[@type="termsOfAddress"]` | Academic title or rank, grouped with its name. | Yes |
+| `author` | all | `name/namePart`;<br>role `aut` | Author. | No |
+| `illustrator` | all | `name/namePart`;<br>role `ill` | Illustrator. | No |
+| `photographer` | all | `name/namePart`;<br>role `pht` | Photographer; non-VLM extraction is available for books. | No |
+| `translator` | all | `name/namePart`;<br>role `trl` | Translator; non-VLM extraction is available for books. | No |
+| `editor` | all | `name/namePart`;<br>role `edt` | Editor. | No |
+| `redaktor` | all | `name/namePart`;<br>role `edt` | Periodical editor; distinguished from `editor` in JSON. | No |
+| `composer` | all | `name/namePart`;<br>role `cmp` | Composer. | Yes |
+| `reviewer` | all | `name/namePart`;<br>role `rev` | Reviewer. | Yes |
+| `issuingBody` | all | `name/namePart`;<br>role `isb` | Issuing organisation. | Yes |
+| `contributor` | all | `name/namePart`;<br>role `ctb` | Contributor. | Yes |
+| `other` | all | `name/namePart`;<br>role `oth` | Person or organisation in another role. | Yes |
+| `termsOfAddress` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | Academic title or rank, grouped with its name. | Yes |
 | `affiliation` | all | `name/affiliation` | Institution or description printed with a name, grouped with that name. | Yes |
 | `etal` | all | `name/etal` | Phrase indicating additional unnamed agents, e.g. “a kol.”; a separate `name`. | Yes |
 | `email` | all | JSON only | E-mail associated with a name. | — |
-| `placeTerm` | all | `originInfo[@eventType="publication"]/place/placeTerm[@type="text"]` | Place of publication. | No |
-| `publisher` | all | `originInfo[@eventType="publication"]/agent/namePart` | Publisher; agent role `publisher`. See the statement rule below. | No |
-| `publisherStatement` | all | `originInfo[@eventType="publication"]/agent/namePart` | Printed phrase standing for the publisher, e.g. “nákladem vlastním”. | Yes |
-| `dateIssued` | all | `originInfo[@eventType="publication"]/dateIssued` | Publication date; on a periodical volume, its year or years. | No |
-| `edition` | title, volume | `originInfo[@eventType="publication"]/edition` | Edition statement; non-VLM extraction is available for books. | No |
-| `frequency` | title, supplement | `originInfo[@eventType="publication"]/frequency` | Frequency of a periodical or independently issued supplement. | Yes |
-| `distributionPlaceTerm` | all | `originInfo[@eventType="distribution"]/place/placeTerm[@type="text"]` | Place of distribution. | Yes |
-| `distributor` | all | `originInfo[@eventType="distribution"]/agent/namePart` | Distributor; agent role `distributor`. | Yes |
-| `distributionDate` | all | `originInfo[@eventType="distribution"]/dateOther[@type="distribution"]` | Distribution date. | Yes |
-| `manufacturePlaceTerm` | all | `originInfo[@eventType="manufacture"]/place/placeTerm[@type="text"]` | Place of printing. | No |
-| `manufacturePublisher` | all | `originInfo[@eventType="manufacture"]/agent/namePart` | Printer; agent role `manufacturer`. See the statement rule below. | No |
-| `manufacturePublisherStatement` | all | `originInfo[@eventType="manufacture"]/agent/namePart` | Printed phrase standing for the printer. | Yes |
-| `manufactureDate` | all | `originInfo[@eventType="manufacture"]/dateOther[@type="manufacture"]` | Printing date. | Yes |
-| `copyrightDate` | all | `originInfo[@eventType="copyright"]/copyrightDate` | Copyright date printed in the document. | Yes |
-| `language` | all | `language/languageTerm[@type="code"][@authority="iso639-2b"]` | Language or languages of the document. | Yes |
-| `originalLanguage` | all | `language[@objectPart="translation"]/languageTerm[@type="code"][@authority="iso639-2b"]` | Language or languages the document was translated from. | Yes |
-| `form` | all | `physicalDescription/form[@authority="marcform"]` | Physical form; the currently defined value is `print`. | — |
-| `illustrativeContent` | volume, supplement | `physicalDescription/note[@type="physical details"]` | Printed statement about illustrations, maps, etc.; book VLM engine. | Yes |
-| `statementOfResponsibility` | all | `note[@type="statement of responsibility"]` | Responsibility statement transcribed as printed. | Yes |
-| `seriesName` | volume | `relatedItem[@type="series"]/titleInfo/title` | Publishing-series title, distinct from the parent work. | No |
-| `seriesPartNumber` | volume | `relatedItem[@type="series"]/titleInfo/partNumber` | Number within the series. | No |
-| `seriesPartName` | volume | `relatedItem[@type="series"]/titleInfo/partName` | Series part name. | Yes |
-| `seriesIssn` | volume | `relatedItem[@type="series"]/identifier[@type="issn"]` | ISSN of the publishing series. | Yes |
-| `seriesEditor` | volume | `relatedItem[@type="series"]/name/namePart`; role `edt` | Editor of the publishing series. | Yes |
+| `placeTerm` | all | `originInfo`<br>`[@eventType=`<br>`"publication"]`<br>`/place/placeTerm`<br>`[@type="text"]` | Place of publication. | No |
+| `publisher` | all | `originInfo`<br>`[@eventType=`<br>`"publication"]`<br>`/agent/namePart` | Publisher; agent role `publisher`. See the statement rule below. | No |
+| `publisherStatement` | all | `originInfo`<br>`[@eventType=`<br>`"publication"]`<br>`/agent/namePart` | Printed phrase standing for the publisher, e.g. “nákladem vlastním”. | Yes |
+| `dateIssued` | all | `originInfo`<br>`[@eventType=`<br>`"publication"]`<br>`/dateIssued` | Publication date; on a periodical volume, its year or years. | No |
+| `edition` | title, volume | `originInfo`<br>`[@eventType=`<br>`"publication"]`<br>`/edition` | Edition statement; non-VLM extraction is available for books. | No |
+| `frequency` | title, supplement | `originInfo`<br>`[@eventType=`<br>`"publication"]`<br>`/frequency` | Frequency of a periodical or independently issued supplement. | Yes |
+| `distributionPlaceTerm` | all | `originInfo`<br>`[@eventType=`<br>`"distribution"]`<br>`/place/placeTerm`<br>`[@type="text"]` | Place of distribution. | Yes |
+| `distributor` | all | `originInfo`<br>`[@eventType=`<br>`"distribution"]`<br>`/agent/namePart` | Distributor; agent role `distributor`. | Yes |
+| `distributionDate` | all | `originInfo`<br>`[@eventType=`<br>`"distribution"]`<br>`/dateOther`<br>`[@type="distribution"]` | Distribution date. | Yes |
+| `manufacturePlaceTerm` | all | `originInfo`<br>`[@eventType=`<br>`"manufacture"]`<br>`/place/placeTerm`<br>`[@type="text"]` | Place of printing. | No |
+| `manufacturePublisher` | all | `originInfo`<br>`[@eventType=`<br>`"manufacture"]`<br>`/agent/namePart` | Printer; agent role `manufacturer`. See the statement rule below. | No |
+| `manufacturePublisherStatement` | all | `originInfo`<br>`[@eventType=`<br>`"manufacture"]`<br>`/agent/namePart` | Printed phrase standing for the printer. | Yes |
+| `manufactureDate` | all | `originInfo`<br>`[@eventType=`<br>`"manufacture"]`<br>`/dateOther`<br>`[@type="manufacture"]` | Printing date. | Yes |
+| `copyrightDate` | all | `originInfo`<br>`[@eventType="copyright"]`<br>`/copyrightDate` | Copyright date printed in the document. | Yes |
+| `language` | all | `language/languageTerm`<br>`[@type="code"]`<br>`[@authority="iso639-2b"]` | Language or languages of the document. | Yes |
+| `originalLanguage` | all | `language`<br>`[@objectPart=`<br>`"translation"]`<br>`/languageTerm`<br>`[@type="code"]`<br>`[@authority="iso639-2b"]` | Language or languages the document was translated from. | Yes |
+| `form` | all | `physicalDescription/form`<br>`[@authority="marcform"]` | Physical form; the currently defined value is `print`. | — |
+| `illustrativeContent` | volume, supplement | `physicalDescription/note`<br>`[@type="physical `<br>`details"]` | Printed statement about illustrations, maps, etc.; book VLM engine. | Yes |
+| `statementOfResponsibility` | all | `note`<br>`[@type="statement of `<br>`responsibility"]` | Responsibility statement transcribed as printed. | Yes |
+| `seriesName` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo/title` | Publishing-series title, distinct from the parent work. | No |
+| `seriesPartNumber` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo/partNumber` | Number within the series. | No |
+| `seriesPartName` | volume | `relatedItem`<br>`[@type="series"]`<br>`/titleInfo/partName` | Series part name. | Yes |
+| `seriesIssn` | volume | `relatedItem`<br>`[@type="series"]`<br>`/identifier`<br>`[@type="issn"]` | ISSN of the publishing series. | Yes |
+| `seriesEditor` | volume | `relatedItem`<br>`[@type="series"]/name`<br>`/namePart`;<br>role `edt` | Editor of the publishing series. | Yes |
 | `seriesEditorTermsOfAddress` | volume | JSON only | Series editor’s academic title or rank. | Yes |
 | `seriesEditorAffiliation` | volume | JSON only | Series editor’s affiliation. | Yes |
 | `isbn` | all | `identifier[@type="isbn"]` | ISBN as printed, including qualifiers; a multipart set’s ISBN belongs to its `title`. | Yes |
 | `issn` | title | `identifier[@type="issn"]` | ISSN of the periodical; a series’ ISSN is `seriesIssn`. | Yes |
-| `groups` | all | Related values share a MODS container | Links values that belong to one title, imprint, name or series. | No |
+| `groups` | all | Shared MODS<br>container | Links values that belong to one title, imprint, name or series. | No |
 
 ## Internal parts: chapter, article
 
@@ -115,58 +115,58 @@ is explicit, but article extraction is not yet implemented.
 | `type` | all | `genre` | `chapter` or `article`. | No |
 | `id` | all | `identifier[@type="uuid"]` | Record UUID; also the MODS filename. | No |
 | `parent_id` | all | JSON only | Containing volume or issue, or parent chapter for a nested part. | No |
-| `pageIndexStart` | all | `part[@type="pageIndex"]/extent/start` | Resolved start scan of each run; 1-based within its document. | No |
-| `pageIndexEnd` | all | `part[@type="pageIndex"]/extent/end` | Resolved or inferred end scan of each run. | No |
+| `pageIndexStart` | all | `part[@type="pageIndex"]`<br>`/extent/start` | Resolved start scan of each run; 1-based within its document. | No |
+| `pageIndexEnd` | all | `part[@type="pageIndex"]`<br>`/extent/end` | Resolved or inferred end scan of each run. | No |
 | `title` | all | `titleInfo/title` | Title read on the part’s own opening page. | No |
 | `subTitle` | all | `titleInfo/subTitle` | Subtitle on the opening page; may be an article’s introductory summary. | — |
 | `partNumber` | all | `titleInfo/partNumber` | Chapter/part number on the opening page. | — |
-| `author` | all | `name/namePart`; role `aut` | Author, read on the opening page. | — |
-| `illustrator` | all | `name/namePart`; role `ill` | Illustrator, read on the opening page. | — |
-| `photographer` | all | `name/namePart`; role `pht` | Photographer, read on the opening page. | — |
-| `translator` | all | `name/namePart`; role `trl` | Translator, read on the opening page. | — |
-| `editor` | all | `name/namePart`; role `edt` | Editor, read on the opening page. | — |
-| `redaktor` | all | `name/namePart`; role `edt` | Periodical editor, read on the opening page. | — |
-| `composer` | all | `name/namePart`; role `cmp` | Composer, read on the opening page. | — |
-| `reviewer` | all | `name/namePart`; role `rev` | Reviewer, read on the opening page. | — |
-| `issuingBody` | all | `name/namePart`; role `isb` | Issuing organisation, read on the opening page. | — |
-| `contributor` | all | `name/namePart`; role `ctb` | Contributor, read on the opening page. | — |
-| `other` | all | `name/namePart`; role `oth` | Agent in another role, read on the opening page. | — |
-| `termsOfAddress` | all | `name/namePart[@type="termsOfAddress"]` | Opening-page agent’s academic title or rank. | — |
+| `author` | all | `name/namePart`;<br>role `aut` | Author, read on the opening page. | — |
+| `illustrator` | all | `name/namePart`;<br>role `ill` | Illustrator, read on the opening page. | — |
+| `photographer` | all | `name/namePart`;<br>role `pht` | Photographer, read on the opening page. | — |
+| `translator` | all | `name/namePart`;<br>role `trl` | Translator, read on the opening page. | — |
+| `editor` | all | `name/namePart`;<br>role `edt` | Editor, read on the opening page. | — |
+| `redaktor` | all | `name/namePart`;<br>role `edt` | Periodical editor, read on the opening page. | — |
+| `composer` | all | `name/namePart`;<br>role `cmp` | Composer, read on the opening page. | — |
+| `reviewer` | all | `name/namePart`;<br>role `rev` | Reviewer, read on the opening page. | — |
+| `issuingBody` | all | `name/namePart`;<br>role `isb` | Issuing organisation, read on the opening page. | — |
+| `contributor` | all | `name/namePart`;<br>role `ctb` | Contributor, read on the opening page. | — |
+| `other` | all | `name/namePart`;<br>role `oth` | Agent in another role, read on the opening page. | — |
+| `termsOfAddress` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | Opening-page agent’s academic title or rank. | — |
 | `affiliation` | all | `name/affiliation` | Opening-page agent’s affiliation. | — |
 | `etal` | all | `name/etal` | Opening-page phrase indicating further unnamed agents. | — |
 | `email` | all | JSON only | E-mail associated with an agent. | — |
 | `articleGenre` | article | `genre@type` (with `genre` = `article`) | `review`, `interview`, `cover` or `tableOfContents`. | — |
-| `dateIssued` | article | Provenance extension only | Date read on the article’s page; no `originInfo` is written for an internal part. | — |
-| `language` | all | `language/languageTerm[@type="code"][@authority="iso639-2b"]` | Language or languages of the part. | — |
+| `dateIssued` | article | Provenance<br>extension only | Date read on the article’s page; no `originInfo` is written for an internal part. | — |
+| `language` | all | `language/languageTerm`<br>`[@type="code"]`<br>`[@authority="iso639-2b"]` | Language or languages of the part. | — |
 | `abstract` | all | `abstract` | Abstract on the opening page. | — |
 | `keywords` | all | `subject/topic` | Keywords printed with the part. | — |
-| `reviewedWorkTitle` | article (review) | `relatedItem[@type="reviewOf"]/titleInfo/title` | Title of the reviewed work. | — |
-| `reviewedWorkAuthor` | article (review) | `relatedItem[@type="reviewOf"]/name/namePart`; role `aut` | Author of the reviewed work. | — |
-| `reviewedWorkImprint` | article (review) | `relatedItem[@type="reviewOf"]/originInfo/publisher` | Reviewed work’s place, publisher and date as one printed string. | — |
+| `reviewedWorkTitle` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/titleInfo/title` | Title of the reviewed work. | — |
+| `reviewedWorkAuthor` | article (review) | `relatedItem`<br>`[@type="reviewOf"]/name`<br>`/namePart`;<br>role `aut` | Author of the reviewed work. | — |
+| `reviewedWorkImprint` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/originInfo/publisher` | Reviewed work’s place, publisher and date as one printed string. | — |
 | `pageIndexTocPage` | all | JSON only | Scan carrying the TOC entry; 1-based within its document. | No |
 | `entryKindTocPage` | all | JSON only | TOC entry kind: `heading` grouping entries below it, or `item`. | Yes |
 | `titleTocPage` | all | `titleInfo/title` | Title read in the TOC entry. | No |
 | `subTitleTocPage` | all | `titleInfo/subTitle` | Subtitle in the TOC entry. | No |
 | `partNumberTocPage` | all | `titleInfo/partNumber` | Chapter/part number in the TOC. | No |
 | `designationTocPage` | all | JSON only | Whole printed TOC marker, e.g. “Kapitola VIII.”; separate from its number. | Yes |
-| `authorTocPage` | all | `name/namePart`; role `aut` | Author, read in the TOC entry. | Yes |
-| `illustratorTocPage` | all | `name/namePart`; role `ill` | Illustrator, read in the TOC entry. | Yes |
-| `photographerTocPage` | all | `name/namePart`; role `pht` | Photographer, read in the TOC entry. | Yes |
-| `translatorTocPage` | all | `name/namePart`; role `trl` | Translator, read in the TOC entry. | Yes |
-| `editorTocPage` | all | `name/namePart`; role `edt` | Editor, read in the TOC entry. | Yes |
-| `composerTocPage` | all | `name/namePart`; role `cmp` | Composer, read in the TOC entry. | Yes |
-| `reviewerTocPage` | all | `name/namePart`; role `rev` | Reviewer, read in the TOC entry. | Yes |
-| `issuingBodyTocPage` | all | `name/namePart`; role `isb` | Issuing organisation, read in the TOC entry. | Yes |
-| `contributorTocPage` | all | `name/namePart`; role `ctb` | Contributor, read in the TOC entry. | Yes |
-| `otherTocPage` | all | `name/namePart`; role `oth` | Agent in another role, read in the TOC entry. | Yes |
-| `termsOfAddressTocPage` | all | `name/namePart[@type="termsOfAddress"]` | TOC agent’s academic title or rank. | Yes |
+| `authorTocPage` | all | `name/namePart`;<br>role `aut` | Author, read in the TOC entry. | Yes |
+| `illustratorTocPage` | all | `name/namePart`;<br>role `ill` | Illustrator, read in the TOC entry. | Yes |
+| `photographerTocPage` | all | `name/namePart`;<br>role `pht` | Photographer, read in the TOC entry. | Yes |
+| `translatorTocPage` | all | `name/namePart`;<br>role `trl` | Translator, read in the TOC entry. | Yes |
+| `editorTocPage` | all | `name/namePart`;<br>role `edt` | Editor, read in the TOC entry. | Yes |
+| `composerTocPage` | all | `name/namePart`;<br>role `cmp` | Composer, read in the TOC entry. | Yes |
+| `reviewerTocPage` | all | `name/namePart`;<br>role `rev` | Reviewer, read in the TOC entry. | Yes |
+| `issuingBodyTocPage` | all | `name/namePart`;<br>role `isb` | Issuing organisation, read in the TOC entry. | Yes |
+| `contributorTocPage` | all | `name/namePart`;<br>role `ctb` | Contributor, read in the TOC entry. | Yes |
+| `otherTocPage` | all | `name/namePart`;<br>role `oth` | Agent in another role, read in the TOC entry. | Yes |
+| `termsOfAddressTocPage` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | TOC agent’s academic title or rank. | Yes |
 | `affiliationTocPage` | all | `name/affiliation` | TOC agent’s affiliation. | Yes |
 | `etalTocPage` | all | `name/etal` | TOC phrase indicating further unnamed agents. | Yes |
 | `abstractTocPage` | all | `abstract` | Synopsis printed with the TOC entry. | Yes |
 | `pageReferenceTocPage` | all | JSON only | Unparsed reference as printed in the TOC, e.g. “125., 138., 286”. | No |
-| `pageNumberStartTocPage` | all | `part[@type="pageNumber"]/extent/start` | Start of each printed page reference or range in the TOC. | No |
-| `pageNumberEndTocPage` | all | `part[@type="pageNumber"]/extent/end` | End of each printed range in the TOC. | No |
-| `groups` | all | Related values share a MODS container | Links title readings, agents and page ranges. | No |
+| `pageNumberStartTocPage` | all | `part[@type="pageNumber"]`<br>`/extent/start` | Start of each printed page reference or range in the TOC. | No |
+| `pageNumberEndTocPage` | all | `part[@type="pageNumber"]`<br>`/extent/end` | End of each printed range in the TOC. | No |
+| `groups` | all | Shared MODS<br>container | Links title readings, agents and page ranges. | No |
 
 ## Pages
 
@@ -180,10 +180,10 @@ boundary are separate facts. A title page need not begin a new document, and a d
 | `batch_id` | page | JSON only | UUID of the processed batch. | No |
 | `batch_index` | page | JSON only | Position among all images in the batch, starting at **0**. | No |
 | `parent_id` | page | JSON only | UUID of the issue, book volume or supplement containing the page. | No |
-| `pageIndex` | page | `part/detail[@type="pageIndex"]/number` | Position within the containing document, starting at **1**. | No |
-| `representative` | page | `genre` = `reprePage` when true, otherwise `page` | Marks the page representing its document, usually a title page. | No |
-| `pageNumber` | page | `part/detail[@type="pageNumber"]/number` and `part/extent/start` | Printed or inferred page number; brackets such as `[12]` indicate an inferred number. | No |
-| `pageType` | page | `genre@type`; also `part@type` on the page-number part | Page label, e.g. `titlePage`, `tableOfContents`, `normalPage`, `frontCover`, `backCover`. | No |
+| `pageIndex` | page | `part/detail`<br>`[@type="pageIndex"]`<br>`/number` | Position within the containing document, starting at **1**. | No |
+| `representative` | page | `genre` = `reprePage` when true,<br>otherwise `page` | Marks the page representing its document, usually a title page. | No |
+| `pageNumber` | page | `part/detail`<br>`[@type="pageNumber"]`<br>`/number` and<br>`part/extent/start` | Printed or inferred page number; brackets such as `[12]` indicate an inferred number. | No |
+| `pageType` | page | `genre@type`;<br>also `part@type`<br>on the page-number part | Page label, e.g. `titlePage`, `tableOfContents`, `normalPage`, `frontCover`, `backCover`. | No |
 | `side` | page | `note` | `left`, `right` or `singlePage`; supplied by the context page-type engine. | No |
 | `startsDocument` | page | JSON only | `val: true` starts a bottom-level document, e.g. a periodical issue. | No |
 | `imageDim` | page | JSON only | Image dimensions: `width` and `height`. | No |
