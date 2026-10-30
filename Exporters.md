@@ -1,6 +1,6 @@
 MetaKat writes its result, a `MetakatIO`, as MetaKat JSON. Two exporters turn it into other forms: MODS records,
 which are part of the result, and the interactive PDF, a developer aid for checking the results against the pages.
-What the MODS records hold is described for users in [Output formats](Output-formats#mods-records); this page
+What the MODS records hold is described for users in [Output formats](Output-formats#reading-mods-with-the-json-hierarchy); this page
 describes how they are written.
 
 - [MODS export](#mods-export)
@@ -99,83 +99,13 @@ own-page counterpart is written itself.
 
 ### Provenance
 
-`<extension type="metakatProvenance">` holds one `<mkp:provenance
-version="1.0">`, in namespace
-`https://github.com/DCGM/MetaKat/ns/provenance/1.0`, with one `assertion` per
-written value:
+The XML structure, evidence references, source identities, versioning and a worked example are documented in
+[Output formats — MetaKat provenance](Output-formats#metakat-provenance). That page is the output-format reference.
 
-- `target` - `#ID` of the MODS container; absent for a value that has no place
-  in the record (an internal part's date). `property` - the MODS element
-  holding the value; `index` - its position among such elements in the
-  container. `selectedEvent` - the event whose value was written.
-- `event` - `id` is the MetaKat `Value.id` (for a classification, the unit id,
-  field and label); `action` is `extract` for read text and `classify` for a
-  label chosen by a classifier; `field` is the MetaKat field. Its children
-  follow the PREMIS event: when, the outcome, who. The outcome is everything
-  the producer gave - the value, how sure it is, and where on the page it
-  found it:
-  - `eventDateTime` - when the event happened: the value read, imported or
-    annotated. It comes first, as PREMIS `eventDateTime` does, and holds an
-    `xs:dateTime` in UTC to the second, `2026-09-30T10:12:00Z` - the form of
-    `recordCreationDate`, but fixed by this format, so it takes no `encoding`.
-    It is defined but not written yet: `MetakatIO` holds no time to fill it
-    from. `recordCreationDate` is when the MODS was written, not when a value
-    was read;
-  - `observedValue`, with `lang` when known;
-  - `confidence` - a number from 0 to 1, how confident the producer is in
-    the value. How it is computed is the producer's business; the format
-    fixes only the range, which the MetaKat schema enforces on every
-    confidence it holds;
-  - `evidence` - `page` is the page it was read on as a `urn:uuid:` URN
-    (RFC 4122), and `xywh` the region as a W3C Media Fragments spatial
-    dimension, `pixel:x,y,w,h`: whole pixels of the page image from its
-    top-left corner, the space `MetakatIO.bbox_coordinates` declares. Media
-    Fragments admits only whole pixels, so a box on half pixels is widened
-    to the smallest one enclosing it. Inside it, one `altoRef` per ALTO
-    element the value was read from, from `MetakatIO.detection_to_alto`:
-    `element` is the ALTO element name (`TextBlock`, `TextLine`, `String`)
-    and `id` its `ID` attribute, copied verbatim - producers name IDs as
-    they like, so the kind of element is never read from the ID. Blocks come
-    first, then lines, then words, each in reading order; a level the ALTO
-    gave no IDs is absent, and a value without any has no `altoRef`. The IDs
-    are unique only within the page's ALTO file, which is why they sit
-    inside the evidence naming the page. `altoRef` is MetaKat's own element,
-    but it maps directly onto METS: `id` is what `mets:area/@BEGIN` holds
-    with `BETYPE="IDREF"`, and the page's ALTO file is its `FILEID`;
-  - `source` - who produced the value; one per agent, since an event can
-    have several, as PREMIS links several agents to one event. `type` is
-    from the PREMIS agentType vocabulary (`software`, `person`,
-    `organization`, `hardware`), `role` says what part the agent played, and
-    every `software` source is identified the same way, by `name` and
-    `version`. The exporter writes two:
-    - `role="application"` - MetaKat itself, from `MetakatIO.application`.
-      Its version is a fixed `1.0.0` until the worker exposes the running
-      version;
-    - `role="engine"` - the engine MetaKat ran, from `MetakatIO.engine`,
-      when set.
-
-`--no-provenance` writes plain MODS without the extension.
-
-#### Versioning
-
-The format is versioned on two levels, so a reader always knows what it is
-reading:
-
-- **Namespace - the major version.** A breaking change - an element or
-  attribute renamed or removed, or its meaning changed - gets a new namespace
-  (`…/provenance/2.0`). A reader that knows only 1.0 then does not mistake
-  the new content for something it understands, and one reader can support
-  both by recognising both namespaces.
-- **`version` on `<mkp:provenance>` - the minor version.** An additive change,
-  such as a new optional element, attribute or `action` value, keeps the
-  namespace and raises `version` (1.0 → 1.1). Readers that do not know the
-  addition skip it.
-
-The `<mkp:provenance>` wrapper exists for this attribute: `<mods:extension>`
-admits no `version` of its own, and `type="metakatProvenance"` is a label, not
-a version. Both are set in `mods_exporter.py` (`PROVENANCE_NS` and the
-`version` written with the wrapper); a change to the format updates them, the
-tests and this page together.
+The implementation is in `mods_exporter.py`: `_provenance` writes assertions/events, `_evidence` writes page,
+image-region and ALTO references, and `_source` writes application/engine identities. `PROVENANCE_NS` and the
+wrapper's `version` define the format version. Changes to this contract must update the exporter, its tests and
+the output-format documentation together. `--no-provenance` disables the extension for standalone export.
 
 ## Interactive PDF
 
