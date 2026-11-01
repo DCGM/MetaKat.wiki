@@ -94,7 +94,9 @@ flowchart TB
 
 Each bottom-level document also owns its `page` records. Chapter/article page ranges identify which of those pages
 an internal part occupies; pages remain attached to their document. Chapters can contain subchapters. A
-`supplement` attaches to a volume or issue and has its own pages. The field tables below describe these records;
+`supplement` attaches to a volume or issue and has its own pages. A supplement bound into a book can occupy an
+interior run: when the book’s printed pagination resumes, those later pages belong to the book volume again.
+The field tables below describe these records;
 their engine marks cover the implemented M, P and C engines, not the planned journal extension.
 
 The three tables follow this hierarchy. **Used by** identifies the record types a field describes; **all** means
@@ -495,7 +497,8 @@ The group types are:
 - `originInfoPublication`: one publication statement, including place, publisher, date, edition or frequency.
 - `originInfoDistribution`: one distribution statement, with place, distributor and date.
 - `originInfoManufacture`: one printing statement, with place, printer and date.
-- `agent`: one name with its terms of address, life dates, description, affiliation or e-mail.
+- `agent`: one name with its terms of address, life dates, description, affiliation or e-mail. These details follow
+  the name to the records that keep it; they are not attached to a record that excludes that name.
 - `series`: one series, its titles, ISSNs and editors.
 - `seriesTitleInfo`: one series title in one language, with its number and part name; nested in `series`.
 - `reviewedWork`: one reviewed work's title, author and imprint.
@@ -521,6 +524,9 @@ The evidence fields are maps keyed by UUID strings:
   order. These correspond to `TextBlock/@ID`, `TextLine/@ID` and `String/@ID`. IDs are local to the page's ALTO file;
   a detection has an entry only when the OCR provides at least one ID. Empty levels are `[]`.
 
+Evidence need not be disjoint: a reading printed inside another, such as an affiliation inside an agent’s
+description, can share source words or an overlapping region. Different value IDs do not imply different OCR text.
+
 The VLM variants **Mᵛ, Pᵛ and Cᵛ** can also include `vlm_processing_reports`: the calls made, affected elements, model, prompt/schema
 references, image sizes, attempts, timings, tokens and cost. Reports are omitted when unavailable. An unknown
 `cost.amount` is `null`, not zero. These reports stay in JSON, separately from per-value provenance in MODS.
@@ -537,6 +543,9 @@ These are processing records, not value objects. All paths below are relative to
 - `metakat_engine`: `{name, version}` or `null`, identifying the configured engine.
 - `started_utc`: timestamp; `duration_s`: elapsed seconds.
 - `api`, `api_url`, `model`: requested service and model; `reasoning_effort`: setting or `null`.
+- `zdr`: boolean recording whether the request required Zero Data Retention routing (`true` for OpenRouter
+  `provider.zdr` routing). `false` means that requirement was not enabled; it does not establish that data was
+  retained. This is a request setting, separate from the extracted metadata and its confidence.
 - `prompts[]`: each has `role` (`system`, `developer`, `user`, `schema`), `origin` (`metakat`, `engine`, or `null`),
   `path`, `sha256`. The origin makes the path relative to the package or engine directory; otherwise it is absolute.
 - `images[]`: each has `page_id`, `original` and `sent` dimensions as `[width, height]`, and optional
