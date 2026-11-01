@@ -229,9 +229,9 @@ is explicit, but article extraction is not yet implemented.
 | `reviewedWorkImprint.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/originInfo/publisher` | Reviewed work’s place, publisher and date as one printed string. | — |
 | `pageIndexTocPage` | all | JSON only | Scan carrying the TOC entry; 1-based within its document. | C |
 | `entryKindTocPage.text` | all | JSON only | TOC entry kind: `heading` grouping entries below it, or `item`. | Cᵛ |
-| `titleTocPage.text`;<br>`titleTocPage.translated` | all | `titleInfo/title`;<br>`titleInfo`<br>`@type="translated"` | Title read in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | C;<br>Cᵛ |
-| `subTitleTocPage.text`;<br>`subTitleTocPage.translated` | all | `titleInfo/subTitle`;<br>`titleInfo`<br>`@type="translated"` | Subtitle in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | C;<br>Cᵛ |
-| `partNumberTocPage.text` | all | `titleInfo/partNumber` | Chapter/part number in the TOC. | C |
+| `titleTocPage.text`;<br>`titleTocPage.translated` | all | `titleInfo/title`;<br>`titleInfo`<br>`@type="translated"` | Title read in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C;<br>Cᵛ |
+| `subTitleTocPage.text`;<br>`subTitleTocPage.translated` | all | `titleInfo/subTitle`;<br>`titleInfo`<br>`@type="translated"` | Subtitle in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C;<br>Cᵛ |
+| `partNumberTocPage.text` | all | `titleInfo/partNumber` | Chapter/part number in the TOC. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C |
 | `designationTocPage.text` | all | JSON only | Whole printed TOC marker, e.g. “Kapitola VIII.”; separate from its number. | Cᵛ |
 | `authorTocPage.text`;<br>`authorTocPage.type` | all | `name/namePart`;<br>`name@type` | Author, read in the TOC entry. MODS role `aut`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
 | `illustratorTocPage.text`;<br>`illustratorTocPage.type` | all | `name/namePart`;<br>`name@type` | Illustrator, read in the TOC entry. MODS role `ill`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
@@ -288,7 +288,7 @@ A supported way to consume the result is therefore:
 3. Use the MODS provenance extension when confidence or evidence is needed.
 
 This lets an integration use **JSON for the hierarchy and MODS for the descriptive metadata**. JSON also retains
-information with no MODS equivalent, such as `startsDocument`, original TOC readings and processing reports; read
+information with no MODS equivalent, such as `startsDocument`, unparsed TOC page references and processing reports; read
 those JSON fields too when needed. Page records remain children of their document; chapter/article ranges say
 which pages belong to an internal part.
 
@@ -301,15 +301,32 @@ only when grouped with its start, and all page-range extents use `unit="pages"`.
 
 Three export details matter when comparing JSON with MODS:
 
-- **Opening-page and TOC readings:** MODS normally uses the opening-page value when one exists and retains the TOC
-  reading in its provenance. Otherwise it uses the TOC reading. Parallel TOC titles and synopses in another language
-  can be exported separately. For names, the opening-page preference is by role. JSON retains both sources.
+- **Opening-page and TOC titles:** a chapter/article's opening-page title is primary (`titleInfo` without `type`).
+  Its TOC title is also written in ordinary MODS, in a separate `titleInfo type="alternative"`, together with its
+  associated TOC subtitle and part number. Each source has its own provenance assertions and evidence. If no
+  opening-page title exists, the TOC title is primary. Parallel-language titles retain `type="translated"`.
+  This follows the [clarification in issue #10](https://github.com/DCGM/MetaKat/issues/10#issuecomment-6039699177).
+  Other repeated fields keep their existing selection: opening-page agents take precedence by role, and a
+  same-language TOC synopsis backs the opening-page abstract in provenance. JSON retains both sources.
 - **Publisher/printer statements:** when a phrase such as “nákladem vlastním” and the resolved name share a group,
   MODS writes the phrase as the publication/manufacture agent's name. The resolved name goes into a `note` beginning
   `Skutečný nakladatel:` or `Skutečný tiskař:`. Without a phrase, the name itself is exported as the agent.
 - **Names and classifications:** name roles use `role/roleTerm` with `type="code"` and `authority="marcrelator"`.
   Main names can carry `name@type`, but the current series-editor export omits it. A parallel title uses
   `titleInfo@type="translated"`; a known language uses `lang` on supported containers.
+
+For example, both title readings are present without interpreting the provenance extension:
+
+```xml
+<mods:mods xmlns:mods="http://www.loc.gov/mods/v3" version="3.8">
+  <mods:titleInfo>
+    <mods:title>Title on the chapter opening page</mods:title>
+  </mods:titleInfo>
+  <mods:titleInfo type="alternative">
+    <mods:title>Title in the table of contents</mods:title>
+  </mods:titleInfo>
+</mods:mods>
+```
 
 ### MetaKat provenance
 
@@ -334,7 +351,8 @@ record. Ordinary MODS readers can ignore the extension.
 - `index`: the 1-based occurrence of the property within that container.
 - `selectedEvent`: ID of the event whose reading was selected for the ordinary MODS value.
 
-An assertion can hold several `event` readings, for example the opening-page title and its TOC reading. An internal
+An assertion can hold several `event` readings, for example an opening-page abstract and its same-language TOC
+reading. Primary and alternative titles instead have separate assertions targeting their own MODS containers. An internal
 part's `dateIssued` has no ordinary MODS destination: its assertion has **no `target`** and retains the date only
 in provenance. The extension does not automatically preserve every JSON field: values marked “JSON only” in the
 tables remain in JSON unless the table explicitly says provenance-only.

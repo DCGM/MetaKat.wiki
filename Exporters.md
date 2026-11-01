@@ -92,10 +92,11 @@ one language.
 
 #### Two readings of one field
 
-A chapter's title, subtitle and part number can be read on its own page and in
-its TOC entry. The own-page reading is written; the TOC reading becomes a
-second event in the same provenance assertion. A TOC reading with no
-own-page counterpart is written itself.
+Opening-page chapter/article titles are primary. TOC titles, subtitles and part numbers are exported separately
+in `titleInfo type="alternative"`; parallel titles keep `type="translated"`. A TOC-only title is primary when no
+opening-page title exists. Each exported source has its own provenance assertion and evidence. Other repeated
+fields retain their existing selection rules. See
+[Output formats — MODS export rules](Output-formats#mods-export-rules) for the contract and example.
 
 ### Provenance
 
