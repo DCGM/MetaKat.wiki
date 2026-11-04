@@ -4,6 +4,7 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 ## The parts
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
 flowchart LR
     Client[MetaCheck and other clients] -->|create jobs, upload files, download results| API
     Admin[Administrator] -->|keys, engine packages| API
@@ -12,8 +13,9 @@ flowchart LR
         API --- Files[(Data volume: uploads, results, engine packages)]
     end
     Worker[MetaKat Workers, GPU] -->|lease a job, download its files and the engine package, upload the result| API
-    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter, to commercial models such as OpenAI, Google or Anthropic, open models such as Qwen, Mistral or Llama, or a local Czech provider] <-.->|VLM engines only: selected page images and their OCR text| Worker
-    Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
+    VLMUse((VLM)) <-.->|optional: a part of the pipeline performed by a VLM| Worker
+    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter; commercial models such as OpenAI, Google, Anthropic, open models such as Qwen, Mistral, Llama, or a local Czech provider] <-.->|external| VLMUse
+    Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|local| VLMUse
 ```
 
 - **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a

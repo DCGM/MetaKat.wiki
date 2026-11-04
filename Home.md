@@ -88,6 +88,7 @@ waits until processing finishes, and downloads the result. Using it requires an 
 its API documentation are at <https://metakat.smart.lib.cas.cz/docs>.
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
 flowchart LR
     Client[MetaCheck and other clients] -->|create jobs, upload files, download results| API
     Admin[Administrator] -->|keys, engine packages| API
@@ -96,8 +97,9 @@ flowchart LR
         API --- Files[(Data volume: uploads, results, engine packages)]
     end
     Worker[MetaKat Workers, GPU] -->|lease a job, download its files and the engine package, upload the result| API
-    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter, to commercial models such as OpenAI, Google or Anthropic, open models such as Qwen, Mistral or Llama, or a local Czech provider] <-.->|VLM engines only: selected page images and their OCR text| Worker
-    Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
+    VLMUse((VLM)) <-.->|optional: a part of the pipeline performed by a VLM| Worker
+    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter; commercial models such as OpenAI, Google, Anthropic, open models such as Qwen, Mistral, Llama, or a local Czech provider] <-.->|external| VLMUse
+    Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|local| VLMUse
 ```
 
 The MetaKat API is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
@@ -106,10 +108,12 @@ MetaKat Workers on GPU machines take the waiting batches one at a time, process 
 workers lets more batches be processed at once. Administrators issue the API keys and choose the
 engines: the versions of MetaKat's models and settings that the workers run.
 
-Some engines read title pages or tables of contents with a vision-language model (VLM) instead of a detector. The worker
-then sends only those selected page images and their OCR text to an external VLM service, for example OpenRouter with
-Zero Data Retention or a local Czech provider, or to a model it runs on its own GPU. Every engine's description says
-whether it uses an external service; engines without a VLM keep the whole batch on MetaKat's own machines.
+A part of the pipeline, reading title pages or tables of contents, can be performed by a vision-language model (VLM)
+instead of a detector. The mechanism is the same wherever the model runs: the worker gives it the images of the pages
+that stage reads, with their OCR text, and locates what it read in the ALTO. Only where the model runs differs: on the
+worker's own GPU, or at an external VLM service such as OpenRouter with Zero Data Retention or a local Czech provider,
+which then receives only those pages, never the whole batch. Every engine's description says whether it uses an external
+service; engines without a VLM keep the whole batch on MetaKat's own machines.
 
 The rest of this wiki is organized by what you want to do:
 
