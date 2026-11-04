@@ -4,26 +4,16 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 ## The parts
 
 ```mermaid
-flowchart TB
-    Client[Clients]
-    Admin[Administrator]
-
-    subgraph Server[API server, no GPU]
-        DB[(PostgreSQL)] --- API[DocAPI] --- Files[(Data volume: uploads, results, engine packages)]
+flowchart LR
+    Client[Clients] -->|create jobs, upload files, download results| API
+    Admin[Administrator] -->|keys, engines| API
+    subgraph Server[API server]
+        API[DocAPI] --- DB[(PostgreSQL)]
+        API --- Files[(Data volume: uploads, results, engine packages)]
     end
-
-    subgraph GPU[GPU machines]
-        Worker[MetaKat workers, any number] -.->|optional| Local[Local VLM served by vLLM, only while its stage runs]
-    end
-
-    subgraph External[External VLM service]
-        VLM[OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention] --> Providers[Model providers]
-    end
-
-    Client -->|create jobs, upload files, download results| API
-    Admin -->|keys, engines| API
-    API <-->|lease a job, download its files, upload the result| Worker
-    Worker -.->|VLM engines only: selected page images and their OCR text| VLM
+    Worker[MetaKat workers, GPU] -->|lease a job, download files, upload the result| API
+    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention] <-.->|VLM engines only: selected page images and their OCR text| Worker
+    Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
 ```
 
 - **[DocAPI](https://github.com/DCGM/DocAPI)** is a general job queue for document processing, used by MetaKat as its
