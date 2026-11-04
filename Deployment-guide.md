@@ -12,7 +12,7 @@ flowchart LR
         API --- Files[(Data volume: uploads, results, engine packages)]
     end
     Worker[MetaKat Workers, GPU] -->|lease a job, download files, upload the result| API
-    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention or a local Czech provider] <-.->|VLM engines only: selected page images and their OCR text| Worker
+    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter or a local Czech provider] <-.->|VLM engines only: selected page images and their OCR text| Worker
     Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
 ```
 
