@@ -96,7 +96,7 @@ flowchart LR
         API --- Files[(Data volume: uploads, results, engine packages)]
     end
     Worker[MetaKat Workers, GPU] -->|lease a job, download files, upload the result| API
-    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention] <-.->|VLM engines only: selected page images and their OCR text| Worker
+    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention or a local Czech provider] <-.->|VLM engines only: selected page images and their OCR text| Worker
     Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
 ```
 
@@ -107,8 +107,8 @@ workers lets more batches be processed at once. Administrators issue the API key
 engines: the versions of MetaKat's models and settings that the workers run.
 
 Some engines read title pages or tables of contents with a vision-language model (VLM) instead of a detector. The
-worker then sends only those selected page images and their OCR text to an external VLM service, for example through
-OpenRouter with Zero Data Retention, or to a model it runs on its own GPU. Every engine's description says whether it
+worker then sends only those selected page images and their OCR text to an external VLM service, for example
+OpenRouter with Zero Data Retention or a local Czech provider, or to a model it runs on its own GPU. Every engine's description says whether it
 uses an external service; engines without a VLM keep the whole batch on MetaKat's own machines.
 
 The rest of this wiki is organized by what you want to do:
