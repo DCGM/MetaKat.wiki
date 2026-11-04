@@ -6,12 +6,12 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 ```mermaid
 flowchart LR
     Client[MetaCheck and other clients] -->|create jobs, upload files, download results| API
-    Admin[Administrator] -->|keys, engines| API
+    Admin[Administrator] -->|keys, engine packages| API
     subgraph Server[API server]
         API[MetaKat API: a DocAPI deployment] --- DB[(PostgreSQL)]
         API --- Files[(Data volume: uploads, results, engine packages)]
     end
-    Worker[MetaKat Workers, GPU] -->|lease a job, download files, upload the result| API
+    Worker[MetaKat Workers, GPU] -->|lease a job, download its files and the engine package, upload the result| API
     VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter or a local Czech provider] <-.->|VLM engines only: selected page images and their OCR text| Worker
     Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
 ```
