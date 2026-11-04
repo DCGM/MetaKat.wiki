@@ -92,16 +92,18 @@ flowchart LR
     Client[Clients] -->|create jobs, upload files, download results| API
     Admin[Administrator] -->|keys, engines| API
     subgraph Server[API server]
-        API[DocAPI] --- DB[(PostgreSQL)]
+        API[MetaKat API: a DocAPI deployment] --- DB[(PostgreSQL)]
         API --- Files[(Data volume: uploads, results, engine packages)]
     end
-    Worker[MetaKat workers, GPU] -->|lease a job, download files, upload the result| API
+    Worker[MetaKat Workers, GPU] -->|lease a job, download files, upload the result| API
     VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention] <-.->|VLM engines only: selected page images and their OCR text| Worker
     Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
 ```
 
-Behind the API, MetaKat workers on GPU machines take the waiting batches one at a time, process them and return the
-results, so adding workers lets more batches be processed at once. Administrators issue the API keys and choose the
+The MetaKat API is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
+general API for batch document processing, so other applications that need it can use it as well. Behind the API,
+MetaKat Workers on GPU machines take the waiting batches one at a time, process them and return the results, so adding
+workers lets more batches be processed at once. Administrators issue the API keys and choose the
 engines: the versions of MetaKat's models and settings that the workers run.
 
 Some engines read title pages or tables of contents with a vision-language model (VLM) instead of a detector. The

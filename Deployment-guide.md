@@ -8,18 +8,18 @@ flowchart LR
     Client[Clients] -->|create jobs, upload files, download results| API
     Admin[Administrator] -->|keys, engines| API
     subgraph Server[API server]
-        API[DocAPI] --- DB[(PostgreSQL)]
+        API[MetaKat API: a DocAPI deployment] --- DB[(PostgreSQL)]
         API --- Files[(Data volume: uploads, results, engine packages)]
     end
-    Worker[MetaKat workers, GPU] -->|lease a job, download files, upload the result| API
+    Worker[MetaKat Workers, GPU] -->|lease a job, download files, upload the result| API
     VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention] <-.->|VLM engines only: selected page images and their OCR text| Worker
     Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|or| Worker
 ```
 
-- **[DocAPI](https://github.com/DCGM/DocAPI)** is a general job queue for document processing, used by MetaKat as its
-  public API. It stores the jobs in PostgreSQL and their files on a data volume, authenticates every request by its API
+- **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
+  general API for batch document processing that other applications with similar needs can use as well. It stores the jobs in PostgreSQL and their files on a data volume, authenticates every request by its API
   key, and hands queued jobs to workers. It needs no GPU and runs as a Docker image.
-- **MetaKat workers** do the processing. A worker polls DocAPI for a job, downloads its images, ALTO and metadata, runs
+- **MetaKat Workers** do the processing. A worker polls DocAPI for a job, downloads its images, ALTO and metadata, runs
   the MetaKat pipeline on them and uploads the result. Workers only make outgoing requests to DocAPI, so they can run
   anywhere that reaches it, for example on GPU machines behind a firewall. Any number of workers can serve one DocAPI.
 - **Engines** are what a job runs. An engine is a named, versioned pipeline configuration registered in DocAPI,
