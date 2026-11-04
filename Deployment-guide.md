@@ -3,7 +3,25 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 
 ## The parts
 
-![Deployment of MetaKat: MetaCheck and other clients talk to the MetaKat API on the local API server; MetaKat Workers on the local GPU servers lease jobs from it and reach vision-language models through one OpenAI-compatible inference API, served locally by vLLM or by external VLM servers.](images/deployment.svg)
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 150, "nodeSpacing": 20, "rankSpacing": 35}}}%%
+flowchart LR
+    Client[MetaCheck and other clients] <-->|jobs, pages, results| API
+    Admin[Administrator] <-->|API keys, engines| API
+    subgraph Server[Local API server]
+        API[MetaKat API on DocAPI] <--> DB[(PostgreSQL)]
+        API <--> Files[(Data volume: job files, results, engines)]
+    end
+    subgraph GPU[Local GPU servers]
+        Worker[MetaKat Workers, any number] <-.->|optional: VLM| Inference[Inference API, OpenAI-compatible]
+        Inference <-.->|local| Local[Local VLM, vLLM]
+    end
+    API <-->|jobs, files, engines, results| Worker
+    subgraph Ext[External VLM servers]
+        Providers[Model providers: OpenAI, Google, Anthropic; Qwen, Mistral, Llama; a local Czech provider]
+    end
+    Inference <-.->|external| Providers
+```
 
 - **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
   general API for batch document processing that other applications with similar needs can use as well. It stores
@@ -18,9 +36,9 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 - **Vision-language models** are used by engines that read title pages or tables of contents with a VLM. The worker
   reaches them through one OpenAI-compatible inference API: either a local model it serves with vLLM on its own GPU
   while that stage runs, or external VLM servers, such as OpenRouter with Zero Data Retention or a local Czech provider,
-  which receive only the selected page images and their OCR text, with a key held on the worker. See [Engines and
-  models](Engines-and-models#vision-language-models) and [Deploying the worker](Deploying-the-worker#vision-language-
-  models).
+  which receive only the selected page images and their OCR text, with a key held on the worker. See
+  [Engines and models](Engines-and-models#vision-language-models) and
+  [Deploying the worker](Deploying-the-worker#vision-language-models).
 - **API keys** have one of four roles: `admin` manages keys and engines, `worker` is held by workers, `user` is given
   to clients, and `readonly` can only read.
 

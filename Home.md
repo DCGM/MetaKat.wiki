@@ -87,7 +87,25 @@ MetaKat runs as a web service. A client application, or a script, sends the batc
 waits until processing finishes, and downloads the result. Using it requires an API key. The service and
 its API documentation are at <https://metakat.smart.lib.cas.cz/docs>.
 
-![Deployment of MetaKat: MetaCheck and other clients talk to the MetaKat API on the local API server; MetaKat Workers on the local GPU servers lease jobs from it and reach vision-language models through one OpenAI-compatible inference API, served locally by vLLM or by external VLM servers.](images/deployment.svg)
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 150, "nodeSpacing": 20, "rankSpacing": 35}}}%%
+flowchart LR
+    Client[MetaCheck and other clients] <-->|jobs, pages, results| API
+    Admin[Administrator] <-->|API keys, engines| API
+    subgraph Server[Local API server]
+        API[MetaKat API on DocAPI] <--> DB[(PostgreSQL)]
+        API <--> Files[(Data volume: job files, results, engines)]
+    end
+    subgraph GPU[Local GPU servers]
+        Worker[MetaKat Workers, any number] <-.->|optional: VLM| Inference[Inference API, OpenAI-compatible]
+        Inference <-.->|local| Local[Local VLM, vLLM]
+    end
+    API <-->|jobs, files, engines, results| Worker
+    subgraph Ext[External VLM servers]
+        Providers[Model providers: OpenAI, Google, Anthropic; Qwen, Mistral, Llama; a local Czech provider]
+    end
+    Inference <-.->|external| Providers
+```
 
 The MetaKat API is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
 general API for batch document processing, so other applications that need it can use it as well. Behind the API,
@@ -96,13 +114,13 @@ workers lets more batches be processed at once. Administrators issue the API key
 engines: the versions of MetaKat's models and settings that the workers run.
 
 A part of the pipeline, reading title pages or tables of contents, can be performed by a vision-language model (VLM)
-instead of a detector. The mechanism is always the same: the worker sends the images of the pages that stage reads, with
-their OCR text, to an OpenAI-compatible inference API, and locates what the model read in the OCR. Through this one
-access point it reaches either a model deployed locally, served by vLLM on the worker's own GPU, or external VLM
+instead of a detector. The mechanism is always the same: the worker sends the images of the pages that stage reads,
+with their OCR text, to an OpenAI-compatible inference API, and locates what the model read in the OCR. Through this
+one access point it reaches either a model deployed locally, served by vLLM on the worker's own GPU, or external VLM
 servers: commercial models such as OpenAI, Google or Anthropic, or open models such as Qwen, Mistral or Llama at a
 provider, a local Czech one among them. The external servers receive only those pages, never the whole batch. Every
-engine's description says whether it uses external servers; engines without a VLM keep the whole batch on MetaKat's own
-machines.
+engine's description says whether it uses external servers; engines without a VLM keep the whole batch on MetaKat's
+own machines.
 
 The rest of this wiki is organized by what you want to do:
 
