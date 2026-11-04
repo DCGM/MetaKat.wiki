@@ -3,20 +3,7 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 
 ## The parts
 
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
-flowchart LR
-    Client[MetaCheck and other clients] -->|create jobs, upload files, download results| API
-    Admin[Administrator] -->|keys, engine packages| API
-    subgraph Server[API server]
-        API[MetaKat API: a DocAPI deployment] --- DB[(PostgreSQL)]
-        API --- Files[(Data volume: uploads, results, engine packages)]
-    end
-    Worker[MetaKat Workers, GPU] -->|lease a job, download its files and the engine package, upload the result| API
-    VLMUse((VLM)) <-.->|optional: a part of the pipeline performed by a VLM| Worker
-    VLM[External VLM service: OpenAI-compatible API, e.g. OpenRouter; commercial models such as OpenAI, Google, Anthropic, open models such as Qwen, Mistral, Llama, or a local Czech provider] <-.->|external| VLMUse
-    Local[Local VLM: vLLM on the worker's GPU, only while its stage runs] <-.->|local| VLMUse
-```
+![Deployment of MetaKat: MetaCheck and other clients talk to the MetaKat API on the local API server; MetaKat Workers on the local GPU servers lease jobs from it and reach vision-language models through one OpenAI-compatible inference API, served locally by vLLM or by external VLM servers.](images/deployment.svg)
 
 - **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
   general API for batch document processing that other applications with similar needs can use as well. It stores
@@ -29,10 +16,11 @@ flowchart LR
   together with a ZIP package of the model files it uses. A worker downloads an engine's package the first time a job
   needs it and keeps it for later jobs.
 - **Vision-language models** are used by engines that read title pages or tables of contents with a VLM. The worker
-  calls an OpenAI-compatible endpoint, such as OpenRouter with Zero Data Retention or a local Czech provider, sending
-  only the selected page images and their OCR text, with a key held on the worker; or it serves a local model with vLLM
-  on its own GPU while that stage runs. See [Engines and models](Engines-and-models#vision-language-models) and
-  [Deploying the worker](Deploying-the-worker#vision-language-models).
+  reaches them through one OpenAI-compatible inference API: either a local model it serves with vLLM on its own GPU
+  while that stage runs, or external VLM servers, such as OpenRouter with Zero Data Retention or a local Czech provider,
+  which receive only the selected page images and their OCR text, with a key held on the worker. See [Engines and
+  models](Engines-and-models#vision-language-models) and [Deploying the worker](Deploying-the-worker#vision-language-
+  models).
 - **API keys** have one of four roles: `admin` manages keys and engines, `worker` is held by workers, `user` is given
   to clients, and `readonly` can only read.
 
