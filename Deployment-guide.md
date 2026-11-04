@@ -4,15 +4,26 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 ## The parts
 
 ```mermaid
-flowchart LR
-    Client[Clients] -->|create jobs, upload files, download results| API
-    subgraph Server[API server]
-        API[DocAPI] --- DB[(PostgreSQL)]
-        API --- Files[(Data volume: uploads, results, engine packages)]
+flowchart TB
+    Client[Clients]
+    Admin[Administrator]
+
+    subgraph Server[API server, no GPU]
+        DB[(PostgreSQL)] --- API[DocAPI] --- Files[(Data volume: uploads, results, engine packages)]
     end
-    Worker1[MetaKat worker, GPU] -->|lease a job, download files, upload the result| API
-    Worker2[MetaKat worker, GPU] -->|...| API
-    Admin[Administrator] -->|keys, engines| API
+
+    subgraph GPU[GPU machines]
+        Worker[MetaKat workers, any number] -.->|optional| Local[Local VLM served by vLLM, only while its stage runs]
+    end
+
+    subgraph External[External VLM service]
+        VLM[OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention] --> Providers[Model providers]
+    end
+
+    Client -->|create jobs, upload files, download results| API
+    Admin -->|keys, engines| API
+    API <-->|lease a job, download its files, upload the result| Worker
+    Worker -.->|VLM engines only: selected page images and their OCR text| VLM
 ```
 
 - **[DocAPI](https://github.com/DCGM/DocAPI)** is a general job queue for document processing, used by MetaKat as its
@@ -24,6 +35,11 @@ flowchart LR
 - **Engines** are what a job runs. An engine is a named, versioned pipeline configuration registered in DocAPI,
   together with a ZIP package of the model files it uses. A worker downloads an engine's package the first time a job
   needs it and keeps it for later jobs.
+- **Vision-language models** are used by engines that read title pages or tables of contents with a VLM. The worker
+  calls an OpenAI-compatible endpoint, such as OpenRouter with Zero Data Retention, sending only the selected page
+  images and their OCR text, with a key held on the worker; or it serves a local model with vLLM on its own GPU while
+  that stage runs. See [Engines and models](Engines-and-models#vision-language-models) and
+  [Deploying the worker](Deploying-the-worker#vision-language-models).
 - **API keys** have one of four roles: `admin` manages keys and engines, `worker` is held by workers, `user` is given
   to clients, and `readonly` can only read.
 

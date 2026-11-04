@@ -88,20 +88,36 @@ waits until processing finishes, and downloads the result. Using it requires an 
 its API documentation are at <https://metakat.smart.lib.cas.cz/docs>.
 
 ```mermaid
-flowchart LR
-    Client[Clients] -->|create jobs, upload files, download results| API
-    subgraph Server[API server]
-        API[DocAPI] --- DB[(PostgreSQL)]
-        API --- Files[(Data volume: uploads, results, engine packages)]
+flowchart TB
+    Client[Clients]
+    Admin[Administrator]
+
+    subgraph Server[API server, no GPU]
+        DB[(PostgreSQL)] --- API[DocAPI] --- Files[(Data volume: uploads, results, engine packages)]
     end
-    Worker1[MetaKat worker, GPU] -->|lease a job, download files, upload the result| API
-    Worker2[MetaKat worker, GPU] -->|...| API
-    Admin[Administrator] -->|keys, engines| API
+
+    subgraph GPU[GPU machines]
+        Worker[MetaKat workers, any number] -.->|optional| Local[Local VLM served by vLLM, only while its stage runs]
+    end
+
+    subgraph External[External VLM service]
+        VLM[OpenAI-compatible API, e.g. OpenRouter with Zero Data Retention] --> Providers[Model providers]
+    end
+
+    Client -->|create jobs, upload files, download results| API
+    Admin -->|keys, engines| API
+    API <-->|lease a job, download its files, upload the result| Worker
+    Worker -.->|VLM engines only: selected page images and their OCR text| VLM
 ```
 
 Behind the API, MetaKat workers on GPU machines take the waiting batches one at a time, process them and return the
 results, so adding workers lets more batches be processed at once. Administrators issue the API keys and choose the
 engines: the versions of MetaKat's models and settings that the workers run.
+
+Some engines read title pages or tables of contents with a vision-language model (VLM) instead of a detector. The
+worker then sends only those selected page images and their OCR text to an external VLM service, for example through
+OpenRouter with Zero Data Retention, or to a model it runs on its own GPU. Every engine's description says whether it
+uses an external service; engines without a VLM keep the whole batch on MetaKat's own machines.
 
 The rest of this wiki is organized by what you want to do:
 
