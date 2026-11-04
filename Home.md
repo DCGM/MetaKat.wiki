@@ -106,10 +106,10 @@ MetaKat Workers on GPU machines take the waiting batches one at a time, process 
 workers lets more batches be processed at once. Administrators issue the API keys and choose the
 engines: the versions of MetaKat's models and settings that the workers run.
 
-Some engines read title pages or tables of contents with a vision-language model (VLM) instead of a detector. The
-worker then sends only those selected page images and their OCR text to an external VLM service, for example
-OpenRouter with Zero Data Retention or a local Czech provider, or to a model it runs on its own GPU. Every engine's description says whether it
-uses an external service; engines without a VLM keep the whole batch on MetaKat's own machines.
+Some engines read title pages or tables of contents with a vision-language model (VLM) instead of a detector. The worker
+then sends only those selected page images and their OCR text to an external VLM service, for example OpenRouter with
+Zero Data Retention or a local Czech provider, or to a model it runs on its own GPU. Every engine's description says
+whether it uses an external service; engines without a VLM keep the whole batch on MetaKat's own machines.
 
 The rest of this wiki is organized by what you want to do:
 

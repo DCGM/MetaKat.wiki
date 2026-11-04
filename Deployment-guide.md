@@ -27,9 +27,9 @@ flowchart LR
   together with a ZIP package of the model files it uses. A worker downloads an engine's package the first time a job
   needs it and keeps it for later jobs.
 - **Vision-language models** are used by engines that read title pages or tables of contents with a VLM. The worker
-  calls an OpenAI-compatible endpoint, such as OpenRouter with Zero Data Retention or a local Czech provider, sending only the selected page
-  images and their OCR text, with a key held on the worker; or it serves a local model with vLLM on its own GPU while
-  that stage runs. See [Engines and models](Engines-and-models#vision-language-models) and
+  calls an OpenAI-compatible endpoint, such as OpenRouter with Zero Data Retention or a local Czech provider, sending
+  only the selected page images and their OCR text, with a key held on the worker; or it serves a local model with vLLM
+  on its own GPU while that stage runs. See [Engines and models](Engines-and-models#vision-language-models) and
   [Deploying the worker](Deploying-the-worker#vision-language-models).
 - **API keys** have one of four roles: `admin` manages keys and engines, `worker` is held by workers, `user` is given
   to clients, and `readonly` can only read.
