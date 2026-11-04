@@ -17,8 +17,9 @@ flowchart LR
 ```
 
 - **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
-  general API for batch document processing that other applications with similar needs can use as well. It stores the jobs in PostgreSQL and their files on a data volume, authenticates every request by its API
-  key, and hands queued jobs to workers. It needs no GPU and runs as a Docker image.
+  general API for batch document processing that other applications with similar needs can use as well. It stores
+  the jobs in PostgreSQL and their files on a data volume, authenticates every request by its API key, and hands
+  queued jobs to workers. It needs no GPU and runs as a Docker image.
 - **MetaKat Workers** do the processing. A worker polls DocAPI for a job, downloads its images, ALTO and metadata, runs
   the MetaKat pipeline on them and uploads the result. Workers only make outgoing requests to DocAPI, so they can run
   anywhere that reaches it, for example on GPU machines behind a firewall. Any number of workers can serve one DocAPI.
