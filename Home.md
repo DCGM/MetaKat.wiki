@@ -89,7 +89,7 @@ its API documentation are at <https://metakat.smart.lib.cas.cz/docs>.
 
 ```mermaid
 flowchart LR
-    Client[Clients] -->|create jobs, upload files, download results| API
+    Client[MetaCheck and other clients] -->|create jobs, upload files, download results| API
     Admin[Administrator] -->|keys, engines| API
     subgraph Server[API server]
         API[MetaKat API: a DocAPI deployment] --- DB[(PostgreSQL)]

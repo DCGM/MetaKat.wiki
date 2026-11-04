@@ -5,7 +5,7 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 
 ```mermaid
 flowchart LR
-    Client[Clients] -->|create jobs, upload files, download results| API
+    Client[MetaCheck and other clients] -->|create jobs, upload files, download results| API
     Admin[Administrator] -->|keys, engines| API
     subgraph Server[API server]
         API[MetaKat API: a DocAPI deployment] --- DB[(PostgreSQL)]
