@@ -28,7 +28,7 @@ worker's log, and the positions of the text may not match the image.
 ## The metadata file (optional)
 
 One JSON file per job can carry information MetaKat should start from. It is uploaded to
-`PUT /v1/jobs/{job_id}/files/metadata`, which the API names "Upload ProARC JSON". The file is an object with up to three
+`PUT /v1/jobs/{job_id}/files/metadata`, which the API names "Upload Metadata JSON". The file is an object with up to three
 keys, each optional:
 
 ```json
