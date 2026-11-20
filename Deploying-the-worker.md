@@ -42,7 +42,7 @@ The same without the script:
 
 ```bash
 source /path/to/venv/bin/activate
-WORKER_KEY="$(<.docapi_worker_key)" API_URL=https://metakat.example.org BASE_DIR=/data/metakat_worker \
+WORKER_KEY_FILE=.docapi_worker_key API_URL=https://metakat.example.org BASE_DIR=/data/metakat_worker \
     python -m metakat.worker.docapi.metakat_worker
 ```
 
@@ -52,12 +52,18 @@ stages one after another and frees the GPU memory between them, but two workers 
 
 ## Settings
 
-Each setting is read from an environment variable and can also be given as a command-line option, which wins.
+Each setting is read from an environment variable and can also be given as a command-line option, which wins. The
+worker reads DocAPI's worker settings, documented in DocAPI's
+[`doc_worker/.env_example`](https://github.com/DCGM/DocAPI/blob/main/doc_worker/.env_example), and adds MetaKat's own.
+DocAPI's include the worker's mail: `MAIL_*`, the daily `ALIVE_MAIL_*` report and the `OUTAGE_*` mail when DocAPI cannot
+be reached, and `WORKER_IDENTITY`, the name in the mail subjects. An invalid value, or mail that is only half set up,
+stops the worker at startup.
 
 | Variable | Option | Default | Meaning |
 |---|---|---|---|
 | `API_URL` | `--api-url` | `https://metakat.smart.lib.cas.cz` | The DocAPI server. |
-| `WORKER_KEY` | `--api-key` | none that works | The `worker` key. |
+| `WORKER_KEY_FILE` | | none | A file holding the `worker` key; preferred, as the key stays out of the environment. |
+| `WORKER_KEY` | `--api-key` | none | The `worker` key itself, instead of `WORKER_KEY_FILE`. |
 | `BASE_DIR` | `--base-dir` | `./metakat_worker_data` | Parent of the three directories below. |
 | `JOBS_DIR` | `--jobs-dir` | `$BASE_DIR/jobs` | One working directory per job. |
 | `ENGINES_DIR` | `--engines-dir` | `$BASE_DIR/engines` | Unpacked engine packages. |
