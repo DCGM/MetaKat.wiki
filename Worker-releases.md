@@ -41,8 +41,8 @@ be pulled anonymously. Keep registry credentials out of the repository.
 
 1. Update `project.version` in `pyproject.toml` and the default `VERSION` build argument in `metakat/worker/docapi/docker/Dockerfile`.
    Update the example image reference in `metakat/worker/docapi/docker/worker.env.example` and deployment instructions when appropriate.
-2. If dependencies change, update `metakat/worker/docapi/docker/requirements.lock` and run the complete container tests. The initial
-   lock uses the tested development environment's versions. It includes transitive dependencies for Linux x86-64
+2. If dependencies change, update `metakat/worker/docapi/docker/requirements.lock` and run the complete container tests. The
+   lock is a manually reviewed selection of the newest working releases. It includes transitive dependencies for Linux x86-64
    and Python 3.12; it deliberately excludes the three local packages, which are installed from the checkout.
 3. Review and merge to `main`. Require the `worker` workflow job as a branch protection check in GitHub settings.
 4. From an up-to-date `main`, validate and tag the release:
@@ -69,28 +69,44 @@ docker run --rm --network none metakat-worker:test --version
 
 `pyproject.toml` declares supported minimum dependency versions rather than exact environment pins.
 A normal package install may select newer releases. The worker's `requirements.lock` pins the entire tested
-Docker runtime; image builds install that lock. The checked-out submodules may add their own compatibility
+Docker runtime; image builds and CI install that exact selection without refreshing it. Resolution from the loose
+package requirements is only a starting point: passing version constraints does not establish runtime compatibility. The checked-out submodules may add their own compatibility
 constraints (for example, the aligner currently requires the OR-Tools 9.14 series).
 
 Transformers has a justified compatibility bound, `>=4.57.6,<5.1`. Our mmBERT padding fix calls
 `ModernBertModel._update_attention_mask`, which is removed in 5.1; DINO's attention checkpoint names also
 change in 5.18. Tiny-model regression tests cover strict DINO checkpoint loading and the ModernBERT padded
-forward pass. The production lock remains on 4.57.6. Supporting later Transformers requires adapting the
+forward pass. The 2026-12-04 lock selects 5.0.0. Supporting later Transformers requires adapting the
 encoders and validating their output, rather than only relaxing the bound.
 
 
-Refresh the dependency lock from the repository root with uv (the initial lock used uv 0.13.7).
-`--upgrade` requests newer compatible versions instead of preferring the existing lock:
+The lock was established on 2026-12-04 for Python 3.12 / Linux x86-64 with uv 0.13.7. Its core versions are
+PyTorch 2.13.0+cu129 / CUDA 12.9, Transformers 5.0.0, NumPy 2.5.5, OpenCV 5.1.0.95 and PyMuPDF 2.2.
+CUDA 12.9 is an intentional worker-image requirement. PyTorch 2.13.0+cu129 and torchvision 0.28.0+cu129
+are the newest matching Python 3.12 / Linux x86-64 wheels on that official channel. The lock retains their
+`--find-links` locations so pip installs the selected CUDA builds; the loose package TOML does not choose a
+CUDA flavor. The earlier host environment is not used as a version constraint.
+
+This selection passed 1,323 tests in a clean installed image with networking disabled, the offline worker
+startup/shutdown check and CUDA/BF16 computation on an RTX 3090. Non-VLM monograph (36 pages) and
+periodical (4 pages) jobs also completed on that GPU, using encoder batches of one and a limited GPU memory
+budget. No paid inference was used for this validation.
+
+For an intentional refresh, generate a **candidate** from the repository root. `--upgrade` requests the newest
+releases allowed by the package requirements, rather than preferring the existing lock:
 
 ```bash
 uv pip compile metakat/worker/docapi/docker/requirements.in --upgrade --python-version 3.12 \
-  --python-platform x86_64-manylinux_2_28 \
+  --python-platform x86_64-manylinux_2_28 --torch-backend cu129 --emit-find-links \
   --no-emit-package metakat --no-emit-package doc-api --no-emit-package text-geometry-aligner \
-  --output-file metakat/worker/docapi/docker/requirements.lock --no-header --no-annotate
+  --output-file /tmp/metakat-worker-candidate.lock --no-header --no-annotate
 ```
 
-This resolves fresh direct and transitive versions: review the diff and run all checks, including GPU/model
-validation when changing the inference runtime. To keep tested versions while checking compatibility with edited
+Review the candidate against the committed lock. Copy the reviewed candidate into
+`metakat/worker/docapi/docker/requirements.lock` in the working tree, build a clean image and run the complete
+test suite, offline startup/shutdown check and representative non-VLM API jobs. Validate CUDA and model loading
+when changing the inference runtime. Commit the lock only after those checks pass. If a candidate fails, diagnose
+it and choose a working version or add a justified compatibility cap; resolution success alone is insufficient. To keep tested versions while checking compatibility with edited
 package requirements, omit `--upgrade` and pass the existing lock as `--constraint`, writing to a temporary output
 file. Never generate a lock by copying unrelated installed packages.
 The three local distributions are supplied by the recursive checkout, never fetched from PyPI. The Dockerfile

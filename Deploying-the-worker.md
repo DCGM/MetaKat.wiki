@@ -9,7 +9,7 @@ workers is the number of batches processed in parallel. Workers make only outgoi
 ## Docker
 
 The worker image is `ghcr.io/dcgm/metakat-worker`, built from this repository's `worker` package extra.
-It contains Python 3.12, PyTorch 2.8 with CUDA 12.8, the inference libraries and the pinned DocAPI and
+It contains Python 3.12, PyTorch 2.13 with CUDA 12.9, the inference libraries and the pinned DocAPI and
 text-geometry-aligner submodules. Engine ZIPs are downloaded from DocAPI when needed. The image does not
 contain engines, job data or credentials. Worker releases and engine versions are independent; see
 [[Worker releases]]. The first planned image release is `v0.1.0`; a local build can be used before it is published.
