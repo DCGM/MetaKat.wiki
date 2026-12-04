@@ -21,7 +21,8 @@ Install and configure the [NVIDIA Container Toolkit](https://docs.nvidia.com/dat
 for Docker with [CDI device support](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html).
 Run `nvidia-ctk cdi list` and check that `nvidia.com/gpu=0` (or your selected GPU) appears.
 The Compose example requests that device directly; it does not need a separately registered `nvidia` Docker runtime.
-The CUDA runtime is inside the image; a host CUDA toolkit and a host Python installation are unnecessary.
+The CUDA runtime and the compiler toolchain needed by ModernBERT's TorchInductor/Triton path are inside the
+image; a host CUDA toolkit, compiler and Python installation are unnecessary.
 The current image omits optional FlashAttention and local vLLM; the context model uses its SDPA path.
 Ultralytics dependency auto-installation is disabled; runtime dependencies must be supplied by the image.
 API-backed VLM engines are included. Local-vLLM engines need a separately prepared runtime containing vLLM;
@@ -33,6 +34,20 @@ Copy `metakat/worker/docapi/docker/compose.worker.yml` and `metakat/worker/docap
 directory. Rename the example to `worker.env` and edit it. Use a full release tag, or preferably an image digest,
 for `WORKER_IMAGE`; avoid `latest` in production. Set `API_URL` to the DocAPI URL reachable from the container.
 `127.0.0.1` refers to the container itself, not the host API.
+
+For local testing on Linux, when DocAPI is published only on the host's loopback interface, set
+`API_URL=http://127.0.0.1:9999` and add a local Compose override, `compose.local-api.yml`:
+
+```yaml
+services:
+  worker:
+    network_mode: host
+```
+
+Include it in each Compose command with `-f compose.worker.yml -f compose.local-api.yml`. This lets the
+worker reach the loopback API without publishing that API on other host interfaces. The regular deployment
+uses the remotely reachable API URL and the standard Compose network.
+
 
 Set `WORKER_DATA_DIR` to an absolute host directory with enough room for inputs, results and model packages
 (several GB per current engine). Its layout is:

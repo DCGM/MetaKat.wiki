@@ -89,8 +89,11 @@ CUDA flavor. The earlier host environment is not used as a version constraint.
 
 This selection passed 1,323 tests in a clean installed image with networking disabled, the offline worker
 startup/shutdown check and CUDA/BF16 computation on an RTX 3090. Non-VLM monograph (36 pages) and
-periodical (4 pages) jobs also completed on that GPU, using encoder batches of one and a limited GPU memory
-budget. No paid inference was used for this validation.
+periodical (4 pages) jobs also completed through local DocAPI in the Compose container on that GPU, using
+encoder batches of one and a limited GPU memory budget. The installed package ran without a repository
+source mount; JSON/schema/page coverage, MODS and PDF outputs were checked. The image includes the compiler
+toolchain required for ModernBERT GPU compilation, and CI exercises an offline TorchInductor-compiled operation.
+No paid inference was used for this validation.
 
 For an intentional refresh, generate a **candidate** from the repository root. `--upgrade` requests the newest
 releases allowed by the package requirements, rather than preferring the existing lock:
