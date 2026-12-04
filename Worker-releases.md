@@ -72,6 +72,13 @@ A normal package install may select newer releases. The worker's `requirements.l
 Docker runtime; image builds install that lock. The checked-out submodules may add their own compatibility
 constraints (for example, the aligner currently requires the OR-Tools 9.14 series).
 
+Transformers has a justified compatibility bound, `>=4.57.6,<5.1`. Our mmBERT padding fix calls
+`ModernBertModel._update_attention_mask`, which is removed in 5.1; DINO's attention checkpoint names also
+change in 5.18. Tiny-model regression tests cover strict DINO checkpoint loading and the ModernBERT padded
+forward pass. The production lock remains on 4.57.6. Supporting later Transformers requires adapting the
+encoders and validating their output, rather than only relaxing the bound.
+
+
 Refresh the dependency lock from the repository root with uv (the initial lock used uv 0.13.7).
 `--upgrade` requests newer compatible versions instead of preferring the existing lock:
 
