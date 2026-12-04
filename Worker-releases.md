@@ -18,7 +18,9 @@ Submodule commits and the container dependency lock are part of the release.
 
 [The worker workflow](https://github.com/DCGM/MetaKat/blob/main/.github/workflows/worker.yml) builds on pull requests
 and pushes to `main`. It installs the worker and both checked-out submodules as packages, checks dependencies,
-and runs the test suite inside the image without external network access. No API credentials, model downloads,
+and runs the test suite inside the image without external network access, including MODS XML schema checks.
+It also starts the production image offline with a dummy key and checks clean shutdown on Docker stop.
+No API credentials, model downloads,
 SMTP or paid inference are needed. GitHub-hosted CI has no GPU; deployment GPU checks remain a separate step.
 
 Pushing a full release tag runs the same checks, then publishes `ghcr.io/dcgm/metakat-worker`. Publication requires

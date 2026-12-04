@@ -23,6 +23,7 @@ Run `nvidia-ctk cdi list` and check that `nvidia.com/gpu=0` (or your selected GP
 The Compose example requests that device directly; it does not need a separately registered `nvidia` Docker runtime.
 The CUDA runtime is inside the image; a host CUDA toolkit and a host Python installation are unnecessary.
 The current image omits optional FlashAttention and local vLLM; the context model uses its SDPA path.
+Ultralytics dependency auto-installation is disabled; runtime dependencies must be supplied by the image.
 API-backed VLM engines are included. Local-vLLM engines need a separately prepared runtime containing vLLM;
 setting a host executable path inside this image will not work.
 
