@@ -47,14 +47,29 @@ worker-1/
 
 The image runs as UID/GID `10001:10001` by default. To run as your own account, set `WORKER_UID` and
 `WORKER_GID` to the output of `id -u` and `id -g`. The account must own the data directory and be able to
-read the two secret files. Create those files outside the checkout with mode `600`: one holds the DocAPI
-**worker** key, the other the inference-provider key. Put their absolute paths into `WORKER_KEY_PATH` and
-`OPENROUTER_KEY_PATH`. Compose mounts the files read-only; do not put the key values in `worker.env`.
-The entrypoint reads the inference key at runtime. Engine/job credentials still take their existing priority.
+read the worker key file. Create that file outside the checkout with mode `600`; it holds the DocAPI
+**worker** key. Put its absolute host path into `WORKER_KEY_PATH`. Compose mounts it read-only and sets
+`WORKER_KEY_FILE` inside the container; do not set `WORKER_KEY` as well.
 
-For engines without OpenRouter, remove the `OPENROUTER_API_KEY_FILE` environment entry, the worker's
-`openrouter_key` secret reference and the top-level `openrouter_key` secret definition from your Compose copy.
-No inference key is then required.
+The uncommented entries in `worker.env.example` are required: `WORKER_IMAGE`, `API_URL`,
+`WORKER_DATA_DIR` and `WORKER_KEY_PATH`. Fill these first. All optional settings are commented and show
+their defaults: uncomment and edit the ones you want. The template includes the worker's polling, API timeouts,
+input preferences, cleanup, processing, logging, email, ALIVE/outage reports and custom error messages, as well
+as container GPU, UID/GID, restart, shutdown, shared memory and Docker log rotation settings.
+
+For OpenRouter engines, create `WORKER_DATA_DIR/secrets/openrouter.key` on the host with mode `600`,
+readable by the worker UID, and uncomment `OPENROUTER_API_KEY_FILE=/data/secrets/openrouter.key`.
+The entrypoint reads it at runtime. Engines without OpenRouter need no such file or setting; no Compose edits
+are needed. Engine/job credentials still take their existing priority. Other providers can use the variable
+named by the engine's `api_key_env`. Inline provider keys and `MAIL_PASSWORD` are also supported in the env
+file; protect `worker.env` with mode `600` if using them and never commit it. Single-quote literal values
+containing `$` or `#` to prevent Compose interpolation or comment parsing.
+
+Paths in worker settings (`JOBS_DIR`, `ENGINES_DIR`, `LOGGING_DIR`, `JOB_HISTORY_PATH`, `MAIL_CA_FILE`,
+inference key files, etc.) refer to the **container**. Keep persistent files under `/data`, which maps to the host
+`WORKER_DATA_DIR`; arbitrary host paths are not visible in the container. A custom mail CA certificate can,
+for example, live at `/data/certs/mail.pem`. Mail is disabled until configured; enabling it also requires
+`MAIL_SENDER_MAIL` and `MAIL_RECEIVER_MAILS`.
 
 ```bash
 mkdir -p /srv/metakat/worker-1
@@ -71,9 +86,11 @@ docker compose --env-file worker.env -f compose.worker.yml logs --tail 100 -f wo
 
 The worker makes outgoing connections only and exposes no port. A running container is not proof of API
 connectivity: check the log for successful queue polling, then submit a small batch using an engine you intend
-to serve. The Compose example disables startup mail and otherwise uses the worker defaults. Add your own
-settings under `environment`, including mail settings if needed; the variables in `worker.env` are only passed
-into the container where the Compose file explicitly references them.
+to serve. Compose loads `worker.env` directly into the container, so optional settings take effect just by
+uncommenting them. Without overrides, the worker uses its normal defaults, including startup ALIVE mail
+when mail is configured. Keep `worker.env` beside `compose.worker.yml`. If renaming it, also set
+`WORKER_ENV_FILE` to its path; `--env-file` alone only changes Compose's substitution input. After changing
+settings, run `docker compose --env-file worker.env -f compose.worker.yml up -d` to recreate the worker.
 
 For more workers, use separate deployment directories, data directories, identities and Compose project names
 (`docker compose -p worker-2 ...`), and select each GPU with `GPU_ID`. Do not share writable job or engine caches
