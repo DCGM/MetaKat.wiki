@@ -39,16 +39,16 @@ be pulled anonymously. Keep registry credentials out of the repository.
 
 ## Making a release
 
-1. Update `project.version` in `pyproject.toml` and the default `VERSION` build argument in `docker/Dockerfile`.
-   Update the example image reference in `docker/worker.env.example` and deployment instructions when appropriate.
-2. If dependencies change, update `docker/requirements.lock` and run the complete container tests. The initial
+1. Update `project.version` in `pyproject.toml` and the default `VERSION` build argument in `metakat/worker/docapi/docker/Dockerfile`.
+   Update the example image reference in `metakat/worker/docapi/docker/worker.env.example` and deployment instructions when appropriate.
+2. If dependencies change, update `metakat/worker/docapi/docker/requirements.lock` and run the complete container tests. The initial
    lock uses the tested development environment's versions. It includes transitive dependencies for Linux x86-64
    and Python 3.12; it deliberately excludes the three local packages, which are installed from the checkout.
 3. Review and merge to `main`. Require the `worker` workflow job as a branch protection check in GitHub settings.
 4. From an up-to-date `main`, validate and tag the release:
 
 ```bash
-VERSION=$(python3 docker/check_version.py)
+VERSION=$(python3 metakat/worker/docapi/docker/check_version.py)
 git tag -a "v$VERSION" -m "Release MetaKat worker $VERSION"
 git push origin "v$VERSION"
 ```
@@ -62,7 +62,7 @@ files does not publish an image or change the live worker.
 ## Testing and updating dependencies
 
 ```bash
-docker build --target test -f docker/Dockerfile -t metakat-worker:test .
+docker build --target test -f metakat/worker/docapi/docker/Dockerfile -t metakat-worker:test .
 docker run --rm --network none metakat-worker:test
 docker run --rm --network none metakat-worker:test --version
 ```
@@ -70,10 +70,10 @@ docker run --rm --network none metakat-worker:test --version
 Regenerate the dependency lock from the repository root with uv (the initial lock used uv 0.13.7):
 
 ```bash
-uv pip compile docker/requirements.in --python-version 3.12 \
+uv pip compile metakat/worker/docapi/docker/requirements.in --python-version 3.12 \
   --python-platform x86_64-manylinux_2_28 \
   --no-emit-package metakat --no-emit-package doc-api --no-emit-package text-geometry-aligner \
-  --output-file docker/requirements.lock --no-header --no-annotate
+  --output-file metakat/worker/docapi/docker/requirements.lock --no-header --no-annotate
 ```
 
 This resolves fresh transitive versions: review the diff and run all checks. To retain tested environment versions,

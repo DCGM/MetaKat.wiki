@@ -29,7 +29,7 @@ setting a host executable path inside this image will not work.
 
 ### Prepare the deployment
 
-Copy `docker/compose.worker.yml` and `docker/worker.env.example` from the worker release into a deployment
+Copy `metakat/worker/docapi/docker/compose.worker.yml` and `metakat/worker/docapi/docker/worker.env.example` from the worker release into a deployment
 directory. Rename the example to `worker.env` and edit it. Use a full release tag, or preferably an image digest,
 for `WORKER_IMAGE`; avoid `latest` in production. Set `API_URL` to the DocAPI URL reachable from the container.
 `127.0.0.1` refers to the container itself, not the host API.
@@ -126,8 +126,8 @@ the container against the same working directories at the same time.
 From a recursive checkout at the intended release commit:
 
 ```bash
-VERSION=$(python3 docker/check_version.py)
-docker build --target worker -f docker/Dockerfile -t metakat-worker:local \
+VERSION=$(python3 metakat/worker/docapi/docker/check_version.py)
+docker build --target worker -f metakat/worker/docapi/docker/Dockerfile -t metakat-worker:local \
   --build-arg VERSION="$VERSION" --build-arg COMMIT_SHA="$(git rev-parse HEAD)" \
   --build-arg DOCAPI_COMMIT="$(git rev-parse HEAD:libs/DocAPI)" .
 ```
