@@ -47,7 +47,7 @@ flowchart LR
 1. [[Deploying DocAPI]]: start DocAPI and PostgreSQL with Docker Compose and set the administrator key.
 2. [[DocAPI administration]]: create a `worker` key for your workers and `user` keys for your clients.
 3. [[Engines and models]]: put together an engine package with the models and register it as the default engine.
-4. [[Deploying the worker]]: install and start one or more workers with the `worker` key.
+4. [[Deploying the worker]]: start one or more Docker workers with the `worker` key.
 5. Send a test batch as described in [[Running jobs through DocAPI]].
 
 [[Installing MetaKat]] covers the Python installation on its own, also for running MetaKat locally without DocAPI and

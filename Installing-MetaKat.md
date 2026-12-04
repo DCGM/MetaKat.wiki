@@ -10,9 +10,6 @@ cd MetaKat
 git submodule update --init --recursive
 ```
 
-- [ ] **TODO:** this wiki describes the `vlm-biblio-core` branch, which is to be merged into `main`. Until then, run
-  `git checkout vlm-biblio-core` before installing. Remove this note after the merge.
-
 Two dependencies are git submodules rather than packages from PyPI: [DocAPI](https://github.com/DCGM/DocAPI) in
 `libs/DocAPI`, which provides the worker and client libraries, and
 [text-geometry-aligner](https://github.com/DCGM/text-geometry-aligner) in `libs/text-geometry-aligner`, which finds

@@ -8,8 +8,114 @@ workers is the number of batches processed in parallel. Workers make only outgoi
 
 ## Docker
 
-- [ ] **TODO:** the worker Docker image does not exist yet. Until it does, install the worker on the host as described
-  below. This section will describe the image, its GPU requirements and the volumes for jobs, engines and logs.
+The worker image is `ghcr.io/dcgm/metakat-worker`, built from this repository's `worker` package extra.
+It contains Python 3.12, PyTorch 2.8 with CUDA 12.8, the inference libraries and the pinned DocAPI and
+text-geometry-aligner submodules. Engine ZIPs are downloaded from DocAPI when needed. The image does not
+contain engines, job data or credentials. Worker releases and engine versions are independent; see
+[[Worker releases]]. The first planned image release is `v0.1.0`; a local build can be used before it is published.
+
+### Host requirements
+
+Use a Linux x86-64 host with Docker Engine 28.3 or newer, current Docker Compose, an NVIDIA GPU and a compatible NVIDIA driver.
+Install and configure the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+for Docker with [CDI device support](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html).
+Run `nvidia-ctk cdi list` and check that `nvidia.com/gpu=0` (or your selected GPU) appears.
+The Compose example requests that device directly; it does not need a separately registered `nvidia` Docker runtime.
+The CUDA runtime is inside the image; a host CUDA toolkit and a host Python installation are unnecessary.
+The current image omits optional FlashAttention and local vLLM; the context model uses its SDPA path.
+API-backed VLM engines are included. Local-vLLM engines need a separately prepared runtime containing vLLM;
+setting a host executable path inside this image will not work.
+
+### Prepare the deployment
+
+Copy `docker/compose.worker.yml` and `docker/worker.env.example` from the worker release into a deployment
+directory. Rename the example to `worker.env` and edit it. Use a full release tag, or preferably an image digest,
+for `WORKER_IMAGE`; avoid `latest` in production. Set `API_URL` to the DocAPI URL reachable from the container.
+`127.0.0.1` refers to the container itself, not the host API.
+
+Set `WORKER_DATA_DIR` to an absolute host directory with enough room for inputs, results and model packages
+(several GB per current engine). Its layout is:
+
+```text
+worker-1/
+  jobs/          downloaded input, result files and per-job logs
+  engines/       cached, unpacked engine packages
+  logs/          worker.log
+  huggingface/   model/tokenizer download cache
+```
+
+The image runs as UID/GID `10001:10001` by default. To run as your own account, set `WORKER_UID` and
+`WORKER_GID` to the output of `id -u` and `id -g`. The account must own the data directory and be able to
+read the two secret files. Create those files outside the checkout with mode `600`: one holds the DocAPI
+**worker** key, the other the inference-provider key. Put their absolute paths into `WORKER_KEY_PATH` and
+`OPENROUTER_KEY_PATH`. Compose mounts the files read-only; do not put the key values in `worker.env`.
+The entrypoint reads the inference key at runtime. Engine/job credentials still take their existing priority.
+
+For engines without OpenRouter, remove the `OPENROUTER_API_KEY_FILE` environment entry, the worker's
+`openrouter_key` secret reference and the top-level `openrouter_key` secret definition from your Compose copy.
+No inference key is then required.
+
+```bash
+mkdir -p /srv/metakat/worker-1
+# Choose a directory your account owns, or have the administrator provision it.
+# Set WORKER_UID/WORKER_GID and the paths in worker.env before starting.
+docker compose --env-file worker.env -f compose.worker.yml config --quiet
+docker compose --env-file worker.env -f compose.worker.yml pull
+docker compose --env-file worker.env -f compose.worker.yml run --rm --no-deps worker --version
+docker compose --env-file worker.env -f compose.worker.yml run --rm --no-deps worker \
+  python -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))'
+docker compose --env-file worker.env -f compose.worker.yml up -d
+docker compose --env-file worker.env -f compose.worker.yml logs --tail 100 -f worker
+```
+
+The worker makes outgoing connections only and exposes no port. A running container is not proof of API
+connectivity: check the log for successful queue polling, then submit a small batch using an engine you intend
+to serve. The Compose example disables startup mail and otherwise uses the worker defaults. Add your own
+settings under `environment`, including mail settings if needed; the variables in `worker.env` are only passed
+into the container where the Compose file explicitly references them.
+
+For more workers, use separate deployment directories, data directories, identities and Compose project names
+(`docker compose -p worker-2 ...`), and select each GPU with `GPU_ID`. Do not share writable job or engine caches
+between worker processes. Each worker accepts one job at a time.
+
+### Updating, stopping and rollback
+
+First let the current job finish and pause new submissions during the switch. Stop the old host worker before
+starting its Docker replacement. Keep the same API permissions and engine selection; moving to Docker alone
+does not change engine versions. Keep the old deployment settings for rollback.
+
+For later image updates, record the old image digest, pull the new image, and check its version and GPU access
+before replacing the worker. After the worker is idle, run:
+
+```bash
+docker compose --env-file worker.env -f compose.worker.yml stop worker
+# Set WORKER_IMAGE in worker.env to the new release tag or digest.
+docker compose --env-file worker.env -f compose.worker.yml pull
+docker compose --env-file worker.env -f compose.worker.yml up -d
+docker compose --env-file worker.env -f compose.worker.yml logs --tail 100 worker
+```
+
+The image's stop signal is SIGINT, which the worker handles as KeyboardInterrupt. Stopping during a job can
+interrupt processing; it is not a request to drain the queue. The two-minute Compose grace period is a bound
+on shutdown, not a job timeout. An abandoned lease is recovered by DocAPI according to its timeout policy.
+
+To roll back, stop the idle container, restore the previous image digest in `worker.env` and run `up -d` again.
+Keep the data directory. Engine rollback is separate and is managed in DocAPI. Do not start the host worker and
+the container against the same working directories at the same time.
+
+### Building locally
+
+From a recursive checkout at the intended release commit:
+
+```bash
+VERSION=$(python3 docker/check_version.py)
+docker build --target worker -f docker/Dockerfile -t metakat-worker:local \
+  --build-arg VERSION="$VERSION" --build-arg COMMIT_SHA="$(git rev-parse HEAD)" \
+  --build-arg DOCAPI_COMMIT="$(git rev-parse HEAD:libs/DocAPI)" .
+```
+
+Set `WORKER_IMAGE=metakat-worker:local` and omit `pull` when using this local build. Model files and credentials
+are excluded from the build context. Never add keys through build arguments, Dockerfile instructions or layers.
 
 ## Installing on the host
 
@@ -80,7 +186,7 @@ stops the worker at startup.
 The boolean options also have a `--no-` form, e.g. `--no-store-metakat-pdf`, to switch off what the environment switched
 on. At startup the worker creates the three directories when they are missing, and stops with a usage error when neither
 `BASE_DIR` nor both `JOBS_DIR` and `ENGINES_DIR` are set. Put `JOBS_DIR` on a disk with room for the batches;
-`ENGINES_DIR` needs a few hundred MB per engine version.
+`ENGINES_DIR` needs several GB per current engine version.
 
 The PDF and the MODS overview are inspection aids for the operators of the worker and stay on the worker; clients
 receive only `result.zip`. With `CLEANUP_JOB_DIR` they are deleted together with the job directory, and the worker warns

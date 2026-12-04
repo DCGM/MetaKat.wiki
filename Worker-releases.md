@@ -1,0 +1,82 @@
+The MetaKat Python package and worker image use one version: `project.version` in `pyproject.toml`.
+The Git tag is `vMAJOR.MINOR.PATCH`, and must match that value exactly. The worker starts at the existing
+package version `0.1.0`. Engine versions such as `1.8.0` describe the separately distributed pipeline/model
+packages, not the worker. DocAPI is also released independently.
+
+## Version rules
+
+- PATCH: compatible bug fixes, dependency or container rebuilds, with no operator action required.
+- MINOR: added capabilities or compatible settings. During `0.x`, breaking changes also require a minor bump
+  and explicit migration notes.
+- MAJOR, from `1.0`: incompatible settings, engine contracts or deployment requirements.
+
+Never reuse a published full release tag or replace its image. Even a dependency-only rebuild gets a new patch
+version. Release notes describe behavior changes, supported engine contracts and any deployment steps.
+Submodule commits and the container dependency lock are part of the release.
+
+## CI and image publication
+
+[The worker workflow](https://github.com/DCGM/MetaKat/blob/main/.github/workflows/worker.yml) builds on pull requests
+and pushes to `main`. It installs the worker and both checked-out submodules as packages, checks dependencies,
+and runs the test suite inside the image without external network access. No API credentials, model downloads,
+SMTP or paid inference are needed. GitHub-hosted CI has no GPU; deployment GPU checks remain a separate step.
+
+Pushing a full release tag runs the same checks, then publishes `ghcr.io/dcgm/metakat-worker`. Publication requires
+the tagged commit to be on `main`, the tag to match the package version, and the tag to be the newest release.
+An existing full image tag is rejected. Ordinary branch and PR builds do not publish images.
+
+Published image tags are `v0.1.0` (exact release), `v0.1` (current minor), `v0` (current major), and `latest`.
+Only image aliases move; Git release tags remain fixed. Production deployments should pin a full version or
+an image digest. OCI labels and `--version` identify the release and source commits; the worker's result
+provenance also records the MetaKat and DocAPI commits in containers.
+
+Before the first release, a repository administrator must allow GitHub Actions to write packages. After the first
+publication, check that the GHCR package is linked to DCGM/MetaKat and has the intended visibility. For a private
+image, deployment hosts need `docker login ghcr.io` with a token permitted to read packages; public images can
+be pulled anonymously. Keep registry credentials out of the repository.
+
+## Making a release
+
+1. Update `project.version` in `pyproject.toml` and the default `VERSION` build argument in `docker/Dockerfile`.
+   Update the example image reference in `docker/worker.env.example` and deployment instructions when appropriate.
+2. If dependencies change, update `docker/requirements.lock` and run the complete container tests. The initial
+   lock uses the tested development environment's versions. It includes transitive dependencies for Linux x86-64
+   and Python 3.12; it deliberately excludes the three local packages, which are installed from the checkout.
+3. Review and merge to `main`. Require the `worker` workflow job as a branch protection check in GitHub settings.
+4. From an up-to-date `main`, validate and tag the release:
+
+```bash
+VERSION=$(python3 docker/check_version.py)
+git tag -a "v$VERSION" -m "Release MetaKat worker $VERSION"
+git push origin "v$VERSION"
+```
+
+5. Check the release workflow, record the published image digest, and write release notes. Validate GPU access,
+   queue polling and a representative small job on the target deployment before a wider rollout.
+
+The initial `v0.1.0` image is planned until that tag is pushed and the workflow succeeds. Creating Docker and CI
+files does not publish an image or change the live worker.
+
+## Testing and updating dependencies
+
+```bash
+docker build --target test -f docker/Dockerfile -t metakat-worker:test .
+docker run --rm --network none metakat-worker:test
+docker run --rm --network none metakat-worker:test --version
+```
+
+Regenerate the dependency lock from the repository root with uv (the initial lock used uv 0.13.7):
+
+```bash
+uv pip compile docker/requirements.in --python-version 3.12 \
+  --python-platform x86_64-manylinux_2_28 \
+  --no-emit-package metakat --no-emit-package doc-api --no-emit-package text-geometry-aligner \
+  --output-file docker/requirements.lock --no-header --no-annotate
+```
+
+This resolves fresh transitive versions: review the diff and run all checks. To retain tested environment versions,
+pass a separate constraints file with `--constraint`; never generate a lock by copying unrelated installed packages.
+The three local distributions are supplied by the recursive checkout, never fetched from PyPI. The Dockerfile
+installs them with `--no-deps` only after installing the full lock, then runs `pip check`.
+
+See [[Deploying the worker]] for persistent storage, credentials, updates and rollback.

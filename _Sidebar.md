@@ -9,6 +9,7 @@
 - [[Deploying DocAPI]]
 - [[DocAPI administration]]
 - [[Deploying the worker]]
+- [[Worker releases]]
 - [[Engines and models]]
 - [[Installing MetaKat]]
 - [[Configuration reference]]
