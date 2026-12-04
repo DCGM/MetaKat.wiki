@@ -67,17 +67,25 @@ docker run --rm --network none metakat-worker:test
 docker run --rm --network none metakat-worker:test --version
 ```
 
-Regenerate the dependency lock from the repository root with uv (the initial lock used uv 0.13.7):
+`pyproject.toml` declares supported minimum dependency versions rather than exact environment pins.
+A normal package install may select newer releases. The worker's `requirements.lock` pins the entire tested
+Docker runtime; image builds install that lock. The checked-out submodules may add their own compatibility
+constraints (for example, the aligner currently requires the OR-Tools 9.14 series).
+
+Refresh the dependency lock from the repository root with uv (the initial lock used uv 0.13.7).
+`--upgrade` requests newer compatible versions instead of preferring the existing lock:
 
 ```bash
-uv pip compile metakat/worker/docapi/docker/requirements.in --python-version 3.12 \
+uv pip compile metakat/worker/docapi/docker/requirements.in --upgrade --python-version 3.12 \
   --python-platform x86_64-manylinux_2_28 \
   --no-emit-package metakat --no-emit-package doc-api --no-emit-package text-geometry-aligner \
   --output-file metakat/worker/docapi/docker/requirements.lock --no-header --no-annotate
 ```
 
-This resolves fresh transitive versions: review the diff and run all checks. To retain tested environment versions,
-pass a separate constraints file with `--constraint`; never generate a lock by copying unrelated installed packages.
+This resolves fresh direct and transitive versions: review the diff and run all checks, including GPU/model
+validation when changing the inference runtime. To keep tested versions while checking compatibility with edited
+package requirements, omit `--upgrade` and pass the existing lock as `--constraint`, writing to a temporary output
+file. Never generate a lock by copying unrelated installed packages.
 The three local distributions are supplied by the recursive checkout, never fetched from PyPI. The Dockerfile
 installs them with `--no-deps` only after installing the full lock, then runs `pip check`.
 
