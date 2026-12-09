@@ -55,7 +55,9 @@ as a failed job.
 
 Each engine reads its model files from the paths in its configuration.
 
+<!-- pdf:skip -->
 - [ ] **TODO:** publish the trained MetaKat models and link each of them in the table below.
+<!-- /pdf:skip -->
 
 | Stage | Engine | Model files |
 |---|---|---|

@@ -75,10 +75,17 @@ already describe it, completely or in part: a record from a library catalog, an 
 them as guidance. The supplied values are marked as known and kept as they are, and MetaKat fills in whatever is
 missing.
 
+<!-- pdf:skip -->
 - [ ] **TODO:** loading MODS into MetaKat's own format with the values marked as known is not implemented yet. MODS
   is currently accepted only inside a ProArc `packageInfo.json` and is compared with what MetaKat reads on the title
   pages; only page numbers and page types are kept exactly as supplied. Update this section once the MODS reader is
   done.
+<!-- /pdf:skip -->
+<!-- pdf:only
+Loading MODS records into MetaKat's own format, with their values marked as known, is not yet supported. MODS is
+currently accepted only inside a ProArc `packageInfo.json` and compared with what MetaKat reads on the title pages;
+only page numbers and page types are kept exactly as supplied.
+-->
 
 ## How MetaKat is used
 
@@ -121,6 +128,7 @@ provider, a local Czech one among them. The external servers receive only those 
 engine's description says whether it uses external servers; engines without a VLM keep the whole batch on MetaKat's
 own machines.
 
+<!-- pdf:skip -->
 The rest of this wiki is organized by what you want to do:
 
 | Section | For whom |
@@ -131,5 +139,19 @@ The rest of this wiki is organized by what you want to do:
 | **[[Datasets]]** | The annotated data MetaKat is trained and evaluated on. |
 | **[[Publications]]** | Papers connected to the project. |
 | **[[Annotation instructions]]** | Annotators working on the MetaKat datasets in Label Studio. |
+<!-- /pdf:skip -->
+<!-- pdf:only
+The rest of this manual is organized by what you want to do:
+
+| Part | For whom |
+|---|---|
+| **User guide** | Anyone sending batches to MetaKat or integrating it into another product: what to send, how to send it, what comes back. |
+| **Deployment guide** | Administrators running their own MetaKat service. |
+| **Technical description** | Readers who want to know how each stage works inside. |
+| **Appendix** | The annotated datasets MetaKat is trained and evaluated on, and the publications connected to the project. |
+
+The online documentation, including the annotation instructions for the datasets, is at
+<https://github.com/DCGM/MetaKat/wiki>.
+-->
 
 The source code is at <https://github.com/DCGM/MetaKat>.
