@@ -20,8 +20,8 @@ page_type:
   core: { name: page_type_core_engine_context, ... }
   bind: { name: page_type_bind_engine_base }
 biblio:
-  core: { name: biblio_core_engine_yolo, ... }
-  bind: { name: biblio_bind_engine_base }
+  core: { name: biblio_core_engine_yolo_monograph, ... }
+  bind: { name: biblio_bind_engine_monograph }
 toc:
   core: { name: toc_core_engine_pipeline, extraction: { ... }, destination: { ... }, alignment: { ... } }
   bind: { name: toc_bind_engine_base } # or toc_bind_engine_article
@@ -34,7 +34,7 @@ one of `core` and `bind` is an error.
 |---|---|---|---|
 | `page_number` | `page_number_core_engine_yolo` | `page_number_bind_engine_base` | [[Page number processing]] |
 | `page_type` | `page_type_core_engine_vit`, `page_type_core_engine_context` | `page_type_bind_engine_base` | [[Page type processing]] |
-| `biblio` | `biblio_core_engine_yolo`, `biblio_core_engine_vlm_prompts` | `biblio_bind_engine_base` | [[Bibliographic processing]] |
+| `biblio` | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical`, `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | `biblio_bind_engine_monograph`, `biblio_bind_engine_periodical` | [[Bibliographic processing]] |
 | `toc` | `toc_core_engine_pipeline`, with stages `extraction` (`toc_extraction_engine_yolo_alto`, `toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`), `destination` (`toc_destination_engine_yolo_alto`, `toc_destination_engine_vlm_article_opening`) and `alignment` (`toc_alignment_engine_fuzzy`) | `toc_bind_engine_base`, `toc_bind_engine_article` | [[TOC processing]] |
 
 The options of each engine are described with the engine, on the page linked above, in the

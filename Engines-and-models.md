@@ -62,8 +62,8 @@ Each engine reads its model files from the paths in its configuration.
 | Page numbers | `page_number_core_engine_yolo` | A YOLO detector (`.pt`) of printed page numbers. |
 | Page types | `page_type_core_engine_vit` | A Hugging Face ViT image classifier, as a directory (`model_dir`). Classifies each page on its own. |
 | Page types | `page_type_core_engine_context` | The context classifier exported from [classification-with-context](https://github.com/DCGM/classification-with-context) (`checkpoint_path`), and the two encoders it was trained with: the DINOv2 image encoder (`image_checkpoint_path`) and [mmBERT-base](https://huggingface.co/jhu-clsp/mmBERT-base) (`text_model_dir`). |
-| Bibliographic metadata | `biblio_core_engine_yolo` | A YOLO detector of the bibliographic fields on title pages. |
-| Bibliographic metadata | `biblio_core_engine_vlm_prompts` | A general vision-language model with bundled prompts, either behind an API or local, see [Vision-language models](#vision-language-models). |
+| Bibliographic metadata | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical` | A YOLO detector of the bibliographic fields on monograph or periodical title pages. |
+| Bibliographic metadata | `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | A general vision-language model with bundled monograph or periodical prompts, either behind an API or local, see [Vision-language models](#vision-language-models). |
 | TOC (chapters & articles) | `toc_core_engine_pipeline` | Composes `extraction` (`toc_extraction_engine_yolo_alto` YOLO detector, `toc_extraction_engine_vlm_prompts` prompt-based VLM, or `toc_extraction_engine_vlm_windowed` fine-tuned local Qwen3.5 windowed VLM), `destination` (`toc_destination_engine_yolo_alto` YOLO detector for book chapters, or `toc_destination_engine_vlm_article_opening` fine-tuned local Qwen3.5 VLM for article/review openings), and `alignment` (`toc_alignment_engine_fuzzy`, no model). |
 
 The `bind` engines need no model files.
@@ -82,7 +82,7 @@ with, and belongs with the trained models; a public DINOv2 checkpoint is not a s
 
 ### Vision-language models
 
-`biblio_core_engine_vlm_prompts` and the TOC VLM engines (`toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`, `toc_destination_engine_vlm_article_opening`) read title pages, tables of contents, or article opening pages with a vision-language model instead of a detector. The model is either:
+`biblio_core_engine_vlm_prompts_{monograph,periodical}` and the TOC VLM engines (`toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`, `toc_destination_engine_vlm_article_opening`) read title pages, tables of contents, or article opening pages with a vision-language model instead of a detector. The model is either:
 
 - **behind an API**: any OpenAI-compatible endpoint, such as [OpenRouter](https://openrouter.ai/), OpenAI or your own
   vLLM server. The configuration names the endpoint, the model, e.g. `qwen/qwen3-vl-235b-a22b-instruct`, and in
@@ -93,7 +93,7 @@ with, and belongs with the trained models; a public DINOv2 checkpoint is not a s
 
 ```json
 {
-  "name": "biblio_core_engine_vlm_prompts",
+  "name": "biblio_core_engine_vlm_prompts_monograph",
   "vlm": {
     "api_url": "https://openrouter.ai/api/v1",
     "model": "qwen/qwen3-vl-235b-a22b-instruct",

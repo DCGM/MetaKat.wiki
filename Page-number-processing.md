@@ -1,23 +1,14 @@
-- [ ] **TODO:** this page describes the page-number engine of the `page-number-engine` branch, which is to be merged
-  into `vlm-biblio-core`. Until then, `vlm-biblio-core` has no [document postprocessing](#document-postprocessing):
-  the core returns the resolver's selection per page with its detector confidence. Remove this note after the merge.
-
 ## Navigation
 
 - [Purpose](#purpose)
 - [Page-number core engine contract](#page-number-core-engine-contract)
   - [Implementing another core engine](#implementing-another-core-engine)
 - [Core and bind orchestration](#core-and-bind-orchestration)
-  - [Pipeline configuration](#pipeline-configuration)
+  - [Engine directory convention](#engine-directory-convention)
   - [Processing handoff](#processing-handoff)
 - [Available core implementation](#available-core-implementation)
   - [YOLO + ALTO](#engine-yolo--alto-page_number_core_engine_yolo)
 - [Document postprocessing](#document-postprocessing)
-  - [Numbering-based scan chunks](#numbering-based-scan-chunks)
-  - [Position estimation and recovery](#position-estimation-and-recovery)
-  - [Sequence smoothing and review confidence](#sequence-smoothing-and-review-confidence)
-  - [NDK archival pagination](#ndk-archival-pagination)
-  - [Reusing the step with another detector](#reusing-the-step-with-another-detector)
 - [Page-number parsers](#page-number-parsers)
   - [Decorated page-number parser](#decorated-page-number-parser)
 - [Page-number resolvers](#page-number-resolvers)
@@ -33,7 +24,7 @@ each document page and writes it to `MetakatPage.pageNumber`.
 
 Physical page numbers are distinct from the destination-page references read
 from a table of contents. A physical number belongs to the page on which it is
-printed. A TOC reference belongs to a TOC entry and is processed by the
+printed. A TOC reference belongs to a chapter entry and is processed by the
 [`metakat.toc`](TOC-processing) package.
 
 Page-number processing has two boundaries:
@@ -45,6 +36,12 @@ Page-number processing has two boundaries:
    MetaKat pages, invokes the core, applies confidence precedence, creates
    detection UUIDs, and writes the selected evidence and its provenance into
    `MetakatIO`.
+
+Numbers with `annotated: true` are authoritative: the binder preserves their
+values, IDs, confidence, and provenance regardless of core predictions, including
+NDK-inferred labels. It skips the core when every page number is annotated.
+For mixed batches, annotated pages remain in the core input for sequence context,
+but their predictions are not written back.
 
 The core owns detection, OCR alignment, parsing, candidate filtering,
 document-level postprocessing, and physical-candidate selection. The binder does not repeat or alter those
@@ -242,7 +239,8 @@ The registered core implementation is:
 ### Engine: YOLO + ALTO (`page_number_core_engine_yolo`)
 
 The engine detects page-number geometry with YOLO, aligns each detection with
-ALTO words, parses the covered text, and selects initial physical page numbers.
+ALTO words, parses text from a scan crop or ALTO, and selects initial physical
+page numbers.
 It then runs reusable document postprocessing across all ordered input pages.
 
 #### Configuration
@@ -275,18 +273,27 @@ It then runs reusable document postprocessing across all ordered input pages.
       "minimum_offset_change": 4,
       "maximum_number_step": 2
     },
+    "ndk_pagination": true,
     "ndk": {
-      "enabled": true,
       "profile": "shared",
       "max_gap_pages": 8,
       "minimum_anchor_confidence": 0.6,
-      "complete_document": false,
       "wholly_unnumbered": false,
+      "recto_verso": false,
+      "leading_label_style": "1a",
       "tail_mode": "unknown"
     }
   }
 }
 ```
+
+`ndk_pagination` is the one NDK switch and `ndk` the setup of the pagination
+that it follows. The switch turns on both the gap filling of the
+preliminary pass and the whole final pass (see
+[Two passes](#two-passes-around-the-page-type-stage)); with `false` the engine
+fills nothing and the pipeline skips its second run. What the two passes
+do differently (bracketed labels, document edges) is fixed by the pass, not
+configurable.
 
 `labels` maps the supported `PageNumberType` value `PageNumber` to the raw
 YOLO model label. When omitted, `PageNumber` defaults to `cislo strany`.
@@ -318,11 +325,21 @@ The page-number core then visits every aligned page. Duplicate page keys are
 an error. A region is retained only when its exported label matches the raw
 YOLO label configured for `PageNumber`.
 
-The implementation parses each retained region's aligned OCR text with
-`DecoratedPageNumberParser`. When a page has multiple valid parsed detections,
+When [shared line OCR](Shared-components#line-ocr) is available, the core
+reads each retained YOLO box directly from the scan. The crop transcription
+supplies the text passed to `DecoratedPageNumberParser`. The aligned ALTO IDs
+are attached as references when available, and a box can yield a number even
+when no ALTO words overlap it. An empty or unparseable crop transcription
+yields no physical candidate. Sequence postprocessing uses the detections
+and skips ALTO-based recovery.
+
+The MetaKat worker fetches the shared OCR engine from DocAPI. For a standalone
+pipeline run, pass the OCR configuration file with `--ocr-engine-config`.
+A run without shared OCR uses ALTO-based text and recovery.
+
+When a page has multiple valid parsed detections,
 `PhysicalPageNumberResolver` resolves them to at most one physical page number
-using `STANDARD` mode. The parser and resolver are documented independently
-below.
+using `STANDARD` mode.
 
 After initial selection, all candidates and page dimensions are passed to
 `PageNumberPostprocessor`. Input image and ALTO lists must have equal lengths,
@@ -377,11 +394,11 @@ separate a known parent and child.
 
 A chunk is a **processing hypothesis**, not a confirmed whole document. Roman
 front matter and an Arabic body may belong to the same book. Consequently,
-inferred splits do not enable NDK leading/trailing inference, even when the
-batch was marked `complete_document=True`. Interior NDK rules still apply
-inside each nonambiguous chunk. Explicit complete units without inferred
-internal splits retain their configured edge policy. `NdkPaginator` also
-respects chunk scopes when invoked separately on a chunked result.
+an inferred split is never a document edge: in the final pass only
+the first chunk of a unit may receive leading labels and only its last chunk
+trailing ones (an ambiguous gap after a chunk is no edge either). Interior NDK
+rules apply inside each nonambiguous chunk. `NdkPaginator` respects chunk scopes
+when invoked separately on a chunked result.
 
 `PageNumberCoreResult.chunks` covers every input page exactly once in order.
 Each `PageNumberChunk` records `page_keys`, its start `reason`, whether its scope
@@ -478,29 +495,19 @@ location. This avoids mistaking a single position detected only on even scans
 for evidence that odd scans need a different position. Parity is counted inside
 each chunk, excluding known covers and foldout segments.
 
-Every locally supported location produces a search window extending three
-bandwidths in each direction, clipped to the page. All pages with supported
-locations are searched, including pages already carrying a detection. Weak
-additional locations are searched too. The ALTO adapter looks for short
-numeral-only lines or geometrically separated spans in a running header, allows
-split digits and simple decoration, filters low-confidence OCR words
-(`min_word_confidence=0.5` on ALTO `WC`, skipped when `WC` is absent), and
-retains the original ALTO references.
-It reads existing OCR at its original coordinates; it does **not** run image OCR
-or recover numerals absent from ALTO. A different callback can inspect image
-crops using the same windows. Similarly, `page_number_core_engine_yolo` skips
-ALTO-aligned YOLO detections whose mean ALTO word confidence is below `0.3`,
-suppressing spurious readings on blank or noisy cover pages.
+When ALTO supplies the page-number text, each locally supported location
+produces a recovery window extending three bandwidths in each direction,
+clipped to the page. The ALTO adapter searches those windows for short
+numeral-only lines or geometrically separated spans in a running header,
+including on pages that already have a detection. It allows split digits and
+simple decoration and retains the original ALTO references. With shared OCR
+available, the shared OCR engine reads only the YOLO boxes and the
+postprocessor uses those results for sequence inference.
 
 Recovered candidates never retrain the position estimates or firm shortlist.
-Candidates are ranked by position support, preferring valid detector candidates
-over ALTO recoveries so that clean YOLO bounding boxes are not overwritten by
-tighter or malformed ALTO boxes, and using the initial selection to break ties.
-Without an established firm position or enough local peers to estimate a weak
+Candidates are ranked by position support, using the initial selection to break
+ties. Without an established firm position or enough local peers to estimate a weak
 position, the initial selection is retained when available at the existing uncertain starting confidence of 0.5.
-Finally, uncorroborated `recovered` candidates that contradict the sequence
-expectation (`agreement is False`) or nearby anchors (`sequence_support < 0.25`)
-are discarded so blank or front/back-matter pages do not pick up stray OCR digits.
 
 ### Sequence smoothing and review confidence
 
@@ -543,6 +550,66 @@ position model; their scores deliberately remain uncertain. The defaults need
 evaluation on representative scanned documents before treating them as review
 thresholds. Sequence inference cannot distinguish every genuine printing error
 from an OCR error, so inferred corrections remain less certain.
+
+### Two passes around the page-type stage
+
+The pipeline runs the page-number engine twice, `page_number → page_type → page_number`:
+
+| Pass | Bind method | Core call | NDK labels |
+|---|---|---|---|
+| Preliminary, before the page-type stage | `process` | `process(images, altos)` | Plain numbers only: gaps in a running sequence. No bracketed label, no document edges. |
+| Final, after the page-type stage | `process_final` | `process(images, altos, page_contexts=documents, final=True)` | Everything: bracketed letter labels, inserted leaves, and the labels at the document edges. |
+
+The preliminary pass only supports the page-type model, whose pagination input
+accepts plain numbers. The final pass knows the documents the page-type stage
+found (annotated or predicted `startsDocument`; one unit per document, passed as
+`NdkPageContext.unit_key`) and treats every document as complete: a scan starts and ends
+with a document, so the first page of a document is a real edge (`[1]`..`[4]` before
+a first printed 5, `[1a]` before a printed 1) and the last page of the last chunk
+of a unit is a real trailing edge (subject to `tail_mode`). A numbering restart
+inside a document is not an edge. Without document starts the whole scan is one
+document.
+
+The final pass detects and aligns again, and **supersedes** the preliminary
+numbers: the bind engine replaces every non-annotated number with the final
+result, also when its confidence is lower, removes the number of a page the final
+pass leaves unresolved, and forgets the replaced detections. Annotated numbers are
+never touched.
+
+#### What the page-type stage adds to the final pass
+
+The final pass receives the page type and side of every page (`NdkPageContext.page_type`, `.side`) next to
+the document borders. The word lists are project policy, in `ndk_pagination.py` (TYPE POLICY): the standard
+names only the inserted tables, illustrations and maps, the rest follows the conventions of the DB page
+numbers of the evaluation batches.
+
+| Page type | Use |
+|---|---|
+| `spine`, `edge`, `cover`, `frontEndPaper`, `backEndPaper`, `customInclude`, `fragmentsOfBookbinding` | Parts of the binding or things that are not pages of the book (photos of the whole binding, fragments). The DB gives them codes (edges 100%: SE, HE, BE; spines 38% codes, 40% bracketed numbers, 21% letters; end papers 65% codes), never a reliable number. No label, they do not advance the numbering; an observed number stays. |
+| `frontCover`, `frontEndSheet`, `frontJacket`, `jacket` at the start | The pages **before page 1** (94-99% letters in the DB, jackets 66%): `[1a]`, `[1b]`, then the counted pages `[1]`, `[2]` up to the first printed number. Only when the counting then starts exactly at 1. |
+| `backCover`, `backEndSheet`, `errata`, `map`, `tableOfContents`, `table`, `flyleaf`, `normalPage`, `index`, `blank`, `calibrationTable` after the last printed number | The tail **continues the numbering in brackets** (`[259]`, `[260]`): 74-100% of such pages in the DB (back end sheets 95%, back covers 94%, normal pages 79%). An explicit `tail_mode` or per-page `counted` fact wins. |
+| Anything else after the last printed number (jackets 50%, advertisements 56%, unknown types, types the model is unsure of) | The tail stays unresolved. |
+
+A page type with a confidence below 0.7 is treated as unknown everywhere above. Unnumbered illustrations, tables
+and maps are **not** treated as inserts: the standard allows letters for them, but in the DB they are mostly
+counted pages (66% / 97% / 70% plain numbers, at most 6% letters), so the neighbouring numbers decide. The
+percentages come from the DB page numbers of 6,000 random fit documents
+(`metakat_checks/page_number_conventions.py` in the training repository).
+
+**Side.** In a book the odd pages are right-hand pages (96% of the DB numbers in the evaluation batches agree).
+A supplied plain number that contradicts the known left/right side keeps its label at review confidence (at
+most 0.5). With `recto_verso` a sheet run is accepted only if its numbered pages are right-hand (recto) and
+their unnumbered backs left-hand (verso) pages, when those sides are known (at least 80% agreement);
+`singlePage` and missing sides say nothing.
+
+`leading_label_style` selects the form of the labels before page 1 that rule 1.1.4a allows: `[1a], [1b]`
+(default), `[a], [b]`, or `[1aa], [1ab]`. The choice belongs to the commissioner.
+
+**Not supported**, because the rules need information the pipeline does not have or a commissioner's consent:
+double-page scans (`5,6`; the scan alone does not say that two pages are on it), numbered columns (`9,10`),
+printed errors written `55 [58]` (needs the owner's approval and a note), and unnumbered pages placed *before*
+the numbered page they belong to (`25, [26a], [26b], 26`, which depends on content; set
+`NdkPageContext.insert_anchor` where that is known).
 
 ### NDK archival pagination
 
@@ -589,11 +656,27 @@ number. The original observation action and reading remain in
 `text`, `bbox=None`, and empty ALTO references. The binder writes their complete
 `output_text()` and confidence without creating geometry or OCR references.
 
+#### Recto/verso (`ndk.recto_verso`)
+
+Monograph rule 1.1.8 lets a commissioner describe a book whose **sheets** (not pages) are numbered
+as `1r, 1v, 2r, 2v`, and `Ir, Iv, IIr, IIv` in Roman numerals, both sides of a sheet with the number
+printed on its front, unbracketed while the sequence is unbroken. Rule 1.1.4 offers it as the alternative
+to the letter labels (`1`, `[1a]`, `2`, `[2a]`) and leaves the choice to the commissioner; the periodical
+rules 8.8 have no such rule. It cannot be read off the scans, so it is a setting, off by default.
+
+With `recto_verso` the final pass relabels a **strictly alternating run**: at least three consecutive
+sheets, each a reliable printed number followed by exactly one unnumbered page and then the next number.
+The printed page becomes `Nr` (still an observation, with its geometry), the unnumbered one `Nv`
+(supplied, confidence at most 0.8), and the back of the run's last sheet is labelled too when it is the
+only unnumbered page before the next number or the end of the unit. Everything else keeps the letter
+logic: several unnumbered pages in a row (plates, inserts) stay `[5a]`, `[5b]`, `[5c]`.
+The preliminary pass never produces these labels.
+
 `profile` defaults to `shared`, covering rules common to both document kinds.
 `monograph` additionally allows an explicitly confirmed wholly unnumbered volume.
-It must be combined with `complete_document=True` and `wholly_unnumbered=True`;
+It takes effect in the final pass, with `wholly_unnumbered=true`;
 failed OCR alone never establishes that condition. Document edges are processed
-only with `complete_document=True`. A trailing run is ambiguous in both profiles
+only in the final pass. A trailing run is ambiguous in both profiles
 without information distinguishing a continuation from added leaves, so
 `tail_mode` defaults to `unknown`. Its explicit alternatives are `continue` and
 `insert`. No cover/blank/page-type classifier or shared schema is changed.
@@ -654,7 +737,7 @@ box inside that page. Invalid geometry is ignored; foreign and duplicate page
 keys are errors. Dimensions and bounding boxes must use the same coordinate
 system. The optional recovery callback receives one page input and a tuple of
 `BoundingBox` search windows, and returns more `PhysicalPageNumberEvidence`
-objects. Omit it to use existing evidence only. Set `postprocess.ndk.enabled`
+objects. Omit it to use existing evidence only. Set `postprocess.ndk_pagination`
 to false to disable archival label inference while retaining position and sequence processing.
 
 `PageNumberCoreResult.decisions` uses actions `detected`, `recovered`,
@@ -890,6 +973,14 @@ The Base bind engine deep-copies the supplied `MetakatIO`, invokes its
 configured core engine, and returns the modified copy. `ProarcIO` is accepted
 by the bind contract but is not used by this implementation.
 
+#### Preliminary and final pass
+
+`process` is the preliminary pass and `process_final` the final one; see
+[Two passes](#two-passes-around-the-page-type-stage). The final pass derives the
+units from `startsDocument` of every processable page (annotated or predicted);
+if any page has none, the core receives no contexts and treats the scan as one
+document. It binds with replacement (below) instead of the confidence comparison.
+
 #### Page selection and core invocation
 
 The binder sorts all `MetakatPage` elements by `batch_index`. It skips the core
@@ -917,6 +1008,7 @@ the page's existing `pageNumber` value:
 | No existing `MetakatPage.pageNumber` | Bind the core result. |
 | Core confidence is greater than the existing confidence | Replace the existing value with the core result. |
 | Core confidence is equal to or lower than the existing confidence | Retain the existing value. |
+| Final pass, no `annotated: true` | Replace the existing value whatever its confidence; remove it when the core returns `None`. |
 
 `annotated` is optional. Only an explicitly present boolean `true` protects a
 value; absent, null and false use the confidence rules above. It marks externally
@@ -949,3 +1041,8 @@ Initial candidate-selection behavior is centralized in
 [Physical page-number resolver](#physical-page-number-resolver).
 Changes to the edge band, combined score, eligibility, or ties should update
 that resolver, its focused tests, and the ranking table together.
+
+## Detector training
+
+The Ultralytics training configuration and command are available in the
+[page-number detector model card](https://huggingface.co/BUT-FIT/metakat-page-number-yolo/tree/v1.0.2#training).

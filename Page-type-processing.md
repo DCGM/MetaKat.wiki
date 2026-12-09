@@ -27,7 +27,7 @@
 
 The `metakat.page_type` package classifies every page of an ordered scan batch
 and establishes its bottom-level document boundaries: monographs or individual
-issues within periodicals. It writes page types, optional sides, and resolved
+issues within periodicals. It writes page types, optional sides, and document
 start flags into `MetakatPage`.
 
 Page-type processing has two boundaries:
@@ -52,7 +52,10 @@ flowchart LR
     B[Page-type bind engine]
     M[MetakatIO pageType + side + startsDocument]
 
-    P --> C --> R --> B --> M
+    P --> C
+    C -->|Context: model boundaries| B
+    C -->|ViT: type-based boundaries| R --> B
+    B --> M
 ```
 
 ## Page-type core engine contract
@@ -69,11 +72,12 @@ The shared base class exposes the pipeline entry point:
 process(pages: list[PageTypeInput]) -> list[PageTypePrediction]
 ```
 
-`predict()` returns raw model decisions. `process()` validates those results,
-requires exactly one result for each input, and then applies the shared
-[bottom-document resolver](#bottom-document-resolution). Page types and sides
-are preserved; `startsDocument` is replaced with the resolved decision at each
-internal position. The first position returns `startsDocument=None`: it
+`predict()` returns model decisions. The shared `process()` validates those
+results and requires exactly one result for each input. The context engine
+preserves all merged model outputs, including `startsDocument`, without
+boundary postprocessing. Only the ViT engine adds the
+[bottom-document resolver](#bottom-document-resolution) to infer boundaries
+from page types. The first position returns `startsDocument=None`: it
 implicitly begins the scan, with no claim about a preceding page.
 
 Both methods retain input order. Position identifies a page, so repeated
@@ -125,7 +129,7 @@ Every core receives its configuration mapping directly. To add one:
 1. subclass `PageTypeCoreEngine` and call its constructor with the core mapping;
 2. implement `predict()` with the complete ordered input and result contract,
    returning one result per page and leaving unsupported optional tasks unset;
-3. retain the inherited `process()` handoff to the boundary resolver;
+3. retain the inherited `process()` validation; add boundary inference only if the engine needs it;
 4. register the config `name` in `page_type_core_engines` in core `definitions.py`,
    including its runtime requirements;
 5. test registration, model-label mapping, result alignment, missing inputs, and
@@ -199,7 +203,7 @@ The registered core implementations are:
 | Config `name` | Implementation |
 |---|---|
 | `page_type_core_engine_vit` | Existing per-image ViT classifier, followed by the shared boundary resolver with page-type evidence. |
-| `page_type_core_engine_context` | DINOv2, mmBERT, grouped OCR statistics, and optional pagination supplied to contextual BERT; overlapping-window merging followed by the shared boundary resolver. |
+| `page_type_core_engine_context` | DINOv2, mmBERT, grouped OCR statistics, and optional pagination supplied to contextual BERT; overlapping-window merging with model boundary decisions preserved. |
 
 ### Engine: ViT (`page_type_core_engine_vit`)
 
@@ -228,7 +232,7 @@ model labels, and a semantic mapping for every class. A configuration-level
 `id2label` is rejected; use `labels` instead.
 
 `predict()` returns only page types; `side` and `startsDocument` are unset.
-`process()` adds type-based boundary decisions through the shared resolver,
+`process()` adds type-based boundary decisions through the resolver,
 without a learned start score. Every page requires an image. This core handles
 the complete input list internally even though its classifier is per-image.
 
@@ -246,7 +250,8 @@ python -m metakat.page_type.engines.core.page_type_core_engine_vit \
 The engine completes the image pass, then OCR statistics, then the text pass; it adds available
 pagination, and classifies overlapping windows of the ordered scan with BERT.
 It predicts page type, side, and an adjacent-page boundary score. The inherited
-`process()` then resolves bottom-level documents across the complete scan.
+`process()` validates and returns these merged predictions directly. No
+page-type-based boundary resolver is applied.
 
 #### Configuration
 
@@ -273,13 +278,16 @@ artifact does not contain the image or text encoder weights.
   "checkpoint_path": "page_type/core/context.pt",
   "inference": {
     "window_size": 512,
-    "overlap": 64,
     "tail": "regular",
-    "merge": "center_logits",
-    "edge_ramp": 32,
-    "edge_ignore": 0,
+    "batch_size": 8,
     "start_threshold": 0.5,
-    "batch_size": 8
+    "overlap": 64,
+    "overlap_merge": {
+      "method": "center_logits",
+      "ramp_end_fraction_of_overlap": 0.75,
+      "ignored_edge_fraction_of_overlap": 0.1875,
+      "ramp_power": 3
+    }
   }
 }
 ```
@@ -295,59 +303,91 @@ texts do not need to remain in RAM. Model weights remain loaded across passes.
 An optional `inference` mapping overrides settings exported with the checkpoint.
 `window_size` counts pages per window and `overlap` counts pages shared by
 consecutive windows. The engine derives the advance as `window_size - overlap`;
-`edge_ramp` controls merging weights, not window positions. Existing artifacts
-with stored `stride` are converted automatically; user configuration uses
-`overlap` only:
+`overlap_merge` groups all settings controlling the combination of overlapping
+predictions. Only the current grouped configuration is accepted:
 
 ```json
 {
   "inference": {
     "window_size": 512,
-    "overlap": 64,
     "tail": "regular",
-    "edge_ignore": 0,
-    "merge": "center_logits",
-    "edge_ramp": 32,
+    "batch_size": 8,
     "start_threshold": 0.5,
-    "batch_size": 64
+    "overlap": 64,
+    "overlap_merge": {
+      "method": "center_logits",
+      "ramp_end_fraction_of_overlap": 0.75,
+      "ignored_edge_fraction_of_overlap": 0.1875,
+      "ramp_power": 3
+    }
   }
 }
 ```
 
-These are the selected deployment settings (512 positions, 64-page overlap). Only override them for an evaluated deployment setup.
-The window cannot exceed the checkpoint's learned position limit. The shared
-`boundary_policy` mapping is documented under
-[boundary policy configuration](#boundary-policy-configuration).
+These are the selected deployment defaults: 512-page windows, overlap 64,
+cubic weighting, a ramp covering 3/4 of the overlap, and an ignored edge
+covering 3/16 of the overlap. The active ramp follows that ignored edge. For overlap 64 the resolved ramp is 48 pages and
+the ignored region is 12 pages. The formulas are:
+
+```text
+ramp_end = max(1, floor(overlap * overlap_merge.ramp_end_fraction_of_overlap))
+ignore   = floor(overlap * overlap_merge.ignored_edge_fraction_of_overlap)
+weight   = clip((distance - ignore) / (ramp_end - ignore), 0, 1) ** overlap_merge.ramp_power
+```
+
+There is no additive weight floor. Changing overlap automatically rescales
+the ramp and ignore counts. The ignored-edge fraction must be in `[0,0.5]`; the
+resulting ignored pages may not exceed half the overlap. `ramp_power` must be a
+positive integer. Power 1 is linear; power 3 is the selected cubic policy.
+The ramp fraction must be positive and finite.
+
+The `overlap_merge` override is merged by field with artifact settings, so
+changing only `ramp_power` retains its other settings. Artifacts must store this grouped policy. Unsupported artifacts must be
+re-exported; obsolete settings are rejected. Only the regular short-tail
+strategy is supported. The engine logs the effective
+policy and resolved page counts at startup.
+
+The window cannot exceed the checkpoint's learned position limit.
+`boundary_policy` is used only by the ViT engine; it has no effect on context
+engine predictions.
 
 #### Model files and architecture
+
+The context engine deploys only the current model and inference contract.
+Obsolete configurations are removed rather than maintained through migration
+paths; re-export the selected checkpoint when the contract changes.
 
 Export a **trusted local** checkpoint from `classification-with-context`:
 
 ```bash
-python -m page_sequence.export --checkpoint /path/to/best.pt --output /models/context.pt
+python -m page_sequence.export --checkpoint /path/to/best.pt --output /models/context.pt \
+  --text-normalization ocr_lines
 ```
 
 The exporter reads the training pickle once and writes tensors plus primitive
 metadata. MetaKat loads this deployment artifact with `weights_only=True`.
 It contains architecture, class order, feature normalization/schema, pagination
 policy and cap, and deployment inference settings (512/448, regular tail,
-centre-weighted logits, ramp 32, no discarded edges). These replace the historical
+centre-weighted logits, cubic power 3, ramp endpoint at 3/4 of overlap, ignored edge of 3/16 overlap). These replace the historical
 training-validation overlap rather than copying it into deployment. Optimizer state, RNG, and training
 source paths are omitted. Export the selected `best.pt`, rather than assuming
 the last update is best. No trained checkpoint is bundled with the code.
 
-The only accepted format is `metakat_context_v4`, with:
+The supported artifact format is `metakat_context_v5`, with:
 
 - a BERT backbone and separate image, text, statistics, pagination, and boundary MLPs;
 - five boundary bits per page: scan start, scan end, document metadata provided,
   document start, document end;
 - per-page type and side heads;
 - the learned adjacent-pair boundary head;
-- independent linear page-start and page-end heads.
+- optional independent linear page-start and page-end heads (absent in r25).
 
-Loading validates the architecture, label order, all five heads with strict
-weight loading, pagination policy, feature schema, and encoder dimensions.
-Legacy v1/v2/v3 artifacts, missing head weights, and other architectures fail;
+Loading validates the architecture, label order, every declared head with strict
+weight loading, pagination policy, feature schema, and encoder dimensions. The artifact
+records OCR-line normalization, character/token caps and FP16 normalized feature precision.
+Conflicting text settings fail before loading the feature encoders. Set the export
+normalization to `ocr_lines`, matching the training embeddings.
+Other artifact formats, missing head weights, and unsupported architectures fail;
 artifact/schema checks precede loading the feature encoders.
 
 Use the same encoders as the training dump:
@@ -370,21 +410,25 @@ The context implementation lives in `engines/core/context/`:
 |---|---|
 | `dino.py` | Image embeddings: final normalized CLS token after a 224 × 224 whole-image resize with OpenCV INTER_AREA and ImageNet scaling. |
 | `mmbert.py` | OCR text embeddings: attention-masked mean pooling, head truncation preserving the final special token, and the training dump's padding-NaN fix. |
-| `alto_stats.py` | ALTO/PAGE XML text and layout extraction, all 3,324 raw statistics, and all 147 grouped normalized features. |
+| `alto_stats.py` | ALTO/PAGE XML text and layout extraction, 3,324 raw statistics, and the checkpoint's grouped normalized view (147 base features; r25 appends 33 to make 180). |
 | `pagination.py` | The same candidate filtering and five-feature pagination encoding used in training. |
 | `context.py` | Feature extraction orchestration, contextual model invocation, whole-scan merging, semantic outputs, and the standalone command. |
 | `dinov2_checkpoint.py` | Strict conversion and loading of the LightlyTrain image checkpoint into the inference backbone. |
 | `models.py`, `merging.py`, `labels.py`, `_page_stats.py`, `_ocr_xml.py` | Local architecture, scanning, class order, and feature-contract implementations. |
 
-OCR lines are reconstructed in top-to-bottom order and joined with newlines.
-`text.max_chars: 4000` mirrors the pilot's database text cap; text is capped
-before embedding. Statistics always use the whole OCR page. A different text
-export must be checked for equivalent reconstruction and capping even when
-its OCR content is otherwise the same.
+Text embeddings use OCR block/line order, joined with newlines. With `ocr_lines`,
+whitespace within each line is collapsed, empty lines are removed, and only then
+is the text capped at 4,000 characters. This removes the empty-line difference
+between equivalent ALTO and PAGE XML exports. A present blank OCR page is encoded
+as an empty string; missing OCR disables the text branch. Statistics use the entire page, with the
+original vertical ordering for text statistics; text-embedding normalization
+does not change statistics. Source-format geometry and confidence differences
+can still change stats even when recognized text agrees.
 
 Dense vectors and raw statistics round through FP16 as in the training stores.
 Dense vectors are then L2 normalized; statistics use the saved bounded
-normalizer and are divided by `sqrt(147)`. The separate projections combine
+normalizer and are divided by `sqrt(stats_dim)`. Normalized image, text and stats
+features are then rounded to FP16, matching the native training store. The separate projections combine
 these inputs with availability flags. Missing branches are masked after their
 MLPs so biases do not create a false signal.
 
@@ -404,8 +448,10 @@ features and availability flags. Pagination and boundary inputs remain available
 #### Pagination signal
 
 The binder passes `MetakatPage.pageNumber.text` unchanged as
-`PageTypeInput.page_number`. Run the page-number stage first to supply it.
-Page-type inference does not fill, alter, or infer page numbers.
+`PageTypeInput.page_number`. Run the page-number stage first to supply it: its
+preliminary pass supplies the observed numbers and the plain gap-filled ones.
+Page-type inference does not fill, alter, or infer page numbers; the page-number
+engine runs again after this stage (`process_final`) with the documents found here.
 
 Filtering follows `db_candidate_single_v1`:
 
@@ -440,7 +486,12 @@ CUDA uses FP16 autocast with FP32 model parameters and FP32 merge accumulators;
 CPU uses FP32.
 
 The default experiment strategy accumulates centre-weighted logits over
-overlaps and applies softmax or sigmoid afterward. Available merge values are
+overlaps and applies softmax or sigmoid afterward. Weights are
+`clip((distance - ignore) / (ramp - ignore), 0, 1) ** ramp_power` with no
+additive floor, where all three controls come from `overlap_merge`. The ignored edge is before
+the active ramp; no portion of the active ramp is discarded. The first
+included page is at distance 1. True scan endpoints are exempt from the
+corresponding edge penalty. Full weight is reached at the ramp endpoint. Available merge values are
 `center_logits`, `uniform_logits`, `center_probs`, `uniform_probs`, and `central`
 (the most central window, with an earlier-window tie break). Page and adjacent
 pair coverage are tracked separately.
@@ -448,7 +499,8 @@ pair coverage are tracked separately.
 The boundary head compares adjacent contextual page representations. Each
 window's first boundary output is excluded because its predecessor is outside
 that window; overlap supplies that pair elsewhere. Only the entire scan's
-first page has no valid predecessor and returns `startsDocument=None`.
+first page has no valid predecessor and returns `startsDocument=None`; the
+[binder](#engine-base-page_type_bind_engine_base) sets it to `(true, 1.0)`.
 For other positions, raw `predict()` returns a boolean and confidence of that
 boolean from the merged pair probability.
 
@@ -463,11 +515,13 @@ page list / `PageTypeInput` may supply `document_start` and `document_end` for
 every page (including explicit false values); a partial set is rejected. These
 are model inputs, not output overrides. A single known document can therefore
 supply true only at its first/last page. Ordinary pipeline input supplies scan
-endpoints and available page numbers; existing page-type labels are not inputs.
+endpoints and available page numbers. The binder also supplies complete
+annotated document boundaries as described below; existing page-type labels
+are not inputs.
 Fully missing image/OCR pages retain their position with zero features and
 modality-presence bits, as in training.
-The separate [resolver](#bottom-document-resolution) then uses predicted types
-and pair-boundary scores to choose the final partition.
+The merged pair-boundary decisions are the final context-engine boundaries;
+page types do not postprocess or override them.
 
 #### Standalone inference
 
@@ -489,20 +543,20 @@ python -m metakat.page_type.engines.core.context.context \
 Model paths resolve relative to that file; page paths resolve relative to
 `pages.json`. Output is a position-aligned JSON list of semantic `pageType`,
 `side`, and `startsDocument` tuples serialized as arrays. This command calls
-`process()`, including boundary resolution. `predict()` exposes raw model
-outputs; `scan_features()` exposes raw merged probabilities for evaluation.
+`process()`, which validates and preserves the model decisions.
+`scan_features()` exposes merged probabilities for evaluation.
 
 ## Bottom-document resolution
 
-Both registered engines run the standalone policy in
+Only the ViT engine runs the standalone policy in
 `engines/core/boundaries.py` after raw prediction. It finds the best partition
-of the whole scan into bottom-level documents, preserving predicted page
-types and sides. It works with learned start probabilities when present and
-falls back to page-type evidence when they are absent.
+of the whole scan into bottom-level documents from page-type evidence,
+preserving predicted page types. The context engine bypasses this policy and
+uses its merged model boundary decisions directly.
 
 ### Boundary policy configuration
 
-Either core accepts the following `boundary_policy` mapping. Values shown are
+The ViT core accepts the following `boundary_policy` mapping. Values shown are
 the defaults; all must be finite and nonnegative.
 
 ```json
@@ -555,12 +609,12 @@ The resolver uses linear time and memory in the number of pages, including a
 backward pass to compute the best complete solutions with and without each
 boundary. The confidence of its selected boolean is the sigmoid of that score
 margin. It describes the resolver's preference, not calibrated probability or
-measured accuracy. Continuation wins exact score ties. Position zero remains
-implicit and returns `startsDocument=None`.
+measured accuracy. Continuation wins exact score ties. Position zero returns
+`startsDocument=None`; the [binder](#engine-base-page_type_bind_engine_base) sets it.
 
-These initial weights require development-set tuning. Raw model evaluation
-and resolved pipeline behavior are distinct: use `predict()` or
-`scan_features()` when assessing the model before this policy is applied.
+These initial weights require development-set tuning. For ViT, raw
+`predict()` results and resolved `process()` boundaries are distinct. Context
+model evaluation and pipeline inference both bypass this policy.
 
 ## Available bind implementation
 
@@ -589,20 +643,50 @@ the core. The core is also skipped when every page type has `annotated: true`,
 even if side or document-start values are absent. In a mixed batch every page
 still reaches the core, including annotated pages, to preserve context.
 
+The core has no start prediction for the scan's first page, which has no page
+before it. Once the core has run, the binder sets that page's unannotated
+`startsDocument` to `(true, 1.0)`: the first page starts the first document by
+definition, so the 1.0 is not a model confidence. Every page then carries a
+start, and later stages read the documents from it without an implicit first
+start.
+
+### Annotated document boundaries as model inputs
+
+To supply trusted document boundaries, every page must contain a boolean
+`startsDocument.val` and `annotated: true`, including explicit false values
+for pages that do not start documents:
+
+```json
+"startsDocument": {"val": false, "confidence": 1.0, "annotated": true}
+```
+
+The binder validates completeness before invoking or skipping the core. If
+any page has an annotated start but another page lacks one, it rejects the
+batch. With no annotated starts, existing predictions are not fed back into
+the model; document metadata remains unknown.
+
+For a complete annotation, `document_start[i]` is the supplied value and
+`document_end[i]` is the next page's start flag; the last scan page is an end.
+Scan-start/end bits remain independent. These inputs feed the context model's
+five-bit boundary signal. Supplied values, IDs, confidences and annotation
+flags are preserved in the output even when model predictions disagree.
+The ViT model does not consume these inputs, but the binder still preserves
+annotated starts.
+
 ### Field mapping and precedence
 
 | Core result | MetaKat binding |
 |---|---|
 | `pageType` | Replaces `MetakatPage.pageType` unless its existing value has `annotated: true`. |
 | `side` | Replaces `MetakatPage.side` when supplied; otherwise preserves the existing value. |
-| `startsDocument` | Replaces `MetakatPage.startsDocument` when supplied; otherwise preserves the existing value, including at the scan's first position. |
+| `startsDocument` | Preserves an existing `annotated: true` value; otherwise replaces it when a prediction is supplied, including preservation of existing values when the prediction is absent. |
 
 Unlike page-number confidence precedence, this binder does not compare new
 and existing confidences. Only an explicitly present boolean annotation flag
-protects an existing page type; absent, null and false allow replacement. The flag
-is not yet enforced for side or document-start outputs. Bound classifier fields
-use typed value objects with `text`, `confidence`, `lang`, `id` and optional
-`annotated`. Older input pairs are accepted and normalize to objects; the internal
+protects an existing page type or document-start value; absent, null and false
+allow replacement. The flag is not yet enforced for side outputs. Page type
+and side use typed value objects with `text`, `confidence`, `lang`, `id` and
+optional `annotated`. Boolean `startsDocument` uses `val` instead of `text`. Older input pairs are accepted and normalize to objects; the internal
 core prediction contract remains compact value/confidence pairs.
 Optional absent tasks remain compatible with the ViT model and other cores
 that do not predict sides. All outputs are validated before any field is bound.
@@ -625,9 +709,9 @@ result-count mismatches, invalid predictions, missing required inputs, and
 incompatible context artifacts fail explicitly. Unreadable feature inputs
 also fail rather than becoming silent missing data.
 
-For model diagnosis, inspect raw `predict()` results or merged
-`scan_features()` probabilities before the shared resolver. For policy diagnosis,
-compare those decisions with `process()` and its resolver-change log, and tune
-weights on development data. Start/end auxiliary heads and consistency losses
+For context-model diagnosis, inspect `predict()` results or merged
+`scan_features()` probabilities; `process()` preserves those decisions.
+For ViT policy diagnosis, compare raw `predict()` results with `process()`
+and tune resolver weights on development data. Start/end auxiliary heads and consistency losses
 belong to training; final boundary policy choices are documented here alongside
 the engine that applies them.

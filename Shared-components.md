@@ -1,16 +1,6 @@
-Code shared by the pipeline components: the internal models of geometry and evidence, and the client through which
-engines read pages with a vision-language model.
+Code shared by the pipeline components: common geometry/evidence models, shared line OCR, and the vision-language model client.
 
-- [Common models](#common-models)
-- [Vision-language model client](#vision-language-model-client)
-  - [Endpoints](#endpoints)
-  - [Configuration](#configuration)
-  - [Asking for JSON](#asking-for-json)
-  - [Prompts and images](#prompts-and-images)
-  - [Local models](#local-models)
-  - [Adding a VLM engine to another stage](#adding-a-vlm-engine-to-another-stage)
-
-## Common models
+## Common models and utilities
 
 `metakat.common.models` owns the general internal representations shared by
 otherwise independent MetaKat processing packages:
@@ -24,15 +14,66 @@ These models are independent from similarly shaped objects in lower-level
 libraries. Engines explicitly copy library geometry into MetaKat models when
 data crosses that boundary.
 
+### Line OCR
+
+`metakat.common.engines.ocr.LineOCREngine` reads pre-cropped lines using
+exported PERO OCR CTC or Transformer models. Install MetaKat's
+`inference` extra and supply the model's `ocr_engine.json` and corresponding
+TorchScript checkpoint. The checkpoint path in the JSON is relative to the
+JSON file. As in PERO, CPU uses the file with `.cpu` appended to that path,
+and CUDA uses the checkpoint named in the JSON.
+
+```python
+from metakat.common.engines.ocr import LineOCREngine
+
+ocr = LineOCREngine("models/ocr_engine.json", backend="ctc", device="cpu")
+texts = ocr.recognize_lines(crops)
+```
+
+Each crop is a nonempty uint8 BGR image containing one line. The engine
+resizes it to the model's line height, preserving aspect ratio, and returns
+one greedy transcription per crop in input order. Crop geometry and text
+interpretation belong to the caller. Crops that exceed the model's
+`max_line_width` after resizing raise an error. If the JSON omits the limit,
+the engine accepts widths up to 3776 pixels. To use a Transformer model,
+specify `backend="transformer"` and supply an exported checkpoint.
+
+#### Shared OCR configuration
+
+Publish the shared OCR ZIP in DocAPI as `ocr`, with `active=true`,
+`public=false`, and `default=false`. The worker checks DocAPI at startup and
+before running a job. It uses the most recently uploaded archive among active
+private versions. It caches the extracted files by engine ID and upload
+timestamp, so subsequent jobs pick up a re-upload.
+
+The ZIP root contains a `config.json` such as:
+
+```json
+{
+  "backend": "transformer",
+  "model_config_path": "model/ocr_engine.json",
+  "device": "cuda:0",
+  "batch_size": 8
+}
+```
+
+Include the PERO model JSON and its checkpoint at the indicated paths.
+
+MetaKat stages can call
+`metakat.common.engines.ocr.load_ocr()` to load a recognizer
+using the current pipeline's OCR configuration. Recognizers follow
+the stage lifecycle so GPU memory can be released before the next stage.
+For standalone runs, pass the OCR configuration file with
+`--ocr-engine-config`. Python callers pass a prepared OCR configuration
+mapping as `ocr_engine_config` and its directory as `ocr_engine_dir`.
+
 ## Vision-language model client
 
 `metakat.common.vlm` asks a vision-language model for JSON. It is the shared
 part of every engine that reads pages with a model, so such an engine only
 brings its prompts, its JSON schema and the mapping of the reply to its
-result. The first one is the biblio core
-[`biblio_core_engine_vlm_prompts`](Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm_prompts),
-followed by the TOC VLM engines (`toc_extraction_engine_vlm_prompts`,
-`toc_extraction_engine_vlm_windowed`, and `toc_destination_engine_vlm_article_opening`).
+result. The first are the biblio cores
+[`biblio_core_engine_vlm_prompts_monograph` and `biblio_core_engine_vlm_prompts_periodical`](../Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm_prompts_monograph-biblio_core_engine_vlm_prompts_periodical).
 
 It needs the `[vlm]` extra (`pip install -e ".[vlm]"`), which the worker
 extra includes.
@@ -63,8 +104,11 @@ an error.
 | `max_attempts` | `3` | How many times an invalid reply is asked for again. |
 | `timeout` | `300` | Seconds per request. |
 | `max_tokens`, `temperature`, `reasoning_effort`, `verbosity`, `service_tier` | - | Passed to the endpoint when set. `reasoning_effort` is also sent as OpenRouter's `reasoning.effort`. |
+| `zdr` | `false` | OpenRouter only: route the request only to Zero Data Retention endpoints (`provider.zdr`); a model without one fails instead of falling back. |
 | `image_detail` | - | OpenAI's image `detail` (`low`, `high`, `auto`). |
-| `image_max_side` | - | Longest image side in pixels; larger images are scaled down before sending, which saves tokens on large scans. |
+| `image_preprocessing` | `{}` | How large images are sent, see below. |
+| `pricing` | - | What the endpoint charges per million tokens, for one that does not return the cost, see below. |
+| `prompt_cache` | - | `explicit` caches the leading system/developer prompts, `off` caches nothing, unset leaves the endpoint's default; see below. |
 
 Keys are kept out of the logs: the pipeline configuration is logged with
 `api_key` and similar keys redacted, and `VLMConfig`'s repr omits the key.
@@ -96,24 +140,101 @@ before they surface.
 
 `load_prompts()` reads prompt templates with their roles (`system`,
 `developer`, `user`) and `render_prompts()` fills their `{{ variables }}` with
-Jinja; a variable a template uses but is not given is an error. With Chat
+Jinja; a variable a template uses but is not given is an error.
+
+Every template may also insert the shared prompts in `prompts/` by name:
+`{{ ocr_rules }}` is how to read the OCR given with the page images - that
+the images decide, how the OCR is laid out and where it errs - so that every
+VLM engine treats the OCR alike. It holds nothing about what an engine
+extracts or how it writes the values, punctuation included: those rules
+differ by task and field and stay in the engines' own prompts, as do an
+engine's own remarks on its OCR (the periodical's cut body text, a TOC's
+column of page numbers). `prompt_sources()` lists the prompt files with the
+shared ones each inserts, for the reports. With Chat
 Completions a `developer` prompt is sent as `system`. Images are attached to
 the last prompt as data URLs: JPEG, PNG and WebP as they are, anything else
-(TIFF, JPEG 2000) re-encoded as JPEG, and any image scaled down to
-`image_max_side` when set.
+(TIFF, JPEG 2000) re-encoded as JPEG, and any image scaled down as
+`image_preprocessing` sets.
 
-`metakat.common.vlm.image_preprocessing` also provides two distinct
-text-height resizing paths, kept separate by engine family:
+### Image size
 
-- **General prompt-based VLMs** (`ImagePreprocessing` + `smallest_text_height`,
-  used by `biblio_core_engine_vlm_prompts` and `toc_extraction_engine_vlm_prompts`):
-  downscales a page image so its smallest ALTO text stays readable while
-  staying within token/side budgets.
-- **Fine-tuned local Qwen3.5 VLMs** (`body_text_height`,
-  `line_height_target_size`, `resize_to_line_height`, used by
-  `toc_extraction_engine_vlm_windowed` and
-  `toc_destination_engine_vlm_article_opening`): matches the exact `line24`
-  body-text scaling and token budget used during fine-tuning.
+Every VLM engine sends its images through one resizer
+(`image_preprocessing.py`), set by the `image_preprocessing` section of the
+`vlm` config. An image is only ever scaled down, keeping its aspect ratio, and
+re-encoded as JPEG when it is.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `max_pixels` | `12000000` | Width x height at most. Always applies: it cannot be `null`, so sending more takes stating a larger number. The default keeps huge archive scans from reaching the model as they are; a broadsheet newspaper page fits at about 190 dpi, which keeps the smallest text of every page in the test batches at 20 px or more. Endpoints reject far larger images anyway (OpenAI: 30000 32 px patches per image, about 30.7M pixels). |
+| `max_w`, `max_h` | - | Width and height at most. |
+| `text_height` | - | Pixels the smallest text on the page is scaled down to, measured in its ALTO. |
+| `min_pixels` | - | How far `text_height` may scale a page down: a guard for text the OCR missed. Never scales up. |
+
+The maxes win over `min_pixels`. The smallest text is the lowest line, each
+line measured as the median height of its words (its own box when they have
+none). Only lines with at least three letters or digits and, when the ALTO
+gives confidences, a mean word confidence of at least 0.5 count: PERO OCR
+reads cloth covers, paper texture and blank paper as low-confidence lines,
+and specks as one or two characters. A page without such a line is scaled by
+the maxes only.
+
+### Cost and reports
+
+Every call is reported (`report.py`): each attempt, an invalid reply included
+since it is paid too, with the endpoint's generation id, the model and
+provider that served it, its tokens and its cost. The engines add the pages
+they sent, with each image's size before and after `image_preprocessing`,
+their name and the prompt and schema files with their sha256, the shared
+prompts a prompt inserts included. The bind
+engines write the reports to the MetakatIO as `vlm_processing_reports`, one
+per call, with the ids of the elements it concerned: the pages sent and the
+unit their reading went into (the issue or volume of biblio title pages, the
+document of chapter TOC pages). A call is reported once however many elements
+it concerned, so the reports sum to what a batch cost. A run without a VLM
+has none, and the field is left out.
+
+Tokens are read from the usage fields both OpenAI APIs define (input, cached
+input, output, reasoning); an endpoint that leaves one out leaves it unknown.
+The cost is, in this order:
+
+- the endpoint's, when it returns one: OpenRouter's `usage.cost`, in US
+  dollars (`source: provider`);
+- computed from the tokens and `pricing` (`source: config`):
+
+  | Key | Default | Meaning |
+  |---|---|---|
+  | `input`, `output` | required | Price per million input and output tokens; reasoning tokens are output. |
+  | `cached_input` | `input` | Price per million input tokens read from the prompt cache. |
+  | `currency` | `USD` | |
+
+- nothing for a model served locally (`source: local`);
+- otherwise unknown: no amount, not 0. A sum with an unknown part is unknown
+  too, so a total never understates.
+
+#### Prompt caching
+
+An engine's system prompt is the same in every request - the rules, the
+schema's explanation - and its user prompt holds what differs: the page
+data and the images. OpenAI models (GPT-5.6 and later, directly or through
+OpenRouter) look a cached prefix up only at boundaries - message ends and
+marked blocks - and charge a cache write 1.25 times the input price, a read
+0.1 times. By default they also write the last message, page data and
+images included, which no later request reads.
+
+`prompt_cache: explicit` marks the end of the leading system/developer
+prompts as the only breakpoint (`prompt_cache_breakpoint`, with
+`prompt_cache_options.mode: explicit`): the shared part is written once and
+read by the requests that follow within its lifetime (at least 30 minutes),
+and the rest is billed at the plain input price. A `prompt_cache_key`
+derived from the model, the shared prompts and the schema keeps an engine's
+requests on one provider endpoint (OpenRouter's sticky routing) and so in one
+cache. `off` writes and reads nothing. The reports show the effect:
+`cache_write` on the first request, `cached_input` on the next ones.
+
+A request the endpoint rejects fails the job as before; the attempts made
+before it are only logged. The prompt paths are written relative to the
+metakat package (`origin: metakat`, an engine's own prompt) or to the engine's
+directory (`origin: engine`, a configured one).
 
 ### Local models
 
@@ -145,17 +266,22 @@ worker rejects a job override that sets a `local` key anywhere
 
 1. Put the prompt templates and the JSON schema next to the engine, shaped
    like that stage's core result, and list them in `pyproject.toml`'s
-   package data.
+   package data. A system prompt given OCR inserts `{{ ocr_rules }}`.
 2. Build a `VLMClient` from the engine's `vlm` config - inside
    `local_server.serve()` for a local model, entered in `process()` so the
    model holds the GPU only while the stage runs - render the prompts per
-   page and call `request_json()`.
+   page and call `request()`, whose reply carries the report of the call;
+   the report names the prompt files, `prompt_refs(prompt_sources(...))`.
 3. Map the reply onto the stage's core result; locate values in the ALTO with
    the text aligner as the biblio engine does when the result needs boxes.
-   `BiblioCoreEngineVLMBase` shows the split: everything but the mapping in a
+   `BiblioCoreEngineVLMPromptsBase` shows the split: everything but the mapping in a
    base class, the mapping of one output schema per subclass.
 4. Register the engine with `requires` including `openai`, `jsonschema` and
    `jinja2`, and `extra='vlm'`.
 5. Test it with a fake client: `VLMClient(config, client=...)` takes any
    object with `chat.completions.create` (or `responses.create`); the
    `fake_vllm` fixture in the root `conftest.py` stands in for a vLLM server.
+
+### Fine-tuned local Qwen3.5 resizing (`line24`)
+
+In addition to the general prompt-VLM `ImagePreprocessing` path above, `metakat.common.vlm.image_preprocessing` provides `body_text_height`, `line_height_target_size`, and `resize_to_line_height` for fine-tuned local Qwen3.5 VLMs (`toc_extraction_engine_vlm_windowed` and `toc_destination_engine_vlm_article_opening`), matching the exact `line24` body-text scaling and token budget used during fine-tuning.
