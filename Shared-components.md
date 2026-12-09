@@ -16,6 +16,19 @@ All stages describe what they read with the same small set of models:
 
 Each value MetaKat writes is created from such evidence. This is how every value in the output keeps its source.
 
+## Runtime device selection
+
+`metakat.common.device` centralizes device selection for all in-process engines (shared OCR, YOLO, and page-type).
+Processes set `METAKAT_DEVICE` or pass `--device` (`auto`, `cpu`, `cuda`, or `cuda:<index>`, zero-based within visible
+`CUDA_VISIBLE_DEVICES`). `auto` uses `cuda:0` when CUDA is available and falls back to `cpu`; explicit CUDA requests
+fail clearly when unavailable or out of range.
+
+Portable engine archives omit `device` so the MetaKat process controls all in-process models uniformly, while an
+optional `device` key remains available in stage configs (and legacy `yolo_device` in YOLO configs) for tailored
+per-model setups. Local vLLM servers (including fine-tuned VLM models) run in a separate subprocess and never set a
+device in engine configs; they use `VLLM_CUDA_VISIBLE_DEVICES` (or inherited `CUDA_VISIBLE_DEVICES`). See
+[Deploying the worker](Deploying-the-worker#device-selection) for deployment details.
+
 ## Line OCR
 
 Some stages read short texts directly from the scan instead of relying on the ALTO, for example the page-number
@@ -24,9 +37,10 @@ stage reads each detected number. They use a shared line OCR engine based on exp
 their transcriptions.
 
 The OCR model is not part of each engine. It is published once in DocAPI as an engine named `ocr`, a ZIP with a
-`config.json` and the PERO model. The worker fetches the most recently uploaded active version and caches it.
-Standalone runs pass the configuration with `--ocr-engine-config`. When no OCR model is available, stages fall back to
-the ALTO text.
+`config.json` and the PERO model (including the CUDA checkpoint and/or `.cpu` variant). The worker fetches the most
+recently uploaded active version, caches it, and chooses the matching checkpoint variant at load time according to
+MetaKat's resolved runtime device. Standalone runs pass the configuration with `--ocr-engine-config`. When no OCR
+model is available, stages fall back to the ALTO text.
 
 ## Vision-language model client
 
@@ -95,8 +109,8 @@ The fine-tuned local models used for tables of contents and article openings are
 
 ### Local models
 
-A local model is served by vLLM only while its stage runs. The worker starts the server, sends the requests to it
-like to any other endpoint, and stops it afterwards, so that the GPU memory is free for the next stage. The model
-files come with the engine. The vLLM installation and GPU settings come from the worker's environment
-(`VLLM_EXECUTABLE`, `VLLM_GPU_MEMORY_UTILIZATION`, `VLLM_CUDA_VISIBLE_DEVICES`). A job override cannot change a
-local model's settings.
+A local model is configured under `vlm.vllm_server` and served by vLLM only while its stage runs. The worker starts the
+server, sends the requests to it like to any other endpoint, and stops it afterwards, so that the GPU memory is free for
+the next stage. The model files come with the engine, while the vLLM installation and GPU assignment come from the
+worker's environment (`VLLM_EXECUTABLE`, `VLLM_GPU_MEMORY_UTILIZATION`, `VLLM_STARTUP_TIMEOUT`,
+`VLLM_CUDA_VISIBLE_DEVICES`). A job override cannot set up or change a `vllm_server` block.

@@ -213,6 +213,7 @@ stops the worker at startup.
 | `STORE_METAKAT_PDF` | `--store-metakat-pdf` | `false` | Also write the interactive PDF, `result.pdf`, into the job directory. |
 | `STORE_MODS_OVERVIEW` | `--store-mods-overview` | `false` | Also write `metakat.mods.txt`, all MODS records of the batch in one file, into the job directory. |
 | `ALLOWED_IMAGE_EXTENSIONS` | `--allowed-image-extensions` | `.jpg,.jpeg,.png,.tif,.tiff` | Image types a job may contain. |
+| `METAKAT_DEVICE` | `--device` | `auto` | Execution device for in-process engines (`auto`, `cpu`, `cuda`, `cuda:<index>`). |
 | `LOGGING_CONSOLE_LEVEL` | `--log-level` | `INFO` | Console log level. |
 | `LOGGING_FILE_LEVEL` | `--log-file-level` | `INFO` | `worker.log` level. |
 
@@ -224,6 +225,36 @@ on. At startup the worker creates the three directories when they are missing, a
 The PDF and the MODS overview are inspection aids for the operators of the worker and stay on the worker; clients
 receive only `result.zip`. With `CLEANUP_JOB_DIR` they are deleted together with the job directory, and the worker warns
 about that combination at startup.
+
+## Device selection
+
+Execution devices belong to the worker (or standalone `process_batch` process) rather than to engine archives, so the
+same engine packages can run on CPU-only or multi-GPU hosts.
+
+| Engine group | Runtime control | Optional per-engine config key |
+|---|---|---|
+| **Shared OCR** (`ocr`) | `METAKAT_DEVICE` / `--device` (default `auto`) | `device` (omit in portable archives) |
+| **YOLO** (page-number, biblio, TOC) | `METAKAT_DEVICE` / `--device` (default `auto`) | `device` (legacy `yolo_device` also accepted; omit in portable archives) |
+| **Page-type** (`context`, `vit`) | `METAKAT_DEVICE` / `--device` (default `auto`) | `device` (omit in portable archives) |
+| **Local vLLM** (including fine-tuned VLMs) | `VLLM_CUDA_VISIBLE_DEVICES` (or inherited `CUDA_VISIBLE_DEVICES`) | *(none — host environment only)* |
+
+Supported values for `METAKAT_DEVICE` and `--device`:
+
+- `auto` (default): selects the first visible CUDA GPU (`cuda:0`) when CUDA is available to the process, otherwise `cpu`.
+- `cpu`: forces CPU execution.
+- `cuda`: requires at least one visible CUDA GPU and selects `cuda:0`.
+- `cuda:<index>`: requires a visible CUDA GPU at zero-based `<index>`, indexed within the GPUs exposed to the process
+  via `CUDA_VISIBLE_DEVICES` (or `GPU_ID` in Docker).
+
+An explicit `cuda` or `cuda:<index>` request fails immediately if CUDA is unavailable or `<index>` is out of range.
+For shared OCR, MetaKat picks the CUDA checkpoint or the `.cpu` variant at load time based on the resolved device and
+reports the selected device and expected file if that variant is missing.
+
+Standard engine archives omit `device` so `METAKAT_DEVICE` / `--device` governs every in-process model uniformly. An
+explicit `device` key in an engine config is only needed for tailored per-model overrides. Local vLLM engines
+(including fine-tuned VLM models configured under `vlm.vllm_server`) run in a separate `vllm serve` subprocess and
+never set a device in their configs; control their GPUs via `VLLM_CUDA_VISIBLE_DEVICES` (or inherited
+`CUDA_VISIBLE_DEVICES`).
 
 ## What a job leaves behind
 
