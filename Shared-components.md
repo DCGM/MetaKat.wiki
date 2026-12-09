@@ -73,7 +73,7 @@ mapping as `ocr_engine_config` and its directory as `ocr_engine_dir`.
 part of every engine that reads pages with a model, so such an engine only
 brings its prompts, its JSON schema and the mapping of the reply to its
 result. The first are the biblio cores
-[`biblio_core_engine_vlm_prompts_monograph` and `biblio_core_engine_vlm_prompts_periodical`](../Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm_prompts_monograph-biblio_core_engine_vlm_prompts_periodical).
+[`biblio_core_engine_vlm_prompts_monograph` and `biblio_core_engine_vlm_prompts_periodical`](Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm_prompts_monograph-biblio_core_engine_vlm_prompts_periodical).
 
 It needs the `[vlm]` extra (`pip install -e ".[vlm]"`), which the worker
 extra includes.
