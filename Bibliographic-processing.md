@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/biblio/README.md @ 12100d8 -->
+<!-- summarizes: metakat/biblio/README.md @ 377fe1b -->
 
 Bibliographic processing reads the title pages of each document and builds the document hierarchy: the monographs,
 the parts of a multipart monograph and their common title, or the issues of a periodical with their volumes and the

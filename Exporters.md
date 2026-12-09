@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/io_exporters/README.md, metakat/README.md (Interactive PDF metadata) @ 12100d8 -->
+<!-- summarizes: metakat/io_exporters/README.md, metakat/README.md (Interactive PDF metadata) @ 377fe1b -->
 
 MetaKat's result is a `MetakatIO`, written as MetaKat JSON. Two exporters turn it into other forms:
 

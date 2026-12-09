@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/common/README.md, metakat/common/vlm/README.md @ 12100d8 -->
+<!-- summarizes: metakat/common/README.md, metakat/common/vlm/README.md @ 377fe1b -->
 
 Several pipeline stages share three components: common data models, a line OCR engine, and a client for
 vision-language models (VLMs). This page describes what they do and how they are configured. Their full

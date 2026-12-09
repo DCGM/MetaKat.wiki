@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/README.md (DocAPI worker, Reading ProArc input) @ 12100d8 -->
+<!-- summarizes: metakat/README.md (DocAPI worker, Reading ProArc input) @ 377fe1b -->
 
 Besides the page images and their ALTO, a batch can come with metadata to start from: a MetaKat JSON with known
 values, a ProArc catalog record, or both. How users supply them is described in
