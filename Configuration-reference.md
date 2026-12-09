@@ -22,9 +22,9 @@ page_type:
 biblio:
   core: { name: biblio_core_engine_yolo, ... }
   bind: { name: biblio_bind_engine_base }
-chapter:
-  core: { name: chapter_core_engine_pipeline, page_analysis: { ... }, extraction: { ... }, alignment: { ... } }
-  bind: { name: chapter_bind_engine_base }
+toc:
+  core: { name: toc_core_engine_pipeline, extraction: { ... }, destination: { ... }, alignment: { ... } }
+  bind: { name: toc_bind_engine_base } # or toc_bind_engine_article
 ```
 
 The stages always run in this order, whatever the order in the file. A stage left out is skipped; a stage with only
@@ -34,8 +34,8 @@ one of `core` and `bind` is an error.
 |---|---|---|---|
 | `page_number` | `page_number_core_engine_yolo` | `page_number_bind_engine_base` | [[Page number processing]] |
 | `page_type` | `page_type_core_engine_vit`, `page_type_core_engine_context` | `page_type_bind_engine_base` | [[Page type processing]] |
-| `biblio` | `biblio_core_engine_yolo`, `biblio_core_engine_vlm` | `biblio_bind_engine_base` | [[Bibliographic processing]] |
-| `chapter` | `chapter_core_engine_pipeline`, with the stages `page_analysis` (`chapter_page_analysis_engine_yolo_alto`), `extraction` (`chapter_extraction_engine_yolo_alto`) and `alignment` (`chapter_alignment_engine_fuzzy`) | `chapter_bind_engine_base` | [[Chapter processing]] |
+| `biblio` | `biblio_core_engine_yolo`, `biblio_core_engine_vlm_prompts` | `biblio_bind_engine_base` | [[Bibliographic processing]] |
+| `toc` | `toc_core_engine_pipeline`, with stages `extraction` (`toc_extraction_engine_yolo_alto`, `toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`), `destination` (`toc_destination_engine_yolo_alto`, `toc_destination_engine_vlm_article_opening`) and `alignment` (`toc_alignment_engine_fuzzy`) | `toc_bind_engine_base`, `toc_bind_engine_article` | [[TOC processing]] |
 
 The options of each engine are described with the engine, on the page linked above, in the
 [[Technical description]]. The options of the vision-language model client shared by the VLM engines are described in

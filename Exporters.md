@@ -144,15 +144,16 @@ and no model runtime can still render a batch another machine processed.
 
 - one PDF page per MetaKat page, in batch order, built from the batch image, so
   every annotation sits over the page region it was detected in;
-- a PDF outline of the documents and their chapters, for navigation;
+- a PDF outline of the documents and their internal parts (`chapter` and `article`), for navigation;
 - a blue frame and a visible `DOCUMENT START` banner on each page whose
   `startsDocument.text` is `true`, plus a `Detected document starts` bookmark
   section for jumping between these pages;
 - green frames for title pages and orange frames for TOC pages; when such a page
   also starts a document, its colored frame sits inside the blue document-start
   frame so both signals remain visible in thumbnails;
-- clickable rectangles that move between a TOC entry and the chapter it points
-  to, in both directions;
+- clickable rectangles that move between a TOC entry and the chapter or article it points
+  to, in both directions, with sticky-note tooltips showing the complete `MetakatInternalPart`
+  metadata (titles, agents, `authorCipher*`, `reviewedWork*`, `articleGenre`, page ranges, etc.);
 - sticky notes carrying the recognized page number, page type, and
   bibliographic values;
 - an always-visible page-type name near the top-right corner,
@@ -214,22 +215,23 @@ small print or difficult scans. A PDF that is already compact may not shrink.
 
 ### Outline
 
-The chapter outline uses compact labels in this order:
+The internal-part outline (`chapter` and `article`) uses compact labels in this order:
 
 ```text
 part number | TOC title | page number
 ```
 
-Missing values are omitted. The destination title replaces the TOC title only
-when the TOC title is unavailable. Document-level outline entries use
-`monograph | title`, or `monograph` when the title is unavailable.
+Missing values are omitted. The destination title (or reviewed-work title for untitled reviews) replaces the TOC title
+only when the TOC title is unavailable. Document-level outline entries use `<type> | title`, or `<type>` when the
+title is unavailable.
 
 ### Links
 
-The clickable rectangle over a detected TOC entry carries the complete chapter
-description and opens the resolved destination page. When destination-title
-geometry is available on that page, the title rectangle carries the same
-description, links back to the TOC entry, and has a visible sticky note.
+The clickable rectangle over a detected TOC entry carries the complete chapter or article description (both TOC-page
+and opening-page fields, including agents, ciphers, reviewed works, and genres), has a visible sticky note, and opens
+the resolved destination page. When destination-page geometry is available on that page (title, subtitle, reviewed-work
+title/citation, or agent), the destination rectangle carries the same description, links back to the TOC entry, and
+also has a visible sticky note.
 
 ### Annotations
 

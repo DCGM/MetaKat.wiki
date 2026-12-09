@@ -54,11 +54,10 @@ flowchart TD
   to the resulting document elements. It also relates documents through higher-level elements, such as a periodical
   volume and title, or the shared title of a multipart work, so this stage can consider evidence across document
   boundaries.
-- **[TOC](Chapter-processing) (`chapter` in configuration):** Work within each bottom-level document. Process its TOC
+- **[TOC](TOC-processing) (`toc` in configuration):** Work within each bottom-level document. Process its TOC
   entries, read the destination pages, and align the two to locate its internal parts. For books, destination
-  processing usually reads simple chapter titles. The same concept extends to articles and reviews, whose destination
-  pages are metadata-rich title pages. The current implementation handles book chapters; article/review processing is
-  planned within this same stage.
+  processing reads chapter titles (`chapter` elements). For periodicals, the same stage handles articles and reviews
+  (`article` elements), whose destination pages are metadata-rich opening pages.
 
 These stages update a shared `MetakatIO` (described in the [[Output formats]]), preserving page order and
 recording document hierarchy and internal parts together. Enabled stages run in the order above; their engine
@@ -138,20 +137,24 @@ server - finds the GPU free.
 3. [`biblio`](Bibliographic-processing#purpose)
    - [`core`](Bibliographic-processing#available-core-implementation)
      - [`biblio_core_engine_yolo`](Bibliographic-processing#engine-yolo--alto-biblio_core_engine_yolo)
-     - [`biblio_core_engine_vlm`](Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm)
+     - [`biblio_core_engine_vlm_prompts`](Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm_prompts)
    - [`bind`](Bibliographic-processing#available-bind-implementation)
      - [`biblio_bind_engine_base`](Bibliographic-processing#engine-base-biblio_bind_engine_base)
-4. [`chapter`](Chapter-processing#purpose)
-   - [`core`](Chapter-processing#chapter-core-engine-contract)
-     - [`chapter_core_engine_pipeline`](Chapter-processing#replaceable-three-stage-pipeline-processing)
-       - [`page_analysis`](Chapter-processing#stage-1-contract-chapter-page-analysis)
-         - [`chapter_page_analysis_engine_yolo_alto`](Chapter-processing#engine-yolo--alto-chapter_page_analysis_engine_yolo_alto)
-       - [`extraction`](Chapter-processing#stage-2-contract-chapter-extraction)
-         - [`chapter_extraction_engine_yolo_alto`](Chapter-processing#engine-yolo--alto-chapter_extraction_engine_yolo_alto)
-       - [`alignment`](Chapter-processing#stage-3-contract-chapter-alignment)
-         - [`chapter_alignment_engine_fuzzy`](Chapter-processing#engine-fuzzy-alignment-chapter_alignment_engine_fuzzy)
-   - [`bind`](Chapter-processing#available-bind-implementation)
-     - [`chapter_bind_engine_base`](Chapter-processing#engine-base-chapter_bind_engine_base)
+4. [`toc`](TOC-processing#purpose)
+   - [`core`](TOC-processing#toc-core-engine-contract)
+     - [`toc_core_engine_pipeline`](TOC-processing#replaceable-three-stage-pipeline-processing)
+       - [`extraction`](TOC-processing#stage-1-contract-toc-extraction)
+         - [`toc_extraction_engine_yolo_alto`](TOC-processing#engine-yolo--alto-toc_extraction_engine_yolo_alto)
+         - [`toc_extraction_engine_vlm_prompts`](TOC-processing#engine-vision-language-model-toc_extraction_engine_vlm_prompts)
+         - [`toc_extraction_engine_vlm_windowed`](TOC-processing#engine-local-windowed-vllm-toc_extraction_engine_vlm_windowed)
+       - [`destination`](TOC-processing#stage-2-contract-toc-destination)
+         - [`toc_destination_engine_yolo_alto`](TOC-processing#engine-yolo--alto-toc_destination_engine_yolo_alto)
+         - [`toc_destination_engine_vlm_article_opening`](TOC-processing#engine-article-opening-vlm-toc_destination_engine_vlm_article_opening)
+       - [`alignment`](TOC-processing#stage-3-contract-toc-alignment)
+         - [`toc_alignment_engine_fuzzy`](TOC-processing#engine-fuzzy-alignment-toc_alignment_engine_fuzzy)
+   - [`bind`](TOC-processing#available-bind-implementation)
+     - [`toc_bind_engine_base`](TOC-processing#engine-base-toc_bind_engine_base)
+     - [`toc_bind_engine_article`](TOC-processing#engine-article-toc_bind_engine_article)
 
 ## Configuration handling
 
@@ -277,8 +280,8 @@ everything:
 
 ```bash
 pytest                                                  # the whole suite
-pytest metakat/chapter                                  # one component
-pytest metakat/chapter/engines/core/chapter_alignment   # one pipeline stage
+pytest metakat/toc                                      # one component
+pytest metakat/toc/engines/core/toc_alignment           # one pipeline stage
 pytest metakat/page_number/engines/core                 # parsers, resolver, loaders
 pytest metakat/worker/docapi/tests                      # the DocAPI worker
 ```
@@ -287,7 +290,7 @@ Single files, single tests and keyword selection work as usual, the last being t
 a parametrized test:
 
 ```bash
-pytest metakat/chapter/engines/core/chapter_alignment/tests/test_engine_fuzzy.py
+pytest metakat/toc/engines/core/toc_alignment/tests/test_engine_fuzzy.py
 pytest metakat/tests/test_engine_config.py::test_deep_merge_replaces_only_leaves_and_lists
 pytest -k "anchor"
 ```
@@ -307,7 +310,7 @@ imports each file under a name derived from its path.
 | [[Page number processing]] | Reading printed page numbers, document postprocessing and NDK archival pagination. |
 | [[Page type processing]] | Page classification, the ViT and context engines, and the resolution of document boundaries. |
 | [[Bibliographic processing]] | Reading title pages with YOLO or a vision-language model, and building titles, volumes and issues. |
-| [[Chapter processing]] | The three-stage TOC pipeline: page analysis, extraction and alignment to destination pages. |
+| [[TOC processing]] | The three-stage TOC pipeline: extraction, destination reading, and alignment for chapters and articles. |
 | [[Shared components]] | Common geometry and evidence models, and the vision-language model client. |
 | [[Input parsing]] | The worker's metadata file and the reading of ProArc records. |
 | [[Exporters]] | MODS export with provenance, and the interactive PDF. |

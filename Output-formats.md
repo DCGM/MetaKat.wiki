@@ -6,7 +6,7 @@ MetaKat returns a hierarchy of documents, their internal parts and their pages. 
 
 - [Document hierarchy](#document-hierarchy)
   - [Monographs and chapters](#monographs-and-the-chapter-extension)
-  - [Periodicals and planned articles](#periodicals-and-the-planned-journal-extension)
+  - [Periodicals and articles](#periodicals-and-the-article-extension)
 - [Bibliographic fields: title, volume, issue, supplement](#bibliographic-records-title-volume-issue-supplement)
 - [Internal-part fields: chapter, article](#internal-parts-chapter-article)
 - [Page fields](#pages)
@@ -62,14 +62,13 @@ flowchart TB
     V2 --> CV2
 ```
 
-### Periodicals and the planned journal extension
+### Periodicals and the article extension
 
 The **`periodical` engine (P)** handles issues of one periodical, potentially spanning several volumes (years).
 It creates a shared `title`, the volumes, and their individual issues. The bottom-level document is an **issue**.
 
-The planned **`journal` engine** will include the periodical processing and extend each issue with its articles
-and reviews, using its article TOC and article title pages. **This extension is not implemented yet**; its box and
-links are dashed below.
+The **`article.vlm` engine (A)** includes the periodical processing and extends each issue with its articles
+and reviews (`article` elements), using its article TOC and article opening-page VLMs.
 
 ```mermaid
 flowchart TB
@@ -81,23 +80,21 @@ flowchart TB
         V1 --> I2["issue<br/>Issue 2"]
         V2 --> I3["issue<br/>Issue 1"]
     end
-    subgraph J["journal engine: planned article extension"]
+    subgraph A["article.vlm engine (A): article extension"]
         A1["articles / reviews<br/>of Year 1, Issue 1"]
         A2["articles / reviews<br/>of Year 1, Issue 2"]
         A3["articles / reviews<br/>of Year 2, Issue 1"]
     end
-    I1 -.-> A1
-    I2 -.-> A2
-    I3 -.-> A3
-    style J stroke:#777,stroke-dasharray:5 5
+    I1 --> A1
+    I2 --> A2
+    I3 --> A3
 ```
 
 Each bottom-level document also owns its `page` records. Chapter/article page ranges identify which of those pages
-an internal part occupies; pages remain attached to their document. Chapters can contain subchapters. A
-`supplement` attaches to a volume or issue and has its own pages. A supplement bound into a book can occupy an
+an internal part occupies; pages remain attached to their document. Chapters and articles can nest under TOC headings.
+A `supplement` attaches to a volume or issue and has its own pages. A supplement bound into a book can occupy an
 interior run: when the book’s printed pagination resumes, those later pages belong to the book volume again.
-The field tables below describe these records;
-their engine marks cover the implemented M, P and C engines, not the planned journal extension.
+The field tables below describe these records; their engine marks cover the M, P, C and A engines.
 
 The three tables follow this hierarchy. **Used by** identifies the record types a field describes; **all** means
 all types in that table. These are shared field sets, so a particular record or engine will leave many fields
@@ -105,8 +102,10 @@ empty. **JSON field** is relative to one object in `elements[]`. **MODS** is rel
 “JSON only” means the field is not exported to MODS. Long MODS paths continue on the next line within their cell.
 
 **Engines** lists which complete engine can produce each value: **M** = `monograph`, **P** = `periodical`,
-**C** = `chapter`. The marks reflect the v1.7.0 engine configurations and current processing code. C includes the monograph bibliographic stage as well as chapter extraction. A superscript
-**ᵛ** means **only that engine's VLM variant reads the value**; an unmarked letter means both its standard and VLM
+**C** = `chapter` / `chapter.vlm`, **A** = `article.vlm`. The marks reflect the v1.9.0 engine configurations and current
+processing code. C includes the monograph bibliographic stage as well as chapter extraction; A includes the periodical
+bibliographic stage as well as article/review extraction. A superscript
+**ᵛ** means **only a VLM variant reads the value**; an unmarked letter means both standard (YOLO) and VLM
 variants support it. For example, `M, Pᵛ, C` means photographer names are read by both book-engine modes but only by
 the VLM periodical engine. **—** means no current engine reads the value; the schema can still hold it.
 Structural fields are set by the listed engines' pipelines rather than read from the page. Availability means
@@ -190,69 +189,75 @@ recorded in the `series…` fields, separately from that parent hierarchy.
 
 An internal part has two possible sources: its own opening page and the TOC entry pointing to it. Unsuffixed text
 fields hold readings from the **opening page**; fields ending in **`TocPage`** hold readings from the **TOC**. JSON
-keeps both. Current engines extract book chapters; article/review fields are included below so the supported format
-is explicit, but article extraction is not yet implemented.
+keeps both so provenance is always preserved; MODS prefers opening-page values where both exist and falls back to TOC
+values otherwise.
 
 | JSON field | Used by | MODS | Meaning | Engines |
 |---|---|---|---|---|
-| `type` | all | `genre` | `chapter` or `article`. | C |
-| `id` | all | `identifier[@type="uuid"]` | Record UUID; also the MODS filename. | C |
-| `parent_id` | all | JSON only | Containing volume or issue, or parent chapter for a nested part. | C |
-| `pageIndexStart` | all | `part[@type="pageIndex"]`<br>`/extent/start` | Resolved start scan of each run; 1-based within its document. | C |
-| `pageIndexEnd` | all | `part[@type="pageIndex"]`<br>`/extent/end` | Resolved or inferred end scan of each run. | C |
-| `title.text`;<br>`title.translated` | all | `titleInfo/title`;<br>`titleInfo`<br>`@type="translated"` | Title read on the part’s own opening page.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | C;<br>— |
-| `subTitle.text`;<br>`subTitle.translated` | all | `titleInfo/subTitle`;<br>`titleInfo`<br>`@type="translated"` | Subtitle on the opening page; may be an article’s introductory summary.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | —;<br>— |
-| `partNumber.text` | all | `titleInfo/partNumber` | Chapter/part number on the opening page. | — |
-| `author.text`;<br>`author.type` | all | `name/namePart`;<br>`name@type` | Author, read on the opening page. MODS role `aut`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `illustrator.text`;<br>`illustrator.type` | all | `name/namePart`;<br>`name@type` | Illustrator, read on the opening page. MODS role `ill`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `photographer.text`;<br>`photographer.type` | all | `name/namePart`;<br>`name@type` | Photographer, read on the opening page. MODS role `pht`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `translator.text`;<br>`translator.type` | all | `name/namePart`;<br>`name@type` | Translator, read on the opening page. MODS role `trl`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `editor.text`;<br>`editor.type` | all | `name/namePart`;<br>`name@type` | Editor, read on the opening page. MODS role `edt`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `composer.text`;<br>`composer.type` | all | `name/namePart`;<br>`name@type` | Composer, read on the opening page. MODS role `cmp`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `reviewer.text`;<br>`reviewer.type` | all | `name/namePart`;<br>`name@type` | Reviewer, read on the opening page. MODS role `rev`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `issuingBody.text`;<br>`issuingBody.type` | all | `name/namePart`;<br>`name@type` | Issuing organisation, read on the opening page. MODS role `isb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `contributor.text`;<br>`contributor.type` | all | `name/namePart`;<br>`name@type` | Contributor, read on the opening page. MODS role `ctb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `other.text`;<br>`other.type` | all | `name/namePart`;<br>`name@type` | Agent in another role, read on the opening page. MODS role `oth`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | —;<br>— |
-| `termsOfAddress.text` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | Opening-page agent’s academic title or rank. | — |
-| `nameDate.text` | all | `name/namePart`<br>`[@type="date"]` | Opening-page agent’s printed life dates. | — |
-| `nameDescription.text` | all | `name/description` | Opening-page description of the agent. | — |
-| `affiliation.text` | all | `name/affiliation` | Opening-page agent’s affiliation. | — |
-| `etal.text` | all | `name/etal` | Opening-page phrase indicating further unnamed agents. | — |
+| `type` | all | `genre` | `chapter` or `article`. | C, Aᵛ |
+| `id` | all | `identifier[@type="uuid"]` | Record UUID; also the MODS filename. | C, Aᵛ |
+| `parent_id` | all | JSON only | Containing volume or issue, or parent chapter/article for a nested part. | C, Aᵛ |
+| `pageIndexStart` | all | `part[@type="pageIndex"]`<br>`/extent/start` | Resolved start scan of each run; 1-based within its document. | C, Aᵛ |
+| `pageIndexEnd` | all | `part[@type="pageIndex"]`<br>`/extent/end` | Resolved or inferred end scan of each run. | C, Aᵛ |
+| `title.text`;<br>`title.translated` | all | `titleInfo/title`;<br>`titleInfo`<br>`@type="translated"` | Title read on the part’s own opening page.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | C, Aᵛ;<br>Aᵛ |
+| `subTitle.text`;<br>`subTitle.translated` | all | `titleInfo/subTitle`;<br>`titleInfo`<br>`@type="translated"` | Subtitle on the opening page; may be an article’s introductory summary.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | Aᵛ;<br>Aᵛ |
+| `partNumber.text` | all | `titleInfo/partNumber` | Chapter/part number on the opening page. | Aᵛ |
+| `author.text`;<br>`author.type` | all | `name/namePart`;<br>`name@type` | Author, read on the opening page. MODS role `aut`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `illustrator.text`;<br>`illustrator.type` | all | `name/namePart`;<br>`name@type` | Illustrator, read on the opening page. MODS role `ill`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `photographer.text`;<br>`photographer.type` | all | `name/namePart`;<br>`name@type` | Photographer, read on the opening page. MODS role `pht`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `translator.text`;<br>`translator.type` | all | `name/namePart`;<br>`name@type` | Translator, read on the opening page. MODS role `trl`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `editor.text`;<br>`editor.type` | all | `name/namePart`;<br>`name@type` | Editor, read on the opening page. MODS role `edt`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `composer.text`;<br>`composer.type` | all | `name/namePart`;<br>`name@type` | Composer, read on the opening page. MODS role `cmp`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `reviewer.text`;<br>`reviewer.type` | all | `name/namePart`;<br>`name@type` | Reviewer, read on the opening page. MODS role `rev`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `issuingBody.text`;<br>`issuingBody.type` | all | `name/namePart`;<br>`name@type` | Issuing organisation, read on the opening page. MODS role `isb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `contributor.text`;<br>`contributor.type` | all | `name/namePart`;<br>`name@type` | Contributor, read on the opening page. MODS role `ctb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `other.text`;<br>`other.type` | all | `name/namePart`;<br>`name@type` | Agent in another role, read on the opening page. MODS role `oth`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Aᵛ;<br>Aᵛ |
+| `termsOfAddress.text` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | Opening-page agent’s academic title or rank. | Aᵛ |
+| `nameDate.text` | all | `name/namePart`<br>`[@type="date"]` | Opening-page agent’s printed life dates. | Aᵛ |
+| `nameDescription.text` | all | `name/description` | Opening-page description of the agent. | Aᵛ |
+| `affiliation.text` | all | `name/affiliation` | Opening-page agent’s affiliation. | Aᵛ |
+| `etal.text` | all | `name/etal` | Opening-page phrase indicating further unnamed agents. | Aᵛ |
+| `authorCipher.text` | all | JSON only | Author/reviewer initials or cipher printed apart from a full name on the opening page (e.g. “J. N.”, “-ek-”). | Aᵛ |
 | `email.text` | all | JSON only | E-mail associated with an agent. | — |
-| `articleGenre.text` | article | `genre@type` (with `genre` = `article`) | `review`, `interview`, `cover` or `tableOfContents`. | — |
+| `articleGenre.text` | article | `genre@type` (with `genre` = `article`) | `review`, `interview`, `cover` or `tableOfContents`. | Aᵛ |
 | `dateIssued.text` | article | Provenance<br>extension only | Date read on the article’s page; no `originInfo` is written for an internal part. | — |
 | `language.text` | all | `language/languageTerm`<br>`[@type="code"]`<br>`[@authority="iso639-2b"]` | Language or languages of the part. | — |
 | `abstract.text` | all | `abstract` | Abstract on the opening page. | — |
 | `keywords.text` | all | `subject/topic` | Keywords printed with the part. | — |
-| `reviewedWorkTitle.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/titleInfo/title` | Title of the reviewed work. Plain text value; no `translated`. | — |
-| `reviewedWorkAuthor.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]/name`<br>`/namePart`;<br>role `aut` | Author of the reviewed work. Plain text value; no agent `type`. | — |
-| `reviewedWorkImprint.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/originInfo/publisher` | Reviewed work’s place, publisher and date as one printed string. | — |
-| `pageIndexTocPage` | all | JSON only | Scan carrying the TOC entry; 1-based within its document. | C |
-| `entryKindTocPage.text` | all | JSON only | TOC entry kind: `heading` grouping entries below it, or `item`. | Cᵛ |
-| `titleTocPage.text`;<br>`titleTocPage.translated` | all | `titleInfo/title`;<br>`titleInfo`<br>`@type="translated"` | Title read in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C;<br>Cᵛ |
-| `subTitleTocPage.text`;<br>`subTitleTocPage.translated` | all | `titleInfo/subTitle`;<br>`titleInfo`<br>`@type="translated"` | Subtitle in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C;<br>Cᵛ |
-| `partNumberTocPage.text` | all | `titleInfo/partNumber` | Chapter/part number in the TOC. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C |
-| `designationTocPage.text` | all | JSON only | Whole printed TOC marker, e.g. “Kapitola VIII.”; separate from its number. | Cᵛ |
-| `authorTocPage.text`;<br>`authorTocPage.type` | all | `name/namePart`;<br>`name@type` | Author, read in the TOC entry. MODS role `aut`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `illustratorTocPage.text`;<br>`illustratorTocPage.type` | all | `name/namePart`;<br>`name@type` | Illustrator, read in the TOC entry. MODS role `ill`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `photographerTocPage.text`;<br>`photographerTocPage.type` | all | `name/namePart`;<br>`name@type` | Photographer, read in the TOC entry. MODS role `pht`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `translatorTocPage.text`;<br>`translatorTocPage.type` | all | `name/namePart`;<br>`name@type` | Translator, read in the TOC entry. MODS role `trl`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `editorTocPage.text`;<br>`editorTocPage.type` | all | `name/namePart`;<br>`name@type` | Editor, read in the TOC entry. MODS role `edt`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `composerTocPage.text`;<br>`composerTocPage.type` | all | `name/namePart`;<br>`name@type` | Composer, read in the TOC entry. MODS role `cmp`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `reviewerTocPage.text`;<br>`reviewerTocPage.type` | all | `name/namePart`;<br>`name@type` | Reviewer, read in the TOC entry. MODS role `rev`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `issuingBodyTocPage.text`;<br>`issuingBodyTocPage.type` | all | `name/namePart`;<br>`name@type` | Issuing organisation, read in the TOC entry. MODS role `isb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `contributorTocPage.text`;<br>`contributorTocPage.type` | all | `name/namePart`;<br>`name@type` | Contributor, read in the TOC entry. MODS role `ctb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `otherTocPage.text`;<br>`otherTocPage.type` | all | `name/namePart`;<br>`name@type` | Agent in another role, read in the TOC entry. MODS role `oth`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ;<br>Cᵛ |
-| `termsOfAddressTocPage.text` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | TOC agent’s academic title or rank. | Cᵛ |
-| `nameDateTocPage.text` | all | `name/namePart`<br>`[@type="date"]` | TOC agent’s printed life dates. | Cᵛ |
-| `nameDescriptionTocPage.text` | all | `name/description` | Printed description of the TOC agent. | Cᵛ |
-| `affiliationTocPage.text` | all | `name/affiliation` | TOC agent’s affiliation. | Cᵛ |
-| `etalTocPage.text` | all | `name/etal` | TOC phrase indicating further unnamed agents. | Cᵛ |
-| `abstractTocPage.text` | all | `abstract` | Synopsis printed with the TOC entry. | Cᵛ |
-| `pageReferenceTocPage.text` | all | JSON only | Unparsed reference as printed in the TOC, e.g. “125., 138., 286”. | C |
-| `pageNumberStartTocPage.text` | all | `part[@type="pageNumber"]`<br>`/extent/start` | Start of each printed page reference or range in the TOC. | C |
-| `pageNumberEndTocPage.text` | all | `part[@type="pageNumber"]`<br>`/extent/end` | End of each printed range in the TOC. | C |
-| `groups` | all | Shared MODS<br>container | Links title readings, agents and page ranges. | C |
+| `reviewedWorkTitle.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/titleInfo/title` | Title of the reviewed work read on the opening page. Plain text value; no `translated`. | Aᵛ |
+| `reviewedWorkAuthor.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]/name`<br>`/namePart`;<br>role `aut` | Author of the reviewed work read on the opening page. Plain text value; no agent `type`. | Aᵛ |
+| `reviewedWorkImprint.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/originInfo/publisher` | Reviewed work’s place, publisher and date as one printed string on the opening page. | Aᵛ |
+| `reviewedWorkCitation.text` | article (review) | JSON only | Full unparsed review header/citation line as printed on the opening page. | Aᵛ |
+| `pageIndexTocPage` | all | JSON only | Scan carrying the TOC entry; 1-based within its document. | C, Aᵛ |
+| `entryKindTocPage.text` | all | JSON only | TOC entry kind: `heading` grouping entries below it, or `item`. | Cᵛ, Aᵛ |
+| `titleTocPage.text`;<br>`titleTocPage.translated` | all | `titleInfo/title`;<br>`titleInfo`<br>`@type="translated"` | Title read in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C, Aᵛ;<br>Cᵛ, Aᵛ |
+| `subTitleTocPage.text`;<br>`subTitleTocPage.translated` | all | `titleInfo/subTitle`;<br>`titleInfo`<br>`@type="translated"` | Subtitle in the TOC entry.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C, Aᵛ;<br>Cᵛ, Aᵛ |
+| `partNumberTocPage.text` | all | `titleInfo/partNumber` | Chapter/part number in the TOC. Exported with the TOC title in its alternative container when an opening-page title exists; otherwise primary. | C, Aᵛ |
+| `designationTocPage.text` | all | JSON only | Whole printed TOC marker, e.g. “Kapitola VIII.”; separate from its number. | Cᵛ, Aᵛ |
+| `authorTocPage.text`;<br>`authorTocPage.type` | all | `name/namePart`;<br>`name@type` | Author, read in the TOC entry. MODS role `aut`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `illustratorTocPage.text`;<br>`illustratorTocPage.type` | all | `name/namePart`;<br>`name@type` | Illustrator, read in the TOC entry. MODS role `ill`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `photographerTocPage.text`;<br>`photographerTocPage.type` | all | `name/namePart`;<br>`name@type` | Photographer, read in the TOC entry. MODS role `pht`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `translatorTocPage.text`;<br>`translatorTocPage.type` | all | `name/namePart`;<br>`name@type` | Translator, read in the TOC entry. MODS role `trl`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `editorTocPage.text`;<br>`editorTocPage.type` | all | `name/namePart`;<br>`name@type` | Editor, read in the TOC entry. MODS role `edt`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `composerTocPage.text`;<br>`composerTocPage.type` | all | `name/namePart`;<br>`name@type` | Composer, read in the TOC entry. MODS role `cmp`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `reviewerTocPage.text`;<br>`reviewerTocPage.type` | all | `name/namePart`;<br>`name@type` | Reviewer, read in the TOC entry. MODS role `rev`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `issuingBodyTocPage.text`;<br>`issuingBodyTocPage.type` | all | `name/namePart`;<br>`name@type` | Issuing organisation, read in the TOC entry. MODS role `isb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `contributorTocPage.text`;<br>`contributorTocPage.type` | all | `name/namePart`;<br>`name@type` | Contributor, read in the TOC entry. MODS role `ctb`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `otherTocPage.text`;<br>`otherTocPage.type` | all | `name/namePart`;<br>`name@type` | Agent in another role, read in the TOC entry. MODS role `oth`.<br>Each item also has `type`: `personal`, `corporate`, `conference`, `family`, or `null` when unknown. | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| `termsOfAddressTocPage.text` | all | `name/namePart`<br>`[@type="termsOfAddress"]` | TOC agent’s academic title or rank. | Cᵛ, Aᵛ |
+| `nameDateTocPage.text` | all | `name/namePart`<br>`[@type="date"]` | TOC agent’s printed life dates. | Cᵛ, Aᵛ |
+| `nameDescriptionTocPage.text` | all | `name/description` | Printed description of the TOC agent. | Cᵛ, Aᵛ |
+| `affiliationTocPage.text` | all | `name/affiliation` | TOC agent’s affiliation. | Cᵛ, Aᵛ |
+| `etalTocPage.text` | all | `name/etal` | TOC phrase indicating further unnamed agents. | Cᵛ, Aᵛ |
+| `authorCipherTocPage.text` | all | JSON only | Author/reviewer initials or cipher printed in the TOC entry (e.g. “Č. P.”). | Cᵛ, Aᵛ |
+| `abstractTocPage.text` | all | `abstract` | Synopsis printed with the TOC entry. | Cᵛ, Aᵛ |
+| `reviewedWorkTitleTocPage.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]`<br>`/titleInfo/title` | Title of the reviewed work read in the TOC entry; exported to MODS when no opening-page `reviewedWorkTitle` exists. | Aᵛ |
+| `reviewedWorkAuthorTocPage.text` | article (review) | `relatedItem`<br>`[@type="reviewOf"]/name`<br>`/namePart`;<br>role `aut` | Author of the reviewed work read in the TOC entry; exported to MODS when no opening-page `reviewedWorkAuthor` exists. | Aᵛ |
+| `reviewedWorkCitationTocPage.text` | article (review) | JSON only | Full unparsed review citation line as printed in the TOC entry. | Aᵛ |
+| `pageReferenceTocPage.text` | all | JSON only | Unparsed reference as printed in the TOC, e.g. “125., 138., 286”. | C, Aᵛ |
+| `pageNumberStartTocPage.text` | all | `part[@type="pageNumber"]`<br>`/extent/start` | Start of each printed page reference or range in the TOC. | C, Aᵛ |
+| `pageNumberEndTocPage.text` | all | `part[@type="pageNumber"]`<br>`/extent/end` | End of each printed range in the TOC. | C, Aᵛ |
+| `groups` | all | Shared MODS<br>container | Links title readings, agents, reviewed works and page ranges. | C, Aᵛ |
 
 ## Pages
 

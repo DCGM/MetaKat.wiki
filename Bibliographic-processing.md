@@ -12,7 +12,7 @@
   - [YOLO + ALTO](#engine-yolo--alto-biblio_core_engine_yolo)
     - [Label configuration](#label-configuration)
     - [Reading a page](#reading-a-page)
-  - [Vision-language model](#engine-vision-language-model-biblio_core_engine_vlm)
+  - [Vision-language model](#engine-vision-language-model-biblio_core_engine_vlm_prompts)
     - [Local models](#local-models)
     - [Another output schema](#another-output-schema)
 - [Available bind implementation](#available-bind-implementation)
@@ -54,7 +54,7 @@ The core owns detection, OCR alignment, label interpretation, the choice
 between several detections of one field on a page, and grouping. The binder
 owns the hierarchy and does not repeat or alter those decisions - the same
 split as in the [`page_number`](Page-number-processing) and
-[`chapter`](Chapter-processing) packages.
+[`toc`](TOC-processing) packages.
 
 ```mermaid
 flowchart LR
@@ -267,7 +267,7 @@ The registered core implementations are:
 | Config `name` | Implementation |
 |---|---|
 | `biblio_core_engine_yolo` | YOLO geometry aligned with ALTO text. |
-| `biblio_core_engine_vlm` | A vision-language model reading the page image and its ALTO text; its values located in the ALTO afterwards. |
+| `biblio_core_engine_vlm_prompts` | A vision-language model reading the page image and its ALTO text; its values located in the ALTO afterwards. |
 
 ### Engine: YOLO + ALTO (`biblio_core_engine_yolo`)
 
@@ -391,7 +391,7 @@ Configuring a label is what makes a type reachable. A `BiblioType` absent from
 `labels` is never read, so the hierarchy and issue behaviour it drives stays
 inactive for that engine.
 
-### Engine: vision-language model (`biblio_core_engine_vlm`)
+### Engine: vision-language model (`biblio_core_engine_vlm_prompts`)
 
 This engine asks a vision-language model for each page's bibliographic data,
 through the shared client in [`metakat/common/vlm`](Shared-components#vision-language-model-client).
@@ -412,7 +412,7 @@ An API model:
 
 ```json
 {
-  "name": "biblio_core_engine_vlm",
+  "name": "biblio_core_engine_vlm_prompts",
   "vlm": {
     "api_url": "https://openrouter.ai/api/v1",
     "model": "qwen/qwen3-vl-235b-a22b-instruct",
@@ -428,7 +428,7 @@ A local model, with its files and prompt in the engine directory:
 
 ```json
 {
-  "name": "biblio_core_engine_vlm",
+  "name": "biblio_core_engine_vlm_prompts",
   "local": {
     "model_dir": "biblio/vlm/model",
     "served_model_name": "qwen-biblio",

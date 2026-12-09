@@ -33,8 +33,8 @@ each document page and writes it to `MetakatPage.pageNumber`.
 
 Physical page numbers are distinct from the destination-page references read
 from a table of contents. A physical number belongs to the page on which it is
-printed. A TOC reference belongs to a chapter entry and is processed by the
-[`metakat.chapter`](Chapter-processing) package.
+printed. A TOC reference belongs to a TOC entry and is processed by the
+[`metakat.toc`](TOC-processing) package.
 
 Page-number processing has two boundaries:
 
@@ -483,15 +483,24 @@ bandwidths in each direction, clipped to the page. All pages with supported
 locations are searched, including pages already carrying a detection. Weak
 additional locations are searched too. The ALTO adapter looks for short
 numeral-only lines or geometrically separated spans in a running header, allows
-split digits and simple decoration, and retains the original ALTO references.
+split digits and simple decoration, filters low-confidence OCR words
+(`min_word_confidence=0.5` on ALTO `WC`, skipped when `WC` is absent), and
+retains the original ALTO references.
 It reads existing OCR at its original coordinates; it does **not** run image OCR
 or recover numerals absent from ALTO. A different callback can inspect image
-crops using the same windows.
+crops using the same windows. Similarly, `page_number_core_engine_yolo` skips
+ALTO-aligned YOLO detections whose mean ALTO word confidence is below `0.3`,
+suppressing spurious readings on blank or noisy cover pages.
 
 Recovered candidates never retrain the position estimates or firm shortlist.
-Candidates are ranked by position support, using the initial selection to break
-ties. Without an established firm position or enough local peers to estimate a weak
+Candidates are ranked by position support, preferring valid detector candidates
+over ALTO recoveries so that clean YOLO bounding boxes are not overwritten by
+tighter or malformed ALTO boxes, and using the initial selection to break ties.
+Without an established firm position or enough local peers to estimate a weak
 position, the initial selection is retained when available at the existing uncertain starting confidence of 0.5.
+Finally, uncorroborated `recovered` candidates that contradict the sequence
+expectation (`agreement is False`) or nearby anchors (`sequence_support < 0.25`)
+are discarded so blank or front/back-matter pages do not pick up stray OCR digits.
 
 ### Sequence smoothing and review confidence
 

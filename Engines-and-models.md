@@ -14,9 +14,9 @@ engine_config.yaml
 engine_config.json
 page_number/core/page_number_core_engine_yolo.2026-02-28/best.pt
 page_type/core/page_type_core_engine_vit.2026-08-05/{config.json, model.safetensors, preprocessor_config.json}
-biblio/core/biblio_core_engine_yolo.2026-02-18/best.pt
-chapter/core/chapter_core_engine_pipeline.2026-02-28/stages/chapter_page_analysis_engine_yolo_alto.2026-02-28/best.pt
-chapter/core/chapter_core_engine_pipeline.2026-02-28/stages/chapter_extraction_engine_yolo_alto.2026-02-24/best.pt
+biblio/core/biblio_core_engine_yolo.2026-12-08/best.pt
+toc/core/toc_core_engine_pipeline/stages/toc_destination_engine_yolo_alto/best.pt
+toc/core/toc_core_engine_pipeline/stages/toc_extraction_engine_yolo_alto/best.pt
 ```
 
 Only the paths in the configuration matter to MetaKat; the layout is a convention that keeps the models of different
@@ -39,11 +39,13 @@ The configuration travels to DocAPI as JSON, in the engine's `definition`; `engi
 copy kept with it. Convert and pack from inside the directory, so the files sit at the root of the ZIP:
 
 ```bash
-cd monograph-v1.7.0
+cd monograph-v1.9.0
 python -c 'import json, sys, yaml; json.dump(yaml.safe_load(open("engine_config.yaml")), sys.stdout, indent=2)' \
     > engine_config.json
-zip -r ../monograph-v1.7.0.zip .
+zip -r -n .safetensors:.pt:.bin ../monograph-v1.9.0.zip .
 ```
+
+The `-n .safetensors:.pt:.bin` flag stores already-incompressible model weights without wasting time on DEFLATE, which matters for multi-gigabyte local VLM engine packages (`chapter.vlm`, `article.vlm`).
 
 Before registering the engine, run it locally on a test batch with the same configuration, see
 [Installing MetaKat](Installing-MetaKat#running-metakat-locally). A configuration error then shows at once rather than
@@ -61,8 +63,8 @@ Each engine reads its model files from the paths in its configuration.
 | Page types | `page_type_core_engine_vit` | A Hugging Face ViT image classifier, as a directory (`model_dir`). Classifies each page on its own. |
 | Page types | `page_type_core_engine_context` | The context classifier exported from [classification-with-context](https://github.com/DCGM/classification-with-context) (`checkpoint_path`), and the two encoders it was trained with: the DINOv2 image encoder (`image_checkpoint_path`) and [mmBERT-base](https://huggingface.co/jhu-clsp/mmBERT-base) (`text_model_dir`). |
 | Bibliographic metadata | `biblio_core_engine_yolo` | A YOLO detector of the bibliographic fields on title pages. |
-| Bibliographic metadata | `biblio_core_engine_vlm` | A vision-language model, either behind an API or local, see [Vision-language models](#vision-language-models). |
-| Chapters | `chapter_core_engine_pipeline` | Two YOLO detectors: one finds the table of contents pages and the chapter headings on the pages (`page_analysis`), the other reads the table of contents entries (`extraction`). Its third stage, `alignment`, needs no model. |
+| Bibliographic metadata | `biblio_core_engine_vlm_prompts` | A general vision-language model with bundled prompts, either behind an API or local, see [Vision-language models](#vision-language-models). |
+| TOC (chapters & articles) | `toc_core_engine_pipeline` | Composes `extraction` (`toc_extraction_engine_yolo_alto` YOLO detector, `toc_extraction_engine_vlm_prompts` prompt-based VLM, or `toc_extraction_engine_vlm_windowed` fine-tuned local Qwen3.5 windowed VLM), `destination` (`toc_destination_engine_yolo_alto` YOLO detector for book chapters, or `toc_destination_engine_vlm_article_opening` fine-tuned local Qwen3.5 VLM for article/review openings), and `alignment` (`toc_alignment_engine_fuzzy`, no model). |
 
 The `bind` engines need no model files.
 
@@ -80,7 +82,7 @@ with, and belongs with the trained models; a public DINOv2 checkpoint is not a s
 
 ### Vision-language models
 
-`biblio_core_engine_vlm` reads title pages with a vision-language model instead of a detector. The model is either:
+`biblio_core_engine_vlm_prompts` and the TOC VLM engines (`toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`, `toc_destination_engine_vlm_article_opening`) read title pages, tables of contents, or article opening pages with a vision-language model instead of a detector. The model is either:
 
 - **behind an API**: any OpenAI-compatible endpoint, such as [OpenRouter](https://openrouter.ai/), OpenAI or your own
   vLLM server. The configuration names the endpoint, the model, e.g. `qwen/qwen3-vl-235b-a22b-instruct`, and in
@@ -91,7 +93,7 @@ with, and belongs with the trained models; a public DINOv2 checkpoint is not a s
 
 ```json
 {
-  "name": "biblio_core_engine_vlm",
+  "name": "biblio_core_engine_vlm_prompts",
   "vlm": {
     "api_url": "https://openrouter.ai/api/v1",
     "model": "qwen/qwen3-vl-235b-a22b-instruct",
@@ -105,5 +107,6 @@ With an API model, page images leave your infrastructure for the API provider; c
 ## Choosing the stages
 
 An engine runs the stages its configuration contains, in the fixed order page numbers, page types, bibliographic
-metadata, chapters; a stage left out is skipped. Engines differing only in their stages are therefore separate engines
-with the same models, e.g. one that stops after the bibliographic metadata and one that also reads the chapters.
+metadata, TOC; a stage left out is skipped. Engines differing only in their stages or models are therefore separate
+engines — for example `monograph` vs. `chapter` (YOLO TOC) vs. `chapter.vlm` (local fine-tuned TOC VLM), and
+`periodical` vs. `article.vlm` (local fine-tuned article TOC + opening-page VLMs).

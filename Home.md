@@ -17,7 +17,7 @@ holding many issues, or several volumes of a multipart work. MetaKat:
 - splits the batch into its individual documents (books, periodical issues);
 - describes every document and links it to the larger work it belongs to: a periodical title and its
   volume, or the shared title of a multipart monograph;
-- describes the parts inside a document, such as the chapters of a book.
+- describes the parts inside a document, such as the chapters of a book or the articles and reviews of a periodical issue.
 
 Every value MetaKat produces, such as a title, an author or a page number, comes with two pieces of
 information. A **confidence** says how sure MetaKat is about the value. A **source** says on which page it was
@@ -33,7 +33,7 @@ flowchart LR
     Batch[Ordered page images + OCR] --> Numbers[Page numbers]
     Numbers --> Types[Page types and document boundaries]
     Types --> Biblio[Bibliographic metadata]
-    Biblio --> TOC[Table of contents and chapters]
+    Biblio --> TOC[Table of contents and internal parts]
     TOC --> Out[Described documents]
 ```
 
@@ -53,10 +53,9 @@ flowchart LR
    number and name, authors and other contributors with their roles, publisher, place and date of
    publication, edition, series, and for periodicals the volume and issue numbering. It then assembles the
    hierarchy: a periodical title with its volumes and issues, or a multipart work with its parts.
-4. **Table of contents and chapters.** MetaKat reads the table of contents, finds the page each entry points
-   to, and checks the entry against the heading actually printed there. The result is the document's
-   chapter structure with page ranges. This currently covers book chapters; journal articles and reviews,
-   whose first pages are richer title pages of their own, are being added within the same stage.
+4. **Table of contents and internal parts.** MetaKat reads the table of contents, finds the page each entry points
+   to, and checks the entry against the heading or opening page printed there. The result is the document's
+   chapter or article/review structure with page ranges and opening-page metadata.
 
 ## What you get back
 
@@ -65,7 +64,7 @@ For each batch, MetaKat returns:
 - **MetaKat JSON**: one file describing the whole batch, with every page, every document, the hierarchy
   connecting them, and the confidence and origin of each value. This is the complete result, meant to be
   read by other software.
-- **MODS records**: one MODS 3.8 record for every title, volume, issue, chapter and page, following the NDK
+- **MODS records**: one MODS 3.8 record for every title, volume, issue, chapter, article and page, following the NDK
   (Czech National Digital Library) metadata rules, ready to be imported into library systems.
 
 ## Using existing metadata

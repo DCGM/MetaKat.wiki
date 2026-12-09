@@ -30,7 +30,9 @@ data crosses that boundary.
 part of every engine that reads pages with a model, so such an engine only
 brings its prompts, its JSON schema and the mapping of the reply to its
 result. The first one is the biblio core
-[`biblio_core_engine_vlm`](Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm).
+[`biblio_core_engine_vlm_prompts`](Bibliographic-processing#engine-vision-language-model-biblio_core_engine_vlm_prompts),
+followed by the TOC VLM engines (`toc_extraction_engine_vlm_prompts`,
+`toc_extraction_engine_vlm_windowed`, and `toc_destination_engine_vlm_article_opening`).
 
 It needs the `[vlm]` extra (`pip install -e ".[vlm]"`), which the worker
 extra includes.
@@ -99,6 +101,19 @@ Completions a `developer` prompt is sent as `system`. Images are attached to
 the last prompt as data URLs: JPEG, PNG and WebP as they are, anything else
 (TIFF, JPEG 2000) re-encoded as JPEG, and any image scaled down to
 `image_max_side` when set.
+
+`metakat.common.vlm.image_preprocessing` also provides two distinct
+text-height resizing paths, kept separate by engine family:
+
+- **General prompt-based VLMs** (`ImagePreprocessing` + `smallest_text_height`,
+  used by `biblio_core_engine_vlm_prompts` and `toc_extraction_engine_vlm_prompts`):
+  downscales a page image so its smallest ALTO text stays readable while
+  staying within token/side budgets.
+- **Fine-tuned local Qwen3.5 VLMs** (`body_text_height`,
+  `line_height_target_size`, `resize_to_line_height`, used by
+  `toc_extraction_engine_vlm_windowed` and
+  `toc_destination_engine_vlm_article_opening`): matches the exact `line24`
+  body-text scaling and token budget used during fine-tuning.
 
 ### Local models
 

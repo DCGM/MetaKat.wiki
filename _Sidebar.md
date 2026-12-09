@@ -18,7 +18,7 @@
 - [[Page number processing]]
 - [[Page type processing]]
 - [[Bibliographic processing]]
-- [[Chapter processing]]
+- [[TOC processing]]
 - [[Shared components]]
 - [[Input parsing]]
 - [[Exporters]]
