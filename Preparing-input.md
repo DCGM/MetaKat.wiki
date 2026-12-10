@@ -17,22 +17,21 @@ Each page consists of:
 | Page image | yes | One image per page. Extensions `.jpg`, `.jpeg`, `.png`, `.tif`, `.tiff`. |
 | ALTO XML | yes | The OCR of the same page, one file per image. |
 
-The **order** of the pages is the `order` you give each image when you create the job, not the file names. Image
-names must be unique within the job and must carry their extension. An ALTO file is uploaded for a named image, so it
-needs no particular file name.
+The **order** of the pages is the order in which you list the images, not their file names. Image names must be
+unique within the batch and must carry their extension. An ALTO file belongs to a named image, so it needs no
+particular file name.
 
 ### ALTO
 
 MetaKat reads the text, and the position of every word, from ALTO; it does not run OCR itself. Any ALTO producer works,
-including the ALTO files libraries already keep beside their scans. The ALTO must describe the uploaded image: the
+including the ALTO files libraries already keep beside their scans. The ALTO must describe its image: the
 `WIDTH` and `HEIGHT` of its `Page` should be the size of the image. When they differ, MetaKat records a warning in the
 worker's log, and the positions of the text may not match the image.
 
 ## The metadata file (optional)
 
-One JSON file per job can carry information MetaKat should start from. It is uploaded to
-`PUT /v1/jobs/{job_id}/files/metadata`, which the API names "Upload Metadata JSON". The file is an object with up to three
-keys, each optional:
+One JSON file per batch can carry information MetaKat should start from. It is an object with up to three keys, each
+optional:
 
 ```json
 {
@@ -96,9 +95,9 @@ record had been supplied, and the problem appears only in the worker's log. In p
 ### Known values
 
 Values that are already known, typically checked by a person, can be supplied in `metakat_json`, a MetaKat JSON in the
-format of the result (see [[Output formats]]). Its pages are matched to the uploaded images through
+format of the result (see [[Output formats]]). Its pages are matched to the images of the batch through
 `page_to_image_mapping`, which maps a page's `id` to its image name; each supplied page must carry the `batch_index` of
-its image in the job order. Images without a supplied page get a new one.
+its image in the batch order. Images without a supplied page get a new one.
 
 A value marked `"annotated": true` is kept exactly as supplied, whatever its confidence:
 
