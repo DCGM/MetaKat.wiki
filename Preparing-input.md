@@ -1,6 +1,7 @@
 Before a job can run, its files are gathered in one directory. This page shows what that directory holds; the
 sections after the overview give the details, needed only when something is unclear. How to send the directory is in
-[[Running jobs through DocAPI]]; MetaKat's client `submit_job` takes it as it is.
+[[Running jobs through DocAPI]]: the [submission script that comes with MetaKat](Running-jobs-through-DocAPI#with-metakat-installed),
+`python -m metakat.worker.docapi.submit_job batch/`, sends it as it is.
 
 ## The batch directory
 
