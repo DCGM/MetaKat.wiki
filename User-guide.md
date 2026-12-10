@@ -3,6 +3,21 @@ batches by hand, or a developer connecting MetaKat to another product. It treats
 how to send it, and what comes out are described here; how MetaKat arrives at its results is in the technical
 description.
 
+## The service
+
+MetaKat runs as a web service, **MetaKatAPI**, an HTTP API built on [DocAPI](https://github.com/DCGM/DocAPI). One
+public instance is currently available, at <https://metakat.smart.lib.cas.cz>. Its interactive Swagger documentation,
+at [`/docs`](https://metakat.smart.lib.cas.cz/docs), lists every endpoint with its requests and responses and lets you
+try them out; it is the authoritative reference for the API itself. A monitor page, at
+[`/monitor`](https://metakat.smart.lib.cas.cz/monitor), shows the progress of your jobs and the activity of the
+service once you sign in with your API key.
+
+Every request needs an **API key**, sent in the `X-API-Key` header; a key sees only the jobs created with it. Keys for
+the public instance are requested at <ikohut@fit.vutbr.cz>. The service can also e-mail you a report when each of
+your jobs finishes. The reports go to an address stored with your key, which only the operators can set: give the
+address when you request the key, or ask them to add it later (see
+[DocAPI administration](DocAPI-administration#keys)).
+
 ## Workflow at a glance
 
 A job is created, filled with files, processed, and its result downloaded:
@@ -20,21 +35,6 @@ flowchart LR
    queued as soon as the last required file arrives; there is no separate start request.
 3. **Poll** the job until it is `done`.
 4. **Download** the result: a ZIP archive with the MetaKat JSON and the MODS records.
-
-## The service
-
-MetaKat runs as a web service, **MetaKatAPI**, an HTTP API built on [DocAPI](https://github.com/DCGM/DocAPI). One
-public instance is currently available, at <https://metakat.smart.lib.cas.cz>. Its interactive Swagger documentation,
-at [`/docs`](https://metakat.smart.lib.cas.cz/docs), lists every endpoint with its requests and responses and lets you
-try them out; it is the authoritative reference for the API itself. A monitor page, at
-[`/monitor`](https://metakat.smart.lib.cas.cz/monitor), shows the progress of your jobs and the activity of the
-service once you sign in with your API key.
-
-Every request needs an **API key**, sent in the `X-API-Key` header; a key sees only the jobs created with it. Keys for
-the public instance are requested at <ikohut@fit.vutbr.cz>. The service can also e-mail you a report when each of
-your jobs finishes. The reports go to an address stored with your key, which only the operators can set: give the
-address when you request the key, or ask them to add it later (see
-[DocAPI administration](DocAPI-administration#keys)).
 
 ## Engines
 
