@@ -90,14 +90,20 @@ MetaKat Workers on GPU machines take the waiting batches one at a time, process 
 workers lets more batches be processed at once. Administrators issue the API keys and choose the
 engines: the versions of MetaKat's models and settings that the workers run.
 
-A part of the pipeline, reading title pages or tables of contents, can be performed by a vision-language model (VLM)
-instead of a detector. The mechanism is always the same: the worker sends the images of the pages that stage reads,
-with their OCR text, to an OpenAI-compatible inference API, and locates what the model read in the OCR. Through this
-one access point it reaches either a model deployed locally, served by vLLM on the worker's own GPU, or external VLM
-servers: commercial models such as OpenAI, Google or Anthropic, or open models such as Qwen, Mistral or Llama at a
-provider, a local Czech one among them. The external servers receive only those pages, never the whole batch. Every
-engine's description says whether it uses external servers; engines without a VLM keep the whole batch on MetaKat's
-own machines.
+Some stages, those reading title pages or tables of contents, can use a vision-language model (VLM) instead of a
+detector. Every VLM is reached through the same shared layer: the worker sends the images of the pages the stage
+reads, with their OCR text, to an OpenAI-compatible inference API, and then locates what the model read in the OCR.
+Behind this layer, the model can be either:
+
+- **a local model**, served by vLLM on the worker's own GPU, such as MetaKat's own models fine-tuned for reading
+  tables of contents and article openings. The pages never leave MetaKat's machines.
+- **a model at an external provider**: a commercial model from OpenAI, Google or Anthropic, or an open model such as
+  Qwen, Mistral or Llama hosted by a provider, a local Czech one among them. The provider receives only the pages
+  that stage reads, never the whole batch.
+
+The engine decides which model each stage uses, and every engine's description says whether it sends pages to an
+external provider. Engines without a VLM, and engines with local models only, keep the whole batch on MetaKat's own
+machines.
 
 ## Where to read next
 
