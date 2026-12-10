@@ -126,12 +126,12 @@ recorded in the `series…` fields, separately from that parent hierarchy. Their
 
 | Name | Meaning | MODS | JSON | Used by | Engines |
 |---|---|---|---|---|---|
-| | | **`<titleInfo>`** | | | |
+| **Titles** | Title, subtitle and part of the work. | **`<titleInfo>`** | | | |
 | Title | Title of the work, book, named issue or supplement. | `<title>`;<br>`type="translated"` | `title.text`;<br>`title.translated` | all | M, P, C;<br>Mᵛ, Pᵛ, Cᵛ |
 | Subtitle | Subtitle of the title. | `<subTitle>`;<br>`type="translated"` | `subTitle.text`;<br>`subTitle.translated` | all | M, P, C;<br>Mᵛ, Pᵛ, Cᵛ |
 | Part number | Number of a part, volume or issue. | `<partNumber>` | `partNumber.text` | all | M, P, C |
 | Part name | Name of a part, e.g. a named volume or special issue. | `<partName>` | `partName.text` | all | M, Pᵛ, C |
-| | | **`<name>`** | | | |
+| **Names** | People and organisations, each with its role. | **`<name>`** | | | |
 | Author | Writer of the text. | `<namePart>`, role `aut`;<br>`type="…"` | `author.text`;<br>`author.type` | all | M, P, C;<br>Mᵛ, Pᵛ, Cᵛ |
 | Illustrator | Creator of the illustrations. | `<namePart>`, role `ill`;<br>`type="…"` | `illustrator.text`;<br>`illustrator.type` | all | M, P, C;<br>Mᵛ, Pᵛ, Cᵛ |
 | Photographer | Creator of the photographs. | `<namePart>`, role `pht`;<br>`type="…"` | `photographer.text`;<br>`photographer.type` | all | M, Pᵛ, C;<br>Mᵛ, Pᵛ, Cᵛ |
@@ -147,45 +147,45 @@ recorded in the `series…` fields, separately from that parent hierarchy. Their
 | Name description | Position or profession printed with a name. | `<description>` | `nameDescription.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | Affiliation | Institution printed with a name. | `<affiliation>` | `affiliation.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | Et al. | Phrase for further unnamed agents, e.g. “a kol.”. | `<etal>` | `etal.text` | all | Mᵛ, Pᵛ, Cᵛ |
-| | | **`<genre>`** | | | |
+| **Genre** | Kind of record. | **`<genre>`** | | | |
 | Record type | `title`, `volume`, `issue` or `supplement`. | text;<br>a periodical supplement also has<br>`type="issue_supplement"` or<br>`type="volume_supplement"` | `type` | all | M, P, C |
-| | | **`<originInfo eventType="publication">`** | | | |
+| **Publication** | Where, by whom and when the work was published. | **`<originInfo eventType="publication">`** | | | |
 | Place of publication | Where the work was published. | `<place>` › `<placeTerm type="text">` | `placeTerm.text` | all | M, P, C |
 | Publisher | Name of the publisher. | `<agent>` › `<namePart>`, role `publisher`;<br>a `<note>` when a statement replaces it | `publisher.text` | all | M, P, C |
 | Publisher statement | Phrase printed instead of a publisher, e.g. “nákladem vlastním”. | `<agent>` › `<namePart>`, role `publisher` | `publisherStatement.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | Date of publication | When it was published; for a periodical volume, its years. | `<dateIssued>` | `dateIssued.text` | all | M, P, C |
 | Edition | Edition statement, e.g. “2. vydání”. | `<edition>` | `edition.text` | title, volume | M, C |
 | Frequency | How often a periodical comes out. | `<frequency>` | `frequency.text` | title, supplement | Pᵛ |
-| | | **`<originInfo eventType="distribution">`** | | | |
+| **Distribution** | Where, by whom and when the work was distributed. | **`<originInfo eventType="distribution">`** | | | |
 | Place of distribution | Where the work was distributed. | `<place>` › `<placeTerm type="text">` | `distributionPlaceTerm.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | Distributor | Name of the distributor. | `<agent>` › `<namePart>`, role `distributor` | `distributor.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | Date of distribution | When it was distributed. | `<dateOther type="distribution">` | `distributionDate.text` | all | Mᵛ, Pᵛ, Cᵛ |
-| | | **`<originInfo eventType="manufacture">`** | | | |
+| **Printing** | Where, by whom and when the work was printed. | **`<originInfo eventType="manufacture">`** | | | |
 | Place of printing | Where the work was printed. | `<place>` › `<placeTerm type="text">` | `manufacturePlaceTerm.text` | all | M, P, C |
 | Printer | Name of the printer. | `<agent>` › `<namePart>`, role `manufacturer`;<br>a `<note>` when a statement replaces it | `manufacturePublisher.text` | all | M, P, C |
 | Printer statement | Phrase printed instead of a printer. | `<agent>` › `<namePart>`, role `manufacturer` | `manufacturePublisherStatement`<br>`.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | Date of printing | When it was printed. | `<dateOther type="manufacture">` | `manufactureDate.text` | all | Mᵛ, Pᵛ, Cᵛ |
-| | | **`<originInfo eventType="copyright">`** | | | |
+| **Copyright** | Copyright date. | **`<originInfo eventType="copyright">`** | | | |
 | Copyright date | Copyright year, e.g. “© 1998”. | `<copyrightDate>` | `copyrightDate.text` | all | Mᵛ, Pᵛ, Cᵛ |
-| | | **`<language>`** | | | |
+| **Languages** | Languages of the text. | **`<language>`** | | | |
 | Language | Language of the text. | `<languageTerm type="code" authority="iso639-2b">` | `language.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | Original language | Language the text was translated from. | `objectPart="translation"` › `<languageTerm type="code" authority="iso639-2b">` | `originalLanguage.text` | all | Mᵛ, Pᵛ, Cᵛ |
-| | | **`<physicalDescription>`** | | | |
+| **Physical description** | Form and illustrations. | **`<physicalDescription>`** | | | |
 | Form | Physical form; currently always `print`. | `<form authority="marcform">` | `form.text` | all | — |
 | Illustrations | Statement of illustrations, maps etc. | `<note type="physical details">` | `illustrativeContent.text` | volume, supplement | Mᵛ, Cᵛ |
-| | | **`<note>`** | | | |
+| **Notes** | Statements transcribed as printed. | **`<note>`** | | | |
 | Statement of responsibility | Who is responsible, as printed. | `type="statement of responsibility"` | `statementOfResponsibility`<br>`.text` | all | Mᵛ, Pᵛ, Cᵛ |
-| | | **`<relatedItem type="series">`** | | | |
+| **Series** | Publishing series the volume belongs to. | **`<relatedItem type="series">`** | | | |
 | Series title | Title of the publishing series. | `<titleInfo>` › `<title>`;<br>`<titleInfo type="translated">` | `seriesName.text`;<br>`seriesName.translated` | volume | M, C;<br>Mᵛ, Cᵛ |
 | Series number | Number within the series. | `<titleInfo>` › `<partNumber>` | `seriesPartNumber.text` | volume | M, C |
 | Series part name | Name of the part within the series. | `<titleInfo>` › `<partName>` | `seriesPartName.text` | volume | Mᵛ, Cᵛ |
 | Series ISSN | ISSN of the series. | `<identifier type="issn">` | `seriesIssn.text` | volume | Mᵛ, Cᵛ |
 | Series editor | Editor of the series. | `<name>` › `<namePart>`, role `edt`;<br>JSON only | `seriesEditor.text`;<br>`seriesEditor.type` | volume | Mᵛ, Cᵛ;<br>Mᵛ, Cᵛ |
-| | | **`<identifier>`** | | | |
+| **Identifiers** | Record UUID and printed standard numbers. | **`<identifier>`** | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | M, P, C |
 | ISBN | ISBN as printed; a multipart set’s is on its title. | `type="isbn"` | `isbn.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | ISSN | ISSN of a periodical. | `type="issn"` | `issn.text` | title | Pᵛ |
-| | | **JSON only** | | | |
+| **JSON only** | Fields not exported to MODS. | **JSON only** | | | |
 | Parent | UUID of the parent record; `null` for a root. |  | `parent_id` | volume, issue, supplement | M, P, C |
 | Hierarchy | `monograph`, `multipart` or `periodical`. |  | `hierarchy` | title, volume | M, P, C |
 | E-mail | E-mail printed with a name. |  | `email.text` | all | — |
@@ -204,14 +204,14 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 
 | Name | Meaning | MODS | JSON | Used by | Engines |
 |---|---|---|---|---|---|
-| | | **`<titleInfo>`** | | | |
+| **Titles** | Title, subtitle and number of the part, from its opening page and the TOC. | **`<titleInfo>`** | | | |
 | Title | Title on the opening page. | `<title>`;<br>`type="translated"` | `title.text`;<br>`title.translated` | all | C, Aᵛ;<br>Aᵛ |
 | Subtitle | Subtitle on the opening page; can be an article’s lead. | `<subTitle>`;<br>`type="translated"` | `subTitle.text`;<br>`subTitle.translated` | all | Aᵛ;<br>Aᵛ |
 | Part number | Chapter or part number on the opening page. | `<partNumber>` | `partNumber.text` | all | Aᵛ |
 | Title (TOC) | Title in the TOC entry. | `type="alternative"` › `<title>`;<br>`type="translated"` | `titleTocPage.text`;<br>`titleTocPage.translated` | all | C, Aᵛ;<br>Cᵛ, Aᵛ |
 | Subtitle (TOC) | Subtitle in the TOC entry. | `type="alternative"` › `<subTitle>`;<br>`type="translated"` | `subTitleTocPage.text`;<br>`subTitleTocPage.translated` | all | C, Aᵛ;<br>Cᵛ, Aᵛ |
 | Part number (TOC) | Chapter or part number in the TOC entry. | `type="alternative"` › `<partNumber>` | `partNumberTocPage.text` | all | C, Aᵛ |
-| | | **`<name>`** | | | |
+| **Names** | People and organisations, each with its role, from the opening page and the TOC. | **`<name>`** | | | |
 | Author | Author on the opening page. | `<namePart>`, role `aut`;<br>`type="…"` | `author.text`;<br>`author.type` | all | Aᵛ;<br>Aᵛ |
 | Illustrator | Illustrator on the opening page. | `<namePart>`, role `ill`;<br>`type="…"` | `illustrator.text`;<br>`illustrator.type` | all | Aᵛ;<br>Aᵛ |
 | Photographer | Photographer on the opening page. | `<namePart>`, role `pht`;<br>`type="…"` | `photographer.text`;<br>`photographer.type` | all | Aᵛ;<br>Aᵛ |
@@ -242,33 +242,33 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | Name description (TOC) | Position or profession printed with a name in the TOC. | `<description>` | `nameDescriptionTocPage.text` | all | Cᵛ, Aᵛ |
 | Affiliation (TOC) | Institution printed with a name in the TOC. | `<affiliation>` | `affiliationTocPage.text` | all | Cᵛ, Aᵛ |
 | Et al. (TOC) | Phrase for further unnamed agents in the TOC. | `<etal>` | `etalTocPage.text` | all | Cᵛ, Aᵛ |
-| | | **`<genre>`** | | | |
+| **Genre** | Kind of part. | **`<genre>`** | | | |
 | Record type | `chapter` or `article`. | text | `type` | all | C, Aᵛ |
 | Article genre | `review`, `interview`, `cover` or `tableOfContents`. | `type="…"`, with the text `article` | `articleGenre.text` | article | Aᵛ |
-| | | **`<language>`** | | | |
+| **Languages** | Languages of the text. | **`<language>`** | | | |
 | Language | Language of the part. | `<languageTerm type="code" authority="iso639-2b">` | `language.text` | all | — |
-| | | **`<abstract>`** | | | |
+| **Abstract** | Summary of the part. | **`<abstract>`** | | | |
 | Abstract | Abstract on the opening page. | text | `abstract.text` | all | — |
 | Abstract (TOC) | Synopsis printed with the TOC entry. | text | `abstractTocPage.text` | all | Cᵛ, Aᵛ |
-| | | **`<subject>`** | | | |
+| **Subject** | Keywords. | **`<subject>`** | | | |
 | Keywords | Keywords printed with the part. | `<topic>` | `keywords.text` | all | — |
-| | | **`<relatedItem type="reviewOf">`** | | | |
+| **Reviewed work** | Work a review discusses. | **`<relatedItem type="reviewOf">`** | | | |
 | Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | article (review) | Aᵛ |
 | Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | article (review) | Aᵛ |
 | Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | article (review) | Aᵛ |
 | Reviewed title (TOC) | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article (review) | Aᵛ |
 | Reviewed author (TOC) | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article (review) | Aᵛ |
-| | | **`<identifier>`** | | | |
+| **Identifiers** | Record UUID. | **`<identifier>`** | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | C, Aᵛ |
-| | | **`<part type="pageNumber">`** | | | |
+| **Printed pages** | Pages the TOC gives for the part. | **`<part type="pageNumber">`** | | | |
 | First page (TOC) | Start of each printed page or range. | `<extent>` › `<start>` | `pageNumberStartTocPage.text` | all | C, Aᵛ |
 | Last page (TOC) | End of each printed range. | `<extent>` › `<end>` | `pageNumberEndTocPage.text` | all | C, Aᵛ |
-| | | **`<part type="pageIndex">`** | | | |
+| **Scans** | Scans the part takes up. | **`<part type="pageIndex">`** | | | |
 | First scan | Where each run of the part starts, counted from 1 in its document. | `<extent>` › `<start>` | `pageIndexStart` | all | C, Aᵛ |
 | Last scan | Where each run ends. | `<extent>` › `<end>` | `pageIndexEnd` | all | C, Aᵛ |
-| | | **`<extension>`** | | | |
+| **Provenance** | Where each value came from. | **`<extension>`** | | | |
 | Date | Date printed on the article’s page. | provenance only | `dateIssued.text` | article | — |
-| | | **JSON only** | | | |
+| **JSON only** | Fields not exported to MODS. | **JSON only** | | | |
 | Parent | UUID of the containing document or enclosing part. |  | `parent_id` | all | C, Aᵛ |
 | Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. |  | `authorCipher.text` | all | Aᵛ |
 | E-mail | E-mail printed with a name. |  | `email.text` | all | — |
@@ -288,18 +288,18 @@ boundary are separate facts. A title page need not begin a new document, and a d
 
 | Name | Meaning | MODS | JSON | Used by | Engines |
 |---|---|---|---|---|---|
-| | | **`<genre>`** | | | |
+| **Genre** | Kind of page. | **`<genre>`** | | | |
 | Record type | Always `page`. | text `page` or `reprePage` | `type` | page | M, P, C |
 | Representative | Marks the page shown for its document, usually the title page. | text `reprePage` when true,<br>otherwise `page` | `representative` | page | M, P, C |
 | Page type | E.g. `titlePage`, `tableOfContents`, `normalPage`, `frontCover`. | `type="…"`;<br>also `<part type="…">` of the page number | `pageType.text` | page | M, P, C |
-| | | **`<note>`** | | | |
+| **Notes** | Facts about the page. | **`<note>`** | | | |
 | Side | `left`, `right` or `singlePage`. | text | `side.text` | page | M, P, C |
-| | | **`<identifier>`** | | | |
+| **Identifiers** | Record UUID. | **`<identifier>`** | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | page | M, P, C |
-| | | **`<part>`** | | | |
+| **Page position** | Page number and position in the document. | **`<part>`** | | | |
 | Scan | Position in its document, counted from 1. | `<detail type="pageIndex">` › `<number>` | `pageIndex` | page | M, P, C |
 | Page number | Printed number; in brackets, e.g. `[12]`, when inferred. | `<detail type="pageNumber">` › `<number>` and<br>`<extent>` › `<start>` | `pageNumber.text` | page | M, P, C |
-| | | **JSON only** | | | |
+| **JSON only** | Fields not exported to MODS. | **JSON only** | | | |
 | Batch | UUID of the batch. |  | `batch_id` | page | M, P, C |
 | Batch position | Position in the batch, counted from 0. |  | `batch_index` | page | M, P, C |
 | Parent | UUID of the containing document. |  | `parent_id` | page | M, P, C |
