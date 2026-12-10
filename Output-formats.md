@@ -73,15 +73,18 @@ place of an issue. A batch of one periodical with two volumes gives these record
 <!-- pdf:caption Records of a periodical -->
 ```mermaid
 flowchart TB
-    T["title<br/>Periodical"]
-    T --> V1["volume<br/>Year 1"]
-    T --> V2["volume<br/>Year 2"]
-    V1 --> I1["issue<br/>Issue 1"]
-    V1 --> I2["issue<br/>Issue 2"]
-    V2 --> I3["issue<br/>Issue 1"]
-    I1 --> A1["pages<br/>articles"]
-    I2 --> A2["pages<br/>articles"]
-    I3 --> A3["pages<br/>articles"]
+    subgraph PERIODICAL["One periodical"]
+        direction TB
+        T["title<br/>Periodical"]
+        T --> V1["volume<br/>Year 1"]
+        T --> V2["volume<br/>Year 2"]
+        V1 --> I1["issue<br/>Issue 1"]
+        V1 --> I2["issue<br/>Issue 2"]
+        V2 --> I3["issue<br/>Issue 1"]
+        I1 --> A1["pages<br/>articles"]
+        I2 --> A2["pages<br/>articles"]
+        I3 --> A3["pages<br/>articles"]
+    end
 ```
 
 <!-- pdf:appendix Output fields -->
