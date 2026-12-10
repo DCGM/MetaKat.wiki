@@ -105,7 +105,8 @@ empty. **JSON field** is relative to one object in `elements[]`. **MODS** is rel
 **C** = `chapter` / `chapter.vlm`, **A** = `article.vlm`. The marks reflect the v1.9.0 engine configurations and current
 processing code. C includes the monograph bibliographic stage as well as chapter extraction; A includes the periodical
 bibliographic stage as well as article/review extraction. A superscript
-**ᵛ** means **only a VLM variant reads the value**; an unmarked letter means both standard (YOLO) and VLM
+**ᵛ** means **only a VLM variant reads the value** (for bibliographic values the `*.openai.gpt-6-luna.medium`
+engines, for TOC values `chapter.vlm`, `chapter.openai.gpt-6-luna.medium` and `article.vlm`); an unmarked letter means both standard (YOLO) and VLM
 variants support it. For example, `M, Pᵛ, C` means photographer names are read by both book-engine modes but only by
 the VLM periodical engine. **—** means no current engine reads the value; the schema can still hold it.
 Structural fields are set by the listed engines' pipelines rather than read from the page. Availability means

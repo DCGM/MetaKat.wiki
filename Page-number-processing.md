@@ -144,7 +144,7 @@ The bind engine `page_number_bind_engine_base`:
 Postprocessing is on by default and can be tuned or disabled under `postprocess` in the core mapping.
 `postprocess.ndk_pagination` switches the NDK labels on or off; with `false`, the pipeline also skips the final pass.
 The NDK options (`profile`, `tail_mode`, `leading_label_style`, `recto_verso`) are under `postprocess.ndk`. The detector's training setup is
-described in its [model card](https://huggingface.co/BUT-FIT/metakat-page-number-yolo/tree/v1.0.2#training).
+described in its [model card](https://huggingface.co/BUT-FIT/metakat-page-number-yolo/tree/v1.0.3#training).
 
 ## Limitations
 

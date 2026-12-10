@@ -12,7 +12,16 @@ The worker image is `ghcr.io/dcgm/metakat-worker`, built from this repository's 
 It contains Python 3.12, PyTorch 2.13 with CUDA 12.9, the inference libraries and the pinned DocAPI and
 text-geometry-aligner submodules. Engine ZIPs are downloaded from DocAPI when needed. The image does not
 contain engines, job data or credentials. Worker releases and engine versions are independent; see
-[[Worker releases]]. The first planned image release is `v1.0.0`; a local build can be used before it is published.
+[[Worker releases]]. The first release, `v1.0.0`, is published and can be pulled without logging in.
+
+Each release is meant to come as two images ([Worker releases](Worker-releases#two-images)):
+
+| Image | Runs |
+|---|---|
+| `ghcr.io/dcgm/metakat-worker:vX.Y.Z` | Every engine without a VLM, and every engine whose VLM is behind an API (`*.openai.*`). |
+| `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm` | The same, plus the engines with a local VLM (`chapter.vlm`, `article.vlm`). |
+
+`v1.0.0` has only the first; no `-vllm` image has been published yet.
 
 ### Host requirements
 
@@ -23,10 +32,10 @@ Run `nvidia-ctk cdi list` and check that `nvidia.com/gpu=0` (or your selected GP
 The Compose example requests that device directly; it does not need a separately registered `nvidia` Docker runtime.
 The CUDA runtime and the compiler toolchain needed by ModernBERT's TorchInductor/Triton path are inside the
 image; a host CUDA toolkit, compiler and Python installation are unnecessary.
-The current image omits optional FlashAttention and local vLLM; the context model uses its SDPA path.
+Neither image contains the optional FlashAttention; the context model uses its SDPA path.
 Ultralytics dependency auto-installation is disabled; runtime dependencies must be supplied by the image.
-API-backed VLM engines are included. Local-vLLM engines need a separately prepared runtime containing vLLM;
-setting a host executable path inside this image will not work.
+The `-vllm` image runs vLLM with its own PyTorch and CUDA 13.0, so its host driver must support CUDA 13.0. vLLM
+cannot be added from the host: a host executable is not reachable from the container.
 
 ### Prepare the deployment
 
@@ -149,7 +158,8 @@ docker build --target worker -f metakat/worker/docapi/docker/Dockerfile -t metak
 A local build reports the version `local` in its outputs; only the release workflow builds an image with a release
 version.
 
-Set `WORKER_IMAGE=metakat-worker:local` and omit `pull` when using this local build. Model files and credentials
+`--target worker-vllm` builds the image with vLLM instead. Set `WORKER_IMAGE=metakat-worker:local` and omit `pull`
+when using this local build. Model files and credentials
 are excluded from the build context. Never add keys through build arguments, Dockerfile instructions or layers.
 
 ## Installing on the host
@@ -270,12 +280,12 @@ An engine that reads pages with a vision-language model (see
 - **API keys.** An engine names the environment variable holding its key with `api_key_env`, so the key is set on the
   worker and never travels with the engine or the job. The worker image reads `OPENROUTER_API_KEY` from the file
   `OPENROUTER_API_KEY_FILE` names, see [Prepare the deployment](#prepare-the-deployment).
-- **Local models.** vLLM is installed in an environment of its own, since it pins its own torch. These variables tell
-  the worker how to run it:
+- **Local models.** vLLM is installed in an environment of its own, since it pins its own torch; in the `-vllm` image
+  that is `/opt/vllm`, and the image sets `VLLM_EXECUTABLE` to it. These variables tell the worker how to run it:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VLLM_EXECUTABLE` | `vllm` | The `vllm` command of that environment. |
+| `VLLM_EXECUTABLE` | `vllm` (`/opt/vllm/bin/vllm` in the `-vllm` image) | The `vllm` command of that environment. |
 | `VLLM_GPU_MEMORY_UTILIZATION` | `0.85` | The share of the GPU memory vLLM may take. |
 | `VLLM_STARTUP_TIMEOUT` | `900` | Seconds to wait for the model server to start. |
 | `VLLM_CUDA_VISIBLE_DEVICES` | not set | The GPUs vLLM runs on. |

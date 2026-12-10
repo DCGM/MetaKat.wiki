@@ -38,7 +38,8 @@ source .venv/bin/activate
 | `vlm` | `inference` and an OpenAI-compatible client, JSON Schema, Jinja2 | Engines that read pages with a vision-language model. |
 | `worker` | `inference`, `vis`, `vlm` and the DocAPI worker library | The DocAPI worker. |
 | `registry` | huggingface_hub, requests | Building engine packages from the [engine registry](Engines-and-models#the-engine-registry) and uploading them to DocAPI. |
-| `dev` | pytest, pytest-cov | The test suite. |
+| `flash` | flash-attn | Optional: faster attention for the page-type text encoder on CUDA. It compiles against the installed PyTorch and CUDA; without it the results are the same to rounding. |
+| `dev` | pytest, pytest-cov, lxml | The test suite. |
 | `all` | `worker`, `registry` and `dev` | Development. |
 
 `inference`, `vlm`, `worker` and `all` need the two submodules installed first; the base package and `vis` do not:

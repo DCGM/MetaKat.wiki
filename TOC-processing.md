@@ -199,13 +199,18 @@ must therefore include the bibliographic stage. How the parts appear in MODS is 
 
 ## Configurations
 
-| Use | Extraction | Destination | Bind |
-|---|---|---|---|
-| Books | `toc_extraction_engine_yolo_alto` | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
-| Periodical articles, local models | `toc_extraction_engine_vlm_windowed` (article checkpoint) | `toc_destination_engine_vlm_article_opening` | `toc_bind_engine_article` |
-| Periodical articles, remote model | `toc_extraction_engine_vlm_prompts` (`article` profile) | `toc_destination_engine_vlm_article_opening` | `toc_bind_engine_article` |
+The released engines combine the stages as follows:
 
-All of them use `toc_alignment_engine_fuzzy`. The local VLM engines need a worker with vLLM; see
+| Engine | Extraction | Destination | Bind |
+|---|---|---|---|
+| `chapter` | `toc_extraction_engine_yolo_alto` | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
+| `chapter.vlm` | `toc_extraction_engine_vlm_windowed` (book model) | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
+| `chapter.openai.gpt-6-luna.medium` | `toc_extraction_engine_vlm_prompts` (`book` profile, GPT-6 Luna) | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
+| `article.vlm` | `toc_extraction_engine_vlm_windowed` (article model) | `toc_destination_engine_vlm_article_opening` | `toc_bind_engine_article` |
+
+All of them use `toc_alignment_engine_fuzzy`. Other combinations are possible, for example
+`toc_extraction_engine_vlm_prompts` with the `article` profile for articles read through an API model, but no released
+engine uses them. The local VLM engines need a worker with vLLM; see
 [Engines and models](Engines-and-models) for the released engines and their models.
 
 ```json

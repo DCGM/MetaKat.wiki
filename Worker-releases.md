@@ -31,25 +31,43 @@ release tag is pushed; branches and pull requests build no image. It:
 3. builds the production image and checks it offline: `--version`, the CUDA build of PyTorch, startup with a dummy
    key and clean shutdown on Docker stop;
 4. checks that the image's outputs record the release version (`check_outputs.py`);
-5. publishes `ghcr.io/dcgm/metakat-worker`, refusing a version that already exists.
+5. builds the `-vllm` image and checks that it extends the production image layer by layer, that its vLLM starts its
+   command line, and that its outputs record the release version too;
+6. publishes both images to `ghcr.io/dcgm/metakat-worker`, refusing a version that already exists.
 
 No API credentials, model downloads, SMTP or paid inference are needed. GitHub-hosted CI has no GPU; deployment GPU
 checks remain a separate step.
 
-Published image tags are `v1.0.0` (exact release), `v1.0` (current minor), `v1` (current major), and `latest`.
-Only image aliases move; Git release tags remain fixed. Production deployments should pin a full version or
+Published image tags are `vX.Y.Z` (exact release), `vX.Y` (current minor), `vX` (current major) and `latest`, each
+with its `-vllm` counterpart (`vX.Y.Z-vllm`, …, `latest-vllm`). Only image aliases move; Git release tags remain
+fixed. Production deployments should pin a full version or
 an image digest. OCI labels and `--version` identify the release and source commits.
 
-Before the first release, a repository administrator must allow GitHub Actions to write packages. After the first
-publication, check that the GHCR package is linked to DCGM/MetaKat and has the intended visibility. For a private
-image, deployment hosts need `docker login ghcr.io` with a token permitted to read packages; public images can
-be pulled anonymously. Keep registry credentials out of the repository.
+The GHCR package is public, so deployment hosts pull without logging in. Keep registry credentials out of the
+repository.
+
+## Two images
+
+- `ghcr.io/dcgm/metakat-worker:vX.Y.Z`, the worker. It runs every engine without a VLM and every engine whose VLM is
+  behind an API.
+- `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm`, the same image plus vLLM, which also runs the engines with a local VLM
+  (`chapter.vlm`, `article.vlm`).
+
+The `-vllm` image is the worker image with one more layer: vLLM in an environment of its own, `/opt/vllm`, with
+`VLLM_EXECUTABLE=/opt/vllm/bin/vllm`. MetaKat never imports vLLM; it starts `vllm serve` as a separate process while
+a local-VLM stage runs. The environments are separate because each vLLM release pins its own PyTorch and CUDA wheels:
+`requirements-vllm.lock` holds vLLM 0.24.0 with PyTorch 2.11.0 / CUDA 13.0, beside MetaKat's PyTorch 2.13.0 /
+CUDA 12.9. The two images share every layer below the vLLM one; that layer adds about 5 GB. The host driver must
+support CUDA 13.0 for it. CI has no GPU, so serving a model is validated on a GPU before a release.
+
+`v1.0.0` was published before the `-vllm` image existed and has only the plain image.
 
 ## Making a release
 
 1. Update the example image reference in `metakat/worker/docapi/docker/worker.env.example` and the deployment
    instructions when appropriate.
-2. If dependencies change, update `metakat/worker/docapi/docker/requirements.lock` and run the complete container tests. The
+2. If dependencies change, update `metakat/worker/docapi/docker/requirements.lock` (or `requirements-vllm.lock` for
+   vLLM, then validate local-VLM jobs on a GPU) and run the complete container tests. The
    lock is a manually reviewed selection of the newest working releases. It includes transitive dependencies for Linux x86-64
    and Python 3.12; it deliberately excludes the three local packages, which are installed from the checkout.
 3. Review and merge to `main`. Since branches are not built in CI, run the container tests locally before merging (see
@@ -64,7 +82,7 @@ git push origin v1.0.0
 5. Check the release workflow, record the published image digest, and write release notes. Validate GPU access,
    queue polling and a representative small job on the target deployment before a wider rollout.
 
-The first planned image is `v1.0.0`; it exists only after that tag is pushed and the workflow succeeds.
+A release exists only once its workflow succeeds; a failed workflow publishes nothing.
 
 ## Testing and updating dependencies
 

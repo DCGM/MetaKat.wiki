@@ -153,4 +153,6 @@ registry defines these, all at v1.9.0:
 | `chapter.openai.gpt-6-luna.medium` | GPT-6 Luna via OpenRouter, books | GPT-6 Luna reads the TOC, YOLO the chapter headings | yes |
 
 All of them read page numbers and page types with the models above. The engines marked as using an external service
-send selected page images and their text to it; their descriptions say so to the users.
+send selected page images and their text to it; their descriptions say so to the users. `chapter.vlm` and
+`article.vlm` serve their models with vLLM on the worker, so they need a worker running the `-vllm` image, see
+[Deploying the worker](Deploying-the-worker#docker).
