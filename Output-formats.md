@@ -297,8 +297,10 @@ set by a person. The provenance extension says, for each such value, where it ca
 region it was read from, how confident MetaKat was, and which software produced it. It sits in one `mods:extension`
 at the end of the record, so a reader that does not need it skips it. The format is MetaKat's own, not a PREMIS
 record, in the namespace `https://github.com/DCGM/MetaKat/ns/provenance/1.0`, written with the prefix `mkp` here. A record with no such value has no extension, and
-standalone MODS export leaves it out with `--no-provenance`. A chapter whose title MetaKat read on its opening page
-gives this record, with its other MODS fields left out:
+standalone MODS export leaves it out with `--no-provenance`.
+
+As an example, take a chapter whose title, “Kytice”, MetaKat read on the chapter's first page. Its MODS record,
+shortened to just that title, holds the title as usual and adds the extension recording where it came from:
 
 ```xml
 <mods:mods xmlns:mods="http://www.loc.gov/mods/v3"
