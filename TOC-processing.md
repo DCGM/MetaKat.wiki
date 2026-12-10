@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/toc/README.md @ baf41c6 -->
+<!-- summarizes: metakat/toc/README.md @ bb4fa8f -->
 
 TOC processing finds the internal parts of each document - the chapters of a book, the articles and reviews of a
 periodical issue - by reading its table of contents (TOC) and locating each entry on the pages it points to. It is

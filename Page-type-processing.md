@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/page_type/README.md @ baf41c6 -->
+<!-- summarizes: metakat/page_type/README.md @ bb4fa8f -->
 
 Page-type processing decides, for every page of a batch, what kind of page it is, whether it is a left, right or
 single page, and whether a new document starts on it. The document starts split the batch into its bottom-level

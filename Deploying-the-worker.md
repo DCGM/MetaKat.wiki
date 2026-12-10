@@ -158,7 +158,7 @@ docker build --target worker -f metakat/worker/docapi/docker/Dockerfile -t metak
 A local build reports the version `local` in its outputs; only the release workflow builds an image with a release
 version.
 
-`--target worker-vllm` builds the image with vLLM instead. Set `WORKER_IMAGE=metakat-worker:local` and omit `pull`
+`--target worker --build-arg APP_BASE=base-vllm` builds the image with vLLM instead. Set `WORKER_IMAGE=metakat-worker:local` and omit `pull`
 when using this local build. Model files and credentials
 are excluded from the build context. Never add keys through build arguments, Dockerfile instructions or layers.
 
@@ -289,7 +289,19 @@ An engine that reads pages with a vision-language model (see
 | `VLLM_GPU_MEMORY_UTILIZATION` | `0.85` | The share of the GPU memory vLLM may take. |
 | `VLLM_STARTUP_TIMEOUT` | `900` | Seconds to wait for the model server to start. |
 | `VLLM_CUDA_VISIBLE_DEVICES` | not set | The GPUs vLLM runs on. |
+| `VLLM_PORT` | `18100` | The port of 127.0.0.1 vLLM listens on; two workers on one host network need two ports. |
+| `VLLM_GPU_WAIT_TIMEOUT` | `600` | Seconds to wait for the GPU to have vLLM's share free before starting it; `0` does not wait. |
 
-The worker starts the model server only while the stage that uses it runs, and stops it afterwards. A job's
+The worker starts the model server only while the stage that uses it runs, and stops it afterwards. Before starting
+it, the worker waits until the GPU has vLLM's share free. vLLM sizes its cache from how much GPU memory became used
+while it loaded the model, so another process that takes or releases GPU memory meanwhile spoils the start; the
+worker then tries again after 15 s and 30 s, up to three times in all. On a GPU shared with a desktop or other work,
+keep `VLLM_GPU_MEMORY_UTILIZATION` low: the share is of the whole GPU and is held while the stage runs. MetaKat's
+2B models need about 6 GB, so 0.3 of a 24 GB GPU is enough. vLLM's output goes to the worker's log and to the job's
+`worker.log`. The `-vllm` image sets `VLLM_USE_FLASHINFER_SAMPLER=0`, because FlashInfer's sampler would compile a
+CUDA kernel with a toolkit the image does not have; vLLM's PyTorch sampler makes no measurable difference for
+MetaKat's requests.
+
+A job's
 `engine_config_override` may switch to another API model, but not set up a local one: such a job fails before
 processing, since it would start a process on the worker.

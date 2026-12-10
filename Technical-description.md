@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/README.md (overview, Pipeline components, Supplied annotations, Pipeline configuration, Installation, Tests) @ baf41c6 -->
+<!-- summarizes: metakat/README.md (overview, Pipeline components, Supplied annotations, Pipeline configuration, Installation, Tests) @ bb4fa8f -->
 
 This section describes how MetaKat works inside: the pipeline, what each stage decides and which engines implement
 it. It is written for developers and for anyone who needs to know why a result came out as it did. How to install,

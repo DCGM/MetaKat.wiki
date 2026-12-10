@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/common/README.md, metakat/common/vlm/README.md @ baf41c6 -->
+<!-- summarizes: metakat/common/README.md, metakat/common/vlm/README.md @ bb4fa8f -->
 
 Several pipeline stages share three components: common data models, a line OCR engine, and a client for
 vision-language models (VLMs). This page describes what they do and how they are configured. Their full
@@ -114,4 +114,6 @@ A local model is configured under `vlm.vllm_server` and served by vLLM only whil
 server, sends the requests to it like to any other endpoint, and stops it afterwards, so that the GPU memory is free for
 the next stage. The model files come with the engine, while the vLLM installation and GPU assignment come from the
 worker's environment (`VLLM_EXECUTABLE`, `VLLM_GPU_MEMORY_UTILIZATION`, `VLLM_STARTUP_TIMEOUT`,
-`VLLM_CUDA_VISIBLE_DEVICES`). A job override cannot set up or change a `vllm_server` block.
+`VLLM_CUDA_VISIBLE_DEVICES`, `VLLM_PORT`, `VLLM_GPU_WAIT_TIMEOUT`). Before a start the worker waits until the GPU has
+vLLM's share free, and a start spoiled by another process changing GPU memory is tried again, up to three times in
+all. A job override cannot set up or change a `vllm_server` block.

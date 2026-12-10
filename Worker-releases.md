@@ -31,12 +31,15 @@ release tag is pushed; branches and pull requests build no image. It:
 3. builds the production image and checks it offline: `--version`, the CUDA build of PyTorch, startup with a dummy
    key and clean shutdown on Docker stop;
 4. checks that the image's outputs record the release version (`check_outputs.py`);
-5. builds the `-vllm` image and checks that it extends the production image layer by layer, that its vLLM is installed
+5. builds the `-vllm` image and checks that it shares the production image's `base` layers and adds exactly one
+   vLLM layer below MetaKat's own, that its vLLM is installed
    with a CUDA 13.0 PyTorch and `VLLM_EXECUTABLE` exists (vLLM's command line needs a GPU even for `--version`, so
    serving a model is validated on a GPU before a release), and that its outputs record the release version too;
 6. publishes both images to `ghcr.io/dcgm/metakat-worker`, refusing a version that already exists.
 
-No API credentials, model downloads, SMTP or paid inference are needed. GitHub-hosted CI has no GPU; deployment GPU
+Both builds read and write a build cache in GHCR (`metakat-worker:buildcache` and `:buildcache-vllm`), so a release
+rebuilds only the layers whose inputs changed. No API credentials, model downloads, SMTP or paid inference are
+needed. GitHub-hosted CI has no GPU; deployment GPU
 checks remain a separate step.
 
 Published image tags are `vX.Y.Z` (exact release), `vX.Y` (current minor), `vX` (current major) and `latest`, each
@@ -54,11 +57,13 @@ repository.
 - `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm`, the same image plus vLLM, which also runs the engines with a local VLM
   (`chapter.vlm`, `article.vlm`).
 
-The `-vllm` image is the worker image with one more layer: vLLM in an environment of its own, `/opt/vllm`, with
+The `-vllm` image is the worker image with one more layer, right above `base` (system packages and MetaKat's locked
+wheels, about 9 GB) and below MetaKat's code: vLLM in an environment of its own, `/opt/vllm`, with
 `VLLM_EXECUTABLE=/opt/vllm/bin/vllm`. MetaKat never imports vLLM; it starts `vllm serve` as a separate process while
 a local-VLM stage runs. The environments are separate because each vLLM release pins its own PyTorch and CUDA wheels:
 `requirements-vllm.lock` holds vLLM 0.24.0 with PyTorch 2.11.0 / CUDA 13.0, beside MetaKat's PyTorch 2.13.0 /
-CUDA 12.9. The two images share every layer below the vLLM one; that layer adds about 5 GB. The host driver must
+CUDA 12.9. The two images share `base`; the vLLM layer adds about 9 GB (4 GB to download). Since it lies below MetaKat's code, a
+new release reuses it unless `requirements-vllm.lock` changed. The host driver must
 support CUDA 13.0 for it. CI has no GPU, so serving a model is validated on a GPU before a release.
 
 `v1.0.0` was published before the `-vllm` image existed and has only the plain image; `v1.1.0` is the first release
