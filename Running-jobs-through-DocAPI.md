@@ -116,6 +116,7 @@ curl -H "X-API-Key: $KEY" "$API/v1/jobs/$JOB"
 
 `data.state` is the job's state, one of:
 
+<!-- pdf:caption Job states -->
 | State | Meaning | Final |
 |---|---|---|
 | `new` | Created, waiting for its files. | no |
@@ -153,6 +154,7 @@ Every response is a JSON envelope: `status` (the HTTP status), `code` (a machine
 `JOB_CREATED`), `detail` (a human-readable message) and, where there is something to return, `data`. Only the result
 download returns a ZIP file instead. The codes you will meet most often, and what they mean:
 
+<!-- pdf:caption Response codes -->
 | When | Status and `code` | What it means |
 |---|---|---|
 | Any request | `401 API_KEY_MISSING`, `401 API_KEY_INVALID` | The `X-API-Key` header is missing, or the key is not valid. |
