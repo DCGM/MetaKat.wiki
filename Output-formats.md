@@ -110,13 +110,13 @@ engines leave them `null`. Any optional field can be `null`.
 
 Mon. and Per. say which engines can produce a value for monographs and for periodicals: D marks the engines that find
 values with MetaKat's detectors, `monograph` and `chapter` for monographs and `periodical` for periodicals, and V
-those that read them with a vision-language model, `chapter.vlm` and the GPT-6 Luna engines for monographs and
-`article.vlm` and the GPT-6 Luna periodical engine for periodicals. Only the chapter and article engines produce
-internal parts, so in their tables D means `chapter` alone, and periodicals have only `article.vlm`. A dash means
+those that read them with a vision-language model, the `.vlm` and GPT-6 Luna engines. Only the chapter and article
+engines produce internal parts, so in their tables D means `chapter` alone, and V means `chapter.vlm` and
+`article.vlm` and their GPT-6 Luna counterparts. A dash means
 that no current engine reads the value, though the format can hold it. Structural fields are set by the pipeline
 rather than read from the page. A mark says that an engine can produce the value, not that every scan yields it, and
-covers only what MetaKat extracts, not supplied values. The marks reflect `chapter.vlm` v1.11.0, `article.vlm`
-v1.10.0 and v1.9.0 of the other engines.
+covers only what MetaKat extracts, not supplied values. The marks reflect the engine versions listed in
+[Engines and models](Engines-and-models#the-released-engines).
 
 ## Bibliographic records: title, volume, issue, supplement
 

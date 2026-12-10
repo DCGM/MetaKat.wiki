@@ -71,7 +71,7 @@ with model files shipped in the engine. See [Shared components](Shared-component
 `biblio_core_engine_vlm_monograph` and `biblio_core_engine_vlm_periodical` give the same record from MetaKat's
 fine-tuned local Qwen3.5 models, which need no prompts. They read one page per request, its image and its OCR text,
 and merge the pages of a span afterwards, so each value is located among the ALTO words of its own page.
-`chapter.vlm` and `article.vlm` use them.
+`monograph.vlm`, `chapter.vlm`, `periodical.vlm` and `article.vlm` use them.
 
 ## Building the hierarchy
 

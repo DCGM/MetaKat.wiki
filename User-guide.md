@@ -48,18 +48,22 @@ none, the default engine is used. The pipeline has four stages (see [What it rec
 extraction reads the TOC pages, destination finds the pages where chapters and articles open, and alignment links the
 two. Every engine runs stages 1 to 3; the chapter and article engines also run stage 4. Stages 1 and 2 and alignment
 work the same in every engine; the engines differ in the models of the other parts. The engines MetaKat ships, at the
-time of writing at v1.9.0, except `chapter.vlm` at v1.11.0 and `article.vlm` at v1.10.0:
+time of writing at v1.9.0, except `chapter.vlm` and `monograph.vlm` at v1.11.0 and `article.vlm`, `periodical.vlm`
+and the GPT-6 Luna chapter and article engines at v1.10.0:
 
 | Engine | Documents | Bibliographic metadata | TOC extraction | TOC destination |
 |---|---|---|---|---|
 | `monograph` | Books | YOLO | - | - |
+| `monograph.vlm` | Books | Qwen | - | - |
 | `monograph.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | - | - |
 | `chapter` | Books | YOLO | YOLO | YOLO |
 | `chapter.vlm` | Books | Qwen | Qwen | Qwen |
-| `chapter.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | GPT-6 Luna | YOLO |
+| `chapter.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | GPT-6 Luna | Qwen |
 | `periodical` | Periodicals | YOLO | - | - |
+| `periodical.vlm` | Periodicals | Qwen | - | - |
 | `periodical.openai.gpt-6-luna.medium` | Periodicals | GPT-6 Luna | - | - |
 | `article.vlm` | Periodicals | Qwen | Qwen | Qwen |
+| `article.openai.gpt-6-luna.medium` | Periodicals | GPT-6 Luna | GPT-6 Luna | Qwen |
 
 - **YOLO**: MetaKat's detectors, trained for books or periodicals, finding the fields, entries and headings on a page;
   the text inside comes from the ALTO.
@@ -70,7 +74,8 @@ time of writing at v1.9.0, except `chapter.vlm` at v1.11.0 and `article.vlm` at 
 
 The engines whose name contains `openai` send selected page images and their text to this external service. Requests
 use zero data retention; do not send private data unless you have decided that this is sufficient for you. The other
-engines process everything on MetaKat's own servers. The models of every engine are listed in
+engines process everything on MetaKat's own servers. The GPT-6 Luna chapter and article engines read the opening
+pages there too, with Qwen, so only title pages and TOC pages leave. The models of every engine are listed in
 [Engines and models](Engines-and-models#the-released-engines).
 
 Which of them a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines

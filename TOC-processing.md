@@ -122,19 +122,20 @@ Three engines read the pages the entries point to: two for books, one for period
 ### Engine: YOLO + ALTO (`toc_destination_engine_yolo_alto`)
 
 A YOLO detector finds headings on the pages that are not TOC pages, and their text is read from the ALTO. Each
-heading is a candidate first page of a chapter. `chapter` and `chapter.openai.gpt-6-luna.medium` use it.
+heading is a candidate first page of a chapter. `chapter` uses it.
 
 ### Engine: chapter-opening VLM (`toc_destination_engine_vlm_chapter_opening`)
 
 A fine-tuned local Qwen3.5 model reads each non-TOC page of a book and proposes the chapter and section openings on
 it, each with its title, parallel titles, designation and part number. A proposal is anchored in the ALTO by its title,
-or by its designation or number when it has no title. `chapter.vlm` uses it.
+or by its designation or number when it has no title. `chapter.vlm` and `chapter.openai.gpt-6-luna.medium` use it.
 
 ### Engine: article-opening VLM (`toc_destination_engine_vlm_article_opening`)
 
 A fine-tuned local Qwen3.5 model reads each non-TOC page of a periodical issue and proposes the article and review
 openings on it. Each proposal carries the title, subtitle, agents, author ciphers, reviewed works and genre printed
 there. One page may hold several openings. Like the windowed engine, it is configured under `vlm.vllm_server`.
+`article.vlm` and `article.openai.gpt-6-luna.medium` use it.
 
 ## Alignment: linking entries to pages
 
@@ -213,12 +214,13 @@ The released engines combine the stages as follows:
 |---|---|---|---|
 | `chapter` | `toc_extraction_engine_yolo_alto` | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
 | `chapter.vlm` | `toc_extraction_engine_vlm_windowed` (book model) | `toc_destination_engine_vlm_chapter_opening` | `toc_bind_engine_base` |
-| `chapter.openai.gpt-6-luna.medium` | `toc_extraction_engine_vlm_prompts` (`book` profile, GPT-6 Luna) | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
+| `chapter.openai.gpt-6-luna.medium` | `toc_extraction_engine_vlm_prompts` (`book` profile, GPT-6 Luna) | `toc_destination_engine_vlm_chapter_opening` | `toc_bind_engine_base` |
 | `article.vlm` | `toc_extraction_engine_vlm_windowed` (article model) | `toc_destination_engine_vlm_article_opening` | `toc_bind_engine_article` |
+| `article.openai.gpt-6-luna.medium` | `toc_extraction_engine_vlm_prompts` (`article` profile, GPT-6 Luna) | `toc_destination_engine_vlm_article_opening` | `toc_bind_engine_article` |
 
-All of them use `toc_alignment_engine_fuzzy`. Other combinations are possible, for example
-`toc_extraction_engine_vlm_prompts` with the `article` profile for articles read through an API model, but no released
-engine uses them. The local VLM engines need a worker with vLLM; see
+All of them use `toc_alignment_engine_fuzzy`. Other combinations are possible, for example a VLM extraction with
+`toc_destination_engine_yolo_alto`, but no released engine uses them. The engines with a Qwen model need a worker with
+vLLM; see
 [Engines and models](Engines-and-models) for the released engines and their models.
 
 ```json

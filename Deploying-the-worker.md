@@ -18,8 +18,8 @@ Each release comes as two images ([Worker releases](Worker-releases#two-images))
 
 | Image | Runs |
 |---|---|
-| `ghcr.io/dcgm/metakat-worker:vX.Y.Z` | Every engine without a VLM, and every engine whose VLM is behind an API (`*.openai.*`). |
-| `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm` | The same, plus the engines with a local VLM (`chapter.vlm`, `article.vlm`). |
+| `ghcr.io/dcgm/metakat-worker:vX.Y.Z` | Every engine without a local VLM: the YOLO engines and `monograph.openai.*` and `periodical.openai.*`, whose VLM is behind an API. |
+| `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm` | The same, plus the engines with a local Qwen model: the four `.vlm` engines and `chapter.openai.*` and `article.openai.*`. |
 
 Both exist from `v1.1.0` on; `v1.0.0` has only the first.
 

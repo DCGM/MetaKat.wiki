@@ -145,16 +145,19 @@ stages or models are separate engines. The registry defines these, each at its l
 | Engine | Version | Bibliographic metadata | TOC extraction | TOC destination | External service |
 |---|---|---|---|---|---|
 | `monograph` | v1.9.0 | metakat-monograph-biblio-yolo | - | - | no |
+| `monograph.vlm` | v1.11.0 | metakat-monograph-biblio-qwen | - | - | no |
 | `monograph.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | - | - | yes |
 | `chapter` | v1.9.0 | metakat-monograph-biblio-yolo | metakat-chapter-toc-yolo | metakat-chapter-title-page-yolo | no |
 | `chapter.vlm` | v1.11.0 | metakat-monograph-biblio-qwen | metakat-chapter-toc-qwen | metakat-chapter-title-page-qwen | no |
-| `chapter.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | GPT-6 Luna | metakat-chapter-title-page-yolo | yes |
+| `chapter.openai.gpt-6-luna.medium` | v1.10.0 | GPT-6 Luna | GPT-6 Luna | metakat-chapter-title-page-qwen | yes |
 | `periodical` | v1.9.0 | metakat-periodical-biblio-yolo | - | - | no |
+| `periodical.vlm` | v1.10.0 | metakat-periodical-biblio-qwen | - | - | no |
 | `periodical.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | - | - | yes |
 | `article.vlm` | v1.10.0 | metakat-periodical-biblio-qwen | metakat-article-toc-qwen | metakat-article-title-page-qwen | no |
+| `article.openai.gpt-6-luna.medium` | v1.10.0 | GPT-6 Luna | GPT-6 Luna | metakat-article-title-page-qwen | yes |
 
 All of them run stage 1, page numbers, with metakat-page-number-yolo and stage 2, page types and document boundaries,
 with metakat-page-type; alignment, the third part of stage 4, needs no model. GPT-6 Luna is reached through OpenRouter
 with medium reasoning effort. The engines marked as using an external service send selected page images and their text
-to it; their descriptions say so to the users. `chapter.vlm` and `article.vlm` serve their models with vLLM on the
-worker, so they need a worker running the `-vllm` image, see [Deploying the worker](Deploying-the-worker#docker).
+to it; their descriptions say so to the users. The engines with a Qwen model, the four `.vlm` engines and the GPT-6
+Luna chapter and article engines, serve it with vLLM on the worker, so they need a worker running the `-vllm` image, see [Deploying the worker](Deploying-the-worker#docker).

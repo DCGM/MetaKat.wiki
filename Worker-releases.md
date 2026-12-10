@@ -52,10 +52,10 @@ repository.
 
 ## Two images
 
-- `ghcr.io/dcgm/metakat-worker:vX.Y.Z`, the worker. It runs every engine without a VLM and every engine whose VLM is
-  behind an API.
-- `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm`, the same image plus vLLM, which also runs the engines with a local VLM
-  (`chapter.vlm`, `article.vlm`).
+- `ghcr.io/dcgm/metakat-worker:vX.Y.Z`, the worker. It runs every engine without a local VLM, including those whose
+  only VLM is behind an API.
+- `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm`, the same image plus vLLM, which also runs the engines with a local Qwen
+  model: the four `.vlm` engines and the GPT-6 Luna chapter and article engines.
 
 The `-vllm` image is the worker image with one more layer, right above `base` (system packages and MetaKat's locked
 wheels, about 9 GB) and below MetaKat's code: vLLM in an environment of its own, `/opt/vllm`, with
