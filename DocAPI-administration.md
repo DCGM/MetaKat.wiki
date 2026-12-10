@@ -14,9 +14,9 @@ ADMIN_KEY=...   # the ADMIN_KEY from .env
 
 | Endpoint | Does |
 |---|---|
-| `POST /v1/admin/keys` | Create a key with a `label` and a `role`: `user`, `worker`, `readonly` or `admin`. |
+| `POST /v1/admin/keys` | Create a key with a `label` and a `role`: `user`, `worker`, `readonly` or `admin`, and optionally an `email` for job reports. |
 | `GET /v1/admin/keys` | List all keys, with their role, whether they are active and when they were last used. |
-| `PATCH /v1/admin/keys/{label}` | Change a key's `label` or `role`, or deactivate it with `"active": false`. |
+| `PATCH /v1/admin/keys/{label}` | Change a key's `label`, `role`, `email` or `email_notifications`, or deactivate it with `"active": false`. |
 | `POST /v1/admin/keys/{label}/secret` | Issue a new secret for a key; the old one stops working at once. |
 
 Each key is identified by its label, which must be unique. Give every client and every group of workers its own key, so
@@ -32,6 +32,17 @@ The response carries the complete key in `data.secret`, e.g. `metakat.Ab3dE7fG.â
 stores only a hash of it. A lost key cannot be recovered, only replaced with a new secret.
 
 A client sees only the jobs created with its own key, and a worker only the jobs leased to it.
+
+A user key can receive a report by e-mail when each of its jobs finishes. Set the key's `email` and
+`"email_notifications": true`, when creating it or later:
+
+```bash
+curl -X PATCH "$API/v1/admin/keys/archive-client" -H "X-API-Key: $ADMIN_KEY" \
+  -H "Content-Type: application/json" -d '{"email": "cataloguing@example.org", "email_notifications": true}'
+```
+
+The reports are sent only when the service has an outgoing mail server, `EXTERNAL_MAIL_*` in
+[Deploying DocAPI](Deploying-DocAPI#other-settings).
 
 ## Engines
 

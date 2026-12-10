@@ -10,12 +10,13 @@ public instance is currently available, at <https://metakat.smart.lib.cas.cz>. I
 at [`/docs`](https://metakat.smart.lib.cas.cz/docs), lists every endpoint with its requests and responses and lets you
 try them out; it is the authoritative reference for the API itself. A monitor page, at
 [`/monitor`](https://metakat.smart.lib.cas.cz/monitor), shows the progress of your jobs and the activity of the
-service once you sign in with your API key. The service can also e-mail you a report when each of your jobs finishes.
+service once you sign in with your API key.
 
 Every request needs an **API key**, sent in the `X-API-Key` header; a key sees only the jobs created with it. Keys for
-the public instance are requested at <ikohut@fit.vutbr.cz>; give an e-mail address with the request if you want the
-job reports. This guide covers what is specific to MetaKat: the content of the files you send and receive, and the
-steps and states you meet in practice.
+the public instance are requested at <ikohut@fit.vutbr.cz>. The service can also e-mail you a report when each of
+your jobs finishes. The reports go to an address stored with your key, which only the operators can set: give the
+address when you request the key, or ask them to add it later (see
+[DocAPI administration](DocAPI-administration#keys)).
 
 ## Engines
 
