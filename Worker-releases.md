@@ -61,7 +61,8 @@ a local-VLM stage runs. The environments are separate because each vLLM release 
 CUDA 12.9. The two images share every layer below the vLLM one; that layer adds about 5 GB. The host driver must
 support CUDA 13.0 for it. CI has no GPU, so serving a model is validated on a GPU before a release.
 
-`v1.0.0` was published before the `-vllm` image existed and has only the plain image.
+`v1.0.0` was published before the `-vllm` image existed and has only the plain image; `v1.1.0` is the first release
+with both.
 
 ## Making a release
 

@@ -12,16 +12,16 @@ The worker image is `ghcr.io/dcgm/metakat-worker`, built from this repository's 
 It contains Python 3.12, PyTorch 2.13 with CUDA 12.9, the inference libraries and the pinned DocAPI and
 text-geometry-aligner submodules. Engine ZIPs are downloaded from DocAPI when needed. The image does not
 contain engines, job data or credentials. Worker releases and engine versions are independent; see
-[[Worker releases]]. The first release, `v1.0.0`, is published and can be pulled without logging in.
+[[Worker releases]]. Releases are public and can be pulled without logging in.
 
-Each release is meant to come as two images ([Worker releases](Worker-releases#two-images)):
+Each release comes as two images ([Worker releases](Worker-releases#two-images)):
 
 | Image | Runs |
 |---|---|
 | `ghcr.io/dcgm/metakat-worker:vX.Y.Z` | Every engine without a VLM, and every engine whose VLM is behind an API (`*.openai.*`). |
 | `ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm` | The same, plus the engines with a local VLM (`chapter.vlm`, `article.vlm`). |
 
-`v1.0.0` has only the first; no `-vllm` image has been published yet.
+Both exist from `v1.1.0` on; `v1.0.0` has only the first.
 
 ### Host requirements
 
