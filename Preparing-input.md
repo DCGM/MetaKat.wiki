@@ -135,19 +135,39 @@ annotated by a person (see [[Output formats]]). Its pages are matched to the ima
 `page_to_image_mapping`, which maps a page's `id` to its image name; each supplied page must carry the `batch_index` of
 its image in the batch order. Images without a supplied page get a new one.
 
-A value marked `"annotated": true` is kept exactly as supplied, whatever its confidence:
+A value marked `"annotated": true` is kept exactly as supplied, whatever its confidence. Name who supplied it, too:
+list the annotator once in `sources`, a person (`"type": "person"`) or a team (`"type": "organization"`) with
+`"role": "annotator"`, and point each value to it with `source`. Here a cataloguing department has checked the number
+and type of the first page:
 
 ```json
 {
-  "type": "page",
-  "id": "11111111-1111-4111-8111-111111111111",
   "batch_id": "5a7c9f0e-1b2d-4e3f-8a9b-0c1d2e3f4a5b",
-  "batch_index": 0,
-  "pageNumber": {"text": "55 [58]", "confidence": 1.0,
-                 "id": "22222222-2222-4222-8222-222222222222", "annotated": true},
-  "pageType": {"text": "titlePage", "confidence": 1.0, "annotated": true}
+  "sources": {
+    "33333333-3333-4333-8333-333333333333": {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "type": "organization", "role": "annotator", "name": "Cataloguing department"
+    }
+  },
+  "elements": [
+    {
+      "type": "page",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "batch_id": "5a7c9f0e-1b2d-4e3f-8a9b-0c1d2e3f4a5b",
+      "batch_index": 0,
+      "pageNumber": {"text": "55 [58]", "confidence": 1.0, "id": "22222222-2222-4222-8222-222222222222",
+                     "annotated": true, "source": "33333333-3333-4333-8333-333333333333"},
+      "pageType": {"text": "titlePage", "confidence": 1.0, "annotated": true,
+                   "source": "33333333-3333-4333-8333-333333333333"}
+    }
+  ],
+  "page_to_image_mapping": {"11111111-1111-4111-8111-111111111111": "0001.jpg"}
 }
 ```
+
+The source travels with the values into the result: the MODS provenance records them as annotated by that source
+(see [Sources and provenance](Exporters#sources-and-provenance)). A value without a source is still kept, but its
+provenance names no one and records it as read, like MetaKat's own values, so it cannot be told apart from them.
 
 Only explicit `true` protects a value; a missing flag, `null` or `false` does not. The flag says that the value comes
 from outside and must be preserved; it does not by itself claim that a person checked it.

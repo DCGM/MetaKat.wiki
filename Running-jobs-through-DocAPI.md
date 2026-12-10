@@ -117,8 +117,9 @@ The documentation's first example, *ProArc record: single monograph*, carries on
 }
 ```
 
-Its other examples show the records of a multipart monograph and of a periodical, and *Known values: an annotated
-page*, which supplies the page number and page type of the first image in `metakat_json`. An absent key and a `null`
+Its other examples show the records of a multipart monograph and of a periodical, and *MetaKat JSON: an annotated
+page and its source*, which supplies the page number and page type of the first image in `metakat_json`, with the
+department that checked them as their source. An absent key and a `null`
 one mean the same: nothing is supplied. Any other key makes the job fail. A file that is a plain ProArc record, with
 none of the three keys, is also accepted and read as `proarc_json`.
 

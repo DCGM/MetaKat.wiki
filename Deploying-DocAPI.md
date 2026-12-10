@@ -236,7 +236,7 @@ META_JSON_DESCRIPTION='Upload the metadata file of a job: information MetaKat sh
 The file is an object with up to three keys, each optional; an absent key and `null` mean the same:
 
 - `proarc_json`: the ProArc catalog record of the batch (its `packageInfo.json`), with the package `type` (`monograph` or `periodical`) and its `objects`, each with a `pid` (`uuid:...`), a `model` (`title`, `volume` or `unit`) and its MODS record as an XML string in `metadata`. MetaKat compares the title pages with it.
-- `metakat_json`: values already known, in the MetaKat JSON format of the result. Pages are matched to images through `page_to_image_mapping`; values marked `"annotated": true` are kept as supplied (page numbers and page types).
+- `metakat_json`: supplied values, in the MetaKat JSON format of the result, each best naming its annotator as its `source`. Pages are matched to images through `page_to_image_mapping`; values marked `"annotated": true` are kept as supplied (page numbers and page types).
 - `engine_config_override`: changes to the engine configuration for this job, for operators testing engine options.
 
 Any other key makes the job fail. A plain ProArc record, without these keys, is also accepted as `proarc_json`. A ProArc record that cannot be read does not stop the job; it runs as if no record had been supplied.
@@ -275,17 +275,22 @@ META_JSON_EXAMPLES='{
       {"pid": "uuid:985659fd-9a7a-4c42-947d-2b931cb98989", "model": "unit",
        "metadata": "MODS XML metadata for issue 1/2021"}]}}
   },
-  "KnownValues": {
-    "summary": "Known values: an annotated page",
-    "description": "The first image is a title page with the page number 55 [58].",
+  "MetakatJson": {
+    "summary": "MetaKat JSON: an annotated page and its source",
+    "description": "A cataloguing department has checked that the first image is a title page with the page number 55 [58].",
     "value": {"metakat_json": {
       "batch_id": "5a7c9f0e-1b2d-4e3f-8a9b-0c1d2e3f4a5b",
+      "sources": {"33333333-3333-4333-8333-333333333333": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "type": "organization", "role": "annotator", "name": "Cataloguing department"}},
       "elements": [
         {"type": "page", "id": "11111111-1111-4111-8111-111111111111",
          "batch_id": "5a7c9f0e-1b2d-4e3f-8a9b-0c1d2e3f4a5b", "batch_index": 0,
          "pageNumber": {"text": "55 [58]", "confidence": 1.0,
-                        "id": "22222222-2222-4222-8222-222222222222", "annotated": true},
-         "pageType": {"text": "titlePage", "confidence": 1.0, "annotated": true}}],
+                        "id": "22222222-2222-4222-8222-222222222222", "annotated": true,
+                        "source": "33333333-3333-4333-8333-333333333333"},
+         "pageType": {"text": "titlePage", "confidence": 1.0, "annotated": true,
+                      "source": "33333333-3333-4333-8333-333333333333"}}],
       "page_to_image_mapping": {"11111111-1111-4111-8111-111111111111": "0001.jpg"}}}
   }
 }'
