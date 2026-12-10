@@ -42,10 +42,13 @@ An image is a `.jpg`, `.jpeg`, `.png`, `.tif` or `.tiff` file; other files in th
 must be unique within the batch.
 
 Any ALTO producer works, including the ALTO files libraries already keep beside their scans. The ALTO must describe
-its image: the `WIDTH` and `HEIGHT` of its `Page` must be the size of the image. MetaKat finds values by laying the
-regions it detects on the image over the words of the ALTO, and it does not yet rescale them when the two sizes differ
-([MetaKat#48](https://github.com/DCGM/MetaKat/issues/48)): it only records a warning in the worker's log, and the
-regions then cover the wrong words, so page numbers, metadata and TOC entries are missed or read wrong.
+the same page as its image, and the `WIDTH` and `HEIGHT` of its `Page` must give its size. MetaKat finds values by
+laying the regions it detects on the image over the words of the ALTO. When the ALTO was made from a scan of another
+resolution, the regions are first scaled by the ALTO size over the image size, and every box in the output is still in
+pixels of the image. Scaling cannot fix an image cropped differently from the ALTO's scan: the worker's log warns when
+the two sizes differ in shape by more than 1 %, and the regions may then cover the wrong words, so page numbers,
+metadata and TOC entries are missed or read wrong. An ALTO `Page` without `WIDTH` and `HEIGHT` is taken as the size
+of the image, also with a warning.
 
 ## Supplied metadata (optional)
 
