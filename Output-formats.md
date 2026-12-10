@@ -437,28 +437,41 @@ The title of the provenance example, with the chapter's author, is stored as:
 }
 ```
 
-The title text is at `elements[n].title[0].text`, and its `id` is the one the provenance event carries. Most
-descriptive fields are lists, even with a single reading, and each kind of value has these members:
+The title text is at `elements[n].title[0].text`, and its `id` is the one the provenance event carries. A field
+holds a list even when there is a single reading, and each reading is an object: `text` is what was read,
+`confidence` a number from 0 to 1, `lang` the language of the reading or `null`, and `id` the value's UUID. A value
+supplied as authoritative also has `"annotated": true`. A title adds `translated`: `false` for the main title, `true`
+for a parallel title printed in another language, `null` when unknown; it does not say the work is a translation.
+The same holds for `subTitle`, `titleTocPage`, `subTitleTocPage` and `seriesName`. A name adds `type`, the kind of
+person or body: `personal`, `corporate`, `conference`, `family` or `null`. Its role is the field it is in, such as
+`author` or `translator`, and its `type` is unrelated to the record's own `type`, such as `volume`.
 
-- **Text**: `text` (string), `confidence` (number from 0 to 1), `lang` (language code or `null`), `id` (UUID),
-  optional `annotated` (boolean).
-- **Title**: all Text members plus `translated` (boolean or `null`). `true` means a parallel title printed in
-  another language; `false` means the main title; `null` means unknown. It does not say that the whole work is a
-  translation. Applies to `title`, `subTitle`, `titleTocPage`, `subTitleTocPage` and `seriesName`.
-- **Agent**: all Text members plus `type` (`personal`, `corporate`, `conference`, `family`, or `null`). The field
-  name, such as `author` or `translator`, gives the role; `type` says what kind of person or body it is. The record's
-  own `type`, such as `volume`, is a separate field.
-- **Label**: `text` (the field's label/code), `confidence`, `lang`, `id`, optional `annotated`. Unlike Text, its ID is
-  generated if omitted on input; it has no OCR region. The label vocabulary is stated in its table row; page types
-  are listed in [[Dataset - Page types]]. `language` and `originalLanguage` are lists of labels.
-- **Boolean**: `val` (a JSON boolean, not a string), `confidence`, `lang`, `id`, optional `annotated`. Used by
-  `startsDocument`; confidence belongs to the selected true/false decision. Its ID is generated if omitted.
-- **Dimensions**: `width`, `height`, both positive numbers. No text, confidence or value ID.
-- **Range[]**: a list of `[pageIndex, entry_id]` pairs, used by `pageIndexStart`/`pageIndexEnd`. The index is 1-based
-  within the containing document; the UUID identifies the range entry, not the page. Several pairs allow
-  discontinuous runs. No text or confidence is attached to a pair.
-- **Group[]**: objects with `id`, `type`, `members`; see [JSON groups](#json-groups) below. These are containers of
-  value/group IDs, not readings with a confidence.
+A value chosen from a fixed list, such as a page type or a language, has the same members, with the chosen code as
+its `text`; the field tables give each list, and page types are listed in [[Dataset - Page types]]. A title page is:
+
+```json
+"pageType": {"text": "titlePage", "confidence": 0.88, "lang": null, "id": "…"}
+```
+
+A yes-or-no decision, which is whether a page starts a new document (`startsDocument`), holds a JSON boolean in
+`val` instead of `text`, and its confidence is that of the decision taken:
+
+```json
+"startsDocument": {"val": true, "confidence": 0.97, "lang": null, "id": "…"}
+```
+
+The pages of a chapter or article are given by scan index in `pageIndexStart` and `pageIndexEnd`, each a list of
+pairs of a page index, counted from 1 within the document, and an ID that a page-range group can refer to. Several
+pairs describe a run that is interrupted, as an article continued later in the issue. A page's image and ALTO sizes,
+`imageDim` and `altoDim`, are plain numbers. A chapter on scans 11 to 30 and a page scanned at A4 size give:
+
+```json
+"pageIndexStart": [[11, "…"]], "pageIndexEnd": [[30, "…"]]
+"imageDim": {"width": 2480, "height": 3508}
+```
+
+Groups, the last kind, link values read together and are described [below](#json-groups). The record's `id`,
+`parent_id`, `type`, `hierarchy`, indices and `representative` are plain values, not objects.
 
 ### JSON groups
 
@@ -487,9 +500,8 @@ precision; it is not required for a valid record. A copyright date, for example,
 
 ### Conventions of MetaKat JSON
 
-Unknown field names are rejected when JSON is supplied as input, not silently ignored. `id`, `parent_id`,
-`batch_id`, record `type`, `hierarchy`, indices and `representative` are plain values, not wrapped objects. A
-missing value is `null`,
+Unknown field names are rejected when JSON is supplied as input, not silently ignored, and a supplied code or
+yes-or-no value without an `id` gets one. A missing value is `null`,
 and `annotated` is left out unless set. The extra members of a title or agent can be `null` when its translation
 status or kind is unknown, with any engine; the engine marks in the tables say which engines recognise them, not
 whether the keys appear. Confidence is for ranking and review, not a calibrated probability. `lang` is the language
