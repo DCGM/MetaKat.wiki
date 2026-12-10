@@ -31,7 +31,8 @@ MetaKat describes a batch as a hierarchy of records. The documents are:
 - `title`: the work shared by the volumes of a multipart monograph, or a periodical.
 - `volume`: a book, a volume of a multipart monograph, or a volume (year) of a periodical.
 - `issue`: an issue of a periodical volume.
-- `supplement`: a supplement to a volume or an issue.
+- `supplement`: something issued with a book volume, such as a map, an atlas or plates, or with a periodical
+  volume or issue.
 
 A book volume, an issue and a supplement hold the `page` records of their pages, one for each image. A book volume
 and an issue can also hold internal parts, `chapter` or `article`, which can nest under the headings of a table of
