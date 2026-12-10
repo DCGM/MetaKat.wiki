@@ -292,64 +292,14 @@ keeps what has no MODS equivalent, such as `startsDocument`, unparsed TOC page r
 
 ### MetaKat provenance
 
-Records with exported readings or classifications include:
-
-```xml
-<mods:extension type="metakatProvenance">
-  <mkp:provenance version="1.1">…</mkp:provenance>
-</mods:extension>
-```
-
-Here `mods` is `http://www.loc.gov/mods/v3`, and `mkp` is MetaKat's namespace
-`https://github.com/DCGM/MetaKat/ns/provenance/1.0`. Prefixes can vary; use the namespace URI to identify elements.
-The extension records what was read, how confident the producer was, where the evidence is, and which software
-and engine produced it. It is MetaKat's own format, organised around assertions and events; it is not a PREMIS
-record. A record without exported readings or classifications has no extension, and standalone MODS export can
-leave it out with `--no-provenance`.
-
-An `assertion` identifies the MODS value:
-
-- `target`: `#` followed by the `ID` of the MODS container holding the value.
-- `property`: the MODS property holding that value, such as `title`, `namePart`, or the `type` attribute of a genre.
-- `index`: the 1-based occurrence of the property within that container.
-- `selectedEvent`: ID of the event whose reading was selected for the ordinary MODS value.
-
-An assertion can hold several `event` readings, for example an opening-page abstract and its same-language TOC
-reading. Primary and alternative titles instead have separate assertions targeting their own MODS containers. An internal
-part's `dateIssued` has no ordinary MODS destination: its assertion has no `target` and retains the date only
-in provenance. The extension does not automatically preserve every JSON field: values marked “JSON only” in the
-tables remain in JSON unless the table explicitly says provenance-only.
-
-Each `event` describes one reading or classification:
-
-- `id`: the extracted value's JSON UUID, or a generated identifier combining record ID, field and label for a
-  classification. `selectedEvent` refers to this identifier.
-- `action`: what the value's source did: `extract` for a text reading and `classify` for a classifier label by a
-  MetaKat run, `import` for a value imported from a catalogue, `annotate` for a value set by a person. `field`: the
-  originating MetaKat field, such as `title`, `titleTocPage`, `pageType` or `side`.
-- `observedValue`: the reading, with `lang` when known; it can differ from another reading of the same assertion.
-- `confidence`: a number from 0 to 1, intended for review/ranking rather than a calibrated probability. Absent when
-  the source gives none, as a catalogue does.
-- `evidence`, when available: `page` is the page UUID as `urn:uuid:…`. Optional `xywh` is the image region as
-  `pixel:x,y,width,height`, measured from the top-left corner of the page image. Coordinates are whole pixels;
-  fractional boxes are expanded to the smallest enclosing integer-pixel rectangle. A classification can identify
-  its page without a text region; missing evidence does not make a reading invalid.
-- `evidence/altoRef`, when available: one reference per source OCR element, with `element` (`TextBlock`, `TextLine`,
-  `String`) and `id` (its exact ALTO `ID`). Blocks precede lines, then words; each level is in reading order. IDs are
-  local to the named page's ALTO file. The JSON page-to-file maps locate the corresponding image and OCR files.
-- `source`: who produced the value. A MetaKat run is two entries: the application (`type="software"`,
-  `role="application"`, `name`, `version`) and the engine when known (`role="engine"`, `name`, optional `version`).
-  Any other source is one entry with its role: `catalogue`, with `identifier` naming the record the value was imported
-  from (for ProArc, its `pid`), or `annotator`. A value with no known source has no `source`.
-
-Where a field has values marked `annotated`, such as those imported from a catalogue, only those are written to the
-ordinary MODS elements. What MetaKat read for the field stays in provenance, as further events of the assertion of
-the first annotated value. The exporter writes the outcome and sources but not `eventDateTime`, as the value model
-has no reading timestamp; a MODS `recordCreationDate` is the record's export time, not the time the value was read.
-
-This shortened record describes a title read on a page. `selectedEvent` identifies the reading used in
-`titleInfo/title`; the extension supplies its confidence, image region, ALTO block and software/engine identities.
-Other MODS fields are omitted here:
+Every value MetaKat writes into a MODS record was read from a page, chosen by a classifier, taken from a catalogue or
+set by a person. The provenance extension says, for each such value, where it came from: the page and the image
+region it was read from, how confident MetaKat was, and which software produced it. It sits in one `mods:extension`
+at the end of the record, so a reader that does not need it skips it. The format is MetaKat's own, not a PREMIS
+record, in the namespace `https://github.com/DCGM/MetaKat/ns/provenance/1.0`, written with the prefix `mkp` here;
+prefixes can vary, so match elements by the namespace URI. A record with no such value has no extension, and
+standalone MODS export leaves it out with `--no-provenance`. A chapter whose title MetaKat read on its opening page
+gives this record, with its other MODS fields left out:
 
 ```xml
 <mods:mods xmlns:mods="http://www.loc.gov/mods/v3"
@@ -381,16 +331,69 @@ Other MODS fields are omitted here:
 </mods:mods>
 ```
 
-The page in `evidence@page` matches a JSON page `id`; `TB_3` identifies a block in that page's ALTO. To read the
-selected title, follow the assertion's `target` to `TITLE_INFO_1` and its `property="title"`, `index="1"` to the first
-`mods:title` there. Other readings, if present, are additional events in this same assertion.
+The `assertion` points at one value of the record. `target` names its container by the container's `ID`,
+`property` the element inside it, and `index` which occurrence, counting from 1; here that is the first
+`mods:title` in `TITLE_INFO_1`. Each `event` inside the assertion is one reading of that value, and `selectedEvent`
+names the one the record holds. The event says what happened, `action="extract"` for text read from a page, and
+`field` names the MetaKat field it was read as. `observedValue` is what was read, with `lang` when known, and
+`confidence` is a number from 0 to 1, meant for ranking and review rather than as a calibrated probability.
 
-The namespace identifies the major format version. A breaking change requires a new namespace; additive changes
-keep the namespace and increment `provenance@version`, so readers should tolerate unknown optional additions.
-The current namespace is 1.0 and the wrapper version 1.1; 1.1 added the `import` and `annotate` actions, the
-`catalogue` and `annotator` roles, `identifier` on a source, and leaving out `confidence`. The example's
-application/engine versions identify software, not the provenance format. The application version is the release of
-the worker image that ran, such as `1.0.0`, or `local` for any other run.
+`evidence` says where the reading came from. `page` is the page's ID, the same as its `id` in JSON, as
+`urn:uuid:…`. `xywh` is the region of the page image in pixels, `pixel:x,y,width,height` from its top-left corner,
+widened to whole pixels. Each `altoRef` names one OCR element the text came from, by its `ID` in that page's ALTO
+file: text blocks first, then lines, then words, each in reading order. The JSON page-to-file maps lead from the
+page ID to its image and ALTO files. Any part of the evidence can be missing, and a reading without it is still
+valid. `source` says who produced the reading. A MetaKat run gives two: the application, whose `version` is the
+release of the worker image that ran, such as `1.0.0`, or `local` for any other run, and the engine, when known. An
+event whose source is unknown has none.
+
+A value chosen by a classifier instead of read has `action="classify"`, the chosen label as its reading, and
+evidence that names only the page. Its event ID joins the record ID, the field and the label. A title page gives:
+
+```xml
+<mods:genre ID="GENRE_1" type="titlePage">page</mods:genre>
+…
+<mkp:assertion target="#GENRE_1" property="type" index="1" selectedEvent="…-pageType-titlePage">
+  <mkp:event id="…-pageType-titlePage" action="classify" field="pageType">
+    <mkp:observedValue>titlePage</mkp:observedValue>
+    <mkp:confidence>0.88</mkp:confidence>
+    <mkp:evidence page="urn:uuid:…" />
+    <mkp:source type="software" role="application" name="MetaKat" version="1.0.0" />
+  </mkp:event>
+</mkp:assertion>
+```
+
+A value taken from a catalogue is the one the record holds, and what MetaKat read for the same field follows as
+further events of the same assertion. The catalogue's event has `action="import"`, no confidence, and a source
+naming the catalogue record, for ProArc its `pid`. A title supplied by ProArc and also read on the title page gives:
+
+```xml
+<mkp:assertion target="#TITLE_INFO_1" property="title" index="1" selectedEvent="e1…">
+  <mkp:event id="e1…" action="import" field="title">
+    <mkp:observedValue>Kytice z pověstí národních</mkp:observedValue>
+    <mkp:source type="software" role="catalogue" name="ProArc" identifier="uuid:…" />
+  </mkp:event>
+  <mkp:event id="e2…" action="extract" field="title">
+    <mkp:observedValue>Kytice</mkp:observedValue>
+    <mkp:confidence>0.94</mkp:confidence>
+    …
+  </mkp:event>
+</mkp:assertion>
+```
+
+A value set by a person has `action="annotate"` and a source with the role `annotator`. Two readings of the same
+value, such as an opening-page abstract and the same-language synopsis in the table of contents, are two events of
+one assertion. An opening-page title and a TOC title are different values instead, a primary and an alternative
+`titleInfo`, each with its own assertion. An internal part's `dateIssued` has no place in its MODS record, so its
+assertion has no `target` and the date is kept only in provenance. Fields marked “JSON only” in the tables stay in
+JSON, and no event has an `eventDateTime`, because MetaKat keeps no time of reading; a record's `recordCreationDate`
+is its export time.
+
+The namespace carries the major version of the format: a breaking change gets a new namespace, while an addition
+keeps it and raises `provenance@version`, so readers should accept optional elements and attributes they do not
+know. The current namespace is 1.0 and the version 1.1, which added the `import` and `annotate` actions, the
+`catalogue` and `annotator` roles, `identifier` on a source, and events without `confidence`. The `version` of a
+`source` is that of the software, not of the format.
 
 ### Choices within standard MODS
 
