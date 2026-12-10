@@ -95,6 +95,8 @@ provider, a local Czech one among them. The external servers receive only those 
 engine's description says whether it uses external servers; engines without a VLM keep the whole batch on MetaKat's
 own machines.
 
+## Where to read next
+
 <!-- pdf:skip -->
 The rest of this wiki is organized by what you want to do:
 
@@ -110,12 +112,12 @@ The rest of this wiki is organized by what you want to do:
 <!-- pdf:only
 The rest of this manual is organized by what you want to do:
 
-| Part | For whom |
-|---|---|
-| **User guide** | Anyone sending batches to MetaKat or integrating it into another product: what to send, how to send it, what comes back. |
-| **Deployment guide** | Administrators running their own MetaKat service. |
-| **Technical description** | Readers who want to know how each stage works inside. |
-| **Appendix** | The annotated datasets MetaKat is trained and evaluated on, and the publications connected to the project. |
+- The **[User guide](User-guide)** is for anyone sending batches to MetaKat or integrating it into another product:
+  what to send, how to send it, what comes back.
+- The **[Deployment guide](Deployment-guide)** is for administrators running their own MetaKat service.
+- The **[Technical description](Technical-description)** is for readers who want to know how each stage works inside.
+- The **appendix** describes the annotated datasets MetaKat is trained and evaluated on, and the publications
+  connected to the project.
 
 The online documentation, including the annotation instructions for the datasets, is at
 <https://github.com/DCGM/MetaKat/wiki>.
