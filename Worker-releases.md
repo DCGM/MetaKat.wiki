@@ -31,8 +31,9 @@ release tag is pushed; branches and pull requests build no image. It:
 3. builds the production image and checks it offline: `--version`, the CUDA build of PyTorch, startup with a dummy
    key and clean shutdown on Docker stop;
 4. checks that the image's outputs record the release version (`check_outputs.py`);
-5. builds the `-vllm` image and checks that it extends the production image layer by layer, that its vLLM starts its
-   command line, and that its outputs record the release version too;
+5. builds the `-vllm` image and checks that it extends the production image layer by layer, that its vLLM is installed
+   with a CUDA 13.0 PyTorch and `VLLM_EXECUTABLE` exists (vLLM's command line needs a GPU even for `--version`, so
+   serving a model is validated on a GPU before a release), and that its outputs record the release version too;
 6. publishes both images to `ghcr.io/dcgm/metakat-worker`, refusing a version that already exists.
 
 No API credentials, model downloads, SMTP or paid inference are needed. GitHub-hosted CI has no GPU; deployment GPU
