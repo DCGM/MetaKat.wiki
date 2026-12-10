@@ -158,17 +158,16 @@ A job passes through these states:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> new: job created
-    new --> queued: all required files uploaded
-    queued --> processing: a worker takes the job
+    state "not final" as open {
+        [*] --> new: job created
+        new --> queued: all required files uploaded
+        queued --> processing: a worker takes the job
+        processing --> error: the attempt failed
+        error --> queued: retried automatically
+    }
     processing --> done
-    processing --> error: the attempt failed
-    error --> queued: retried automatically
     error --> failed: no attempts left
-    new --> cancelled
-    queued --> cancelled
-    processing --> cancelled
-    error --> cancelled
+    open --> cancelled: cancelled by you
     done --> [*]
     failed --> [*]
     cancelled --> [*]
