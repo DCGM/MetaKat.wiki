@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/toc/download_articles/README.md @ 8958b86 -->
+<!-- summarizes: metakat/toc/download_articles/README.md @ baf41c6 -->
 
 The article title page sampler collects the first pages of journal articles from Czech digital libraries and
 journal websites, together with what each library records about the article. It was used to build the

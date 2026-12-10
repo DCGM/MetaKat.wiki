@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/io/mods/README.md, metakat/README.md (Sources, Interactive PDF metadata) @ 8958b86 -->
+<!-- summarizes: metakat/io/mods/README.md, metakat/README.md (Sources, Interactive PDF metadata) @ baf41c6 -->
 
 MetaKat's result is a `MetakatIO`, written as MetaKat JSON. Two exporters turn it into other forms:
 
