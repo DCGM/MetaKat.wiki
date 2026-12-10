@@ -78,6 +78,7 @@ flowchart TB
         T --> V3["volume<br/>Part 3"]
         V3 --> P3["pages<br/>chapters"]
         V3 --> S3["supplement<br/>Atlas"]
+        S3 --> RS3["pages"]
     end
     subgraph SINGLE["Single-volume monographs"]
         direction TB
@@ -86,6 +87,7 @@ flowchart TB
         A --> PA["pages<br/>chapters"]
         B --> PB["pages<br/>chapters"]
         B --> SB["supplement<br/>Map"]
+        SB --> RSB["pages"]
     end
     SINGLE ~~~ PERIODICAL
     MULTI ~~~ PERIODICAL
