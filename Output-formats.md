@@ -50,45 +50,46 @@ A periodical goes one level deeper: its title holds its volumes (years), each vo
 pages and articles. A supplement issued with a periodical goes under the issue it came with, or under its volume in
 place of an issue. Monographs and a periodical with two volumes and a supplement give these records:
 
+<!-- pdf:place b -->
 <!-- pdf:caption Records of monographs and of a periodical -->
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 6, "diagramPadding": 4}}}%%
 flowchart TB
     subgraph PERIODICAL["One periodical"]
         direction LR
-        T2["title<br/>Periodical"]
-        T2 ----> Y1["volume<br/>Year 1"]
-        T2 ----> Y2["volume<br/>Year 2"]
-        Y1 ----> I1["issue<br/>Issue 1"]
-        Y1 ----> I2["issue<br/>Issue 2"]
-        Y2 ----> I3["issue<br/>Issue 1"]
-        I1 ----> R1["pages<br/>articles"]
-        I2 ----> R2["pages<br/>articles"]
-        I3 ----> R3["pages<br/>articles"]
-        I3 ----> S["supplement<br/>Map"]
-        S --> R4["pages<br/>articles"]
+        T2["title<br/>Periodical&nbsp;&nbsp;"]
+        T2 -----> Y1["volume<br/>Year 1"]
+        T2 -----> Y2["volume<br/>Year 2"]
+        Y1 -----> I1["issue<br/>Issue 1"]
+        Y1 -----> I2["issue<br/>Issue 2"]
+        Y2 -----> I3["issue<br/>Issue 1"]
+        I1 -----> R1["pages<br/>articles"]
+        I2 -----> R2["pages<br/>articles"]
+        I3 -----> R3["pages<br/>articles"]
+        I3 -----> S["supplement<br/>Supplement 1"]
+        S ---> R4["pages<br/>articles"]
     end
     subgraph MULTI["One multipart monograph"]
         direction LR
-        T["title<br/>Shared work"]
+        T["title<br/>Shared title"]
         T --> V1["volume<br/>Part 1"]
         T --> V2["volume<br/>Part 2"]
         T --> V3["volume<br/>Part 3"]
         V1 --> P1["pages<br/>chapters"]
         V2 --> P2["pages<br/>chapters"]
         V3 --> P3["pages<br/>chapters"]
-        V3 --> S3["supplement<br/>Atlas"]
+        V3 --> S3["supplement<br/>Supplement 1"]
         S3 --> RS3["pages<br/>chapters"]
     end
     subgraph SINGLE["Single-volume monographs"]
         direction LR
-        A["volume<br/>Book A"] --> PA["pages<br/>chapters"]
-        B["volume<br/>Book B"] --> PB["pages<br/>chapters"]
-        B --> SB["supplement<br/>Map"]
-        SB --> RSB["pages<br/>chapters"]
-        C["volume<br/>Book C"] --> PC["pages<br/>chapters"]
-        A ~~~ SB
-        C ~~~ SB
+        A["volume<br/>Book A"] -----> PA["pages<br/>chapters"]
+        B["volume<br/>Book B"] -----> PB["pages<br/>chapters"]
+        B -----> SB["supplement<br/>Supplement 1"]
+        SB --> RSB["pages<br/>chapters&nbsp;"]
+        C["volume<br/>Book C"] -----> PC["pages<br/>chapters"]
+        A ~~~~~~ SB
+        C ~~~~~~ SB
     end
     SINGLE ~~~ PERIODICAL
     MULTI ~~~ PERIODICAL
