@@ -272,10 +272,9 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | **Scans** | Scans the part takes up. | **`<part type="pageIndex">`** | | | |
 | First scan | Where each run of the part starts, counted from 1 in its document. | `<extent>` › `<start>` | `pageIndexStart` | all | C, Aᵛ |
 | Last scan | Where each run ends. | `<extent>` › `<end>` | `pageIndexEnd` | all | C, Aᵛ |
-| **Provenance** | Where each value came from. | **`<extension>`** | | | |
-| Date | Date printed on the article’s page. | provenance only | `dateIssued.text` | article | — |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | |
 | Parent | UUID of the containing document or enclosing part. | not in MODS | `parent_id` | all | C, Aᵛ |
+| Date | Date printed on the article’s page. | not in MODS | `dateIssued.text` | article | — |
 | Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. | not in MODS | `authorCipher.text` | all | Aᵛ |
 | E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — |
 | Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article (review) | Aᵛ |
@@ -287,7 +286,9 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | Page reference (TOC) | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | C, Aᵛ |
 | Groups | Links title readings, names, reviewed works and page ranges. | shapes the shared elements | `groups` | all | C, Aᵛ |
 
-Here too `parent_id` and `groups` are structure, and MODS has no element for an e-mail address. A cipher such as
+Here too `parent_id` and `groups` are structure, and MODS has no element for an e-mail address. A chapter or article
+has no `<originInfo>`, so a date printed on an article's page is kept only in its provenance; no current engine reads
+it. A cipher such as
 “-ek-” is not a resolved name, so it is not written as one. The whole review citation is exported in its parts, the
 reviewed work's title, author and imprint, and the unparsed page reference as the printed pages it gives. The TOC
 marker, such as “Kapitola VIII.”, has no place of its own in MODS, and its number is exported as the part number.
