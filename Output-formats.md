@@ -48,11 +48,11 @@ and a multipart monograph gives its volumes under their shared title.
 
 A periodical goes one level deeper: its title holds its volumes (years), each volume its issues, and each issue its
 pages and articles. A supplement issued with a periodical goes under the issue it came with, or under its volume in
-place of an issue. Monographs and a periodical with two volumes give these records:
+place of an issue. Monographs and a periodical with two volumes and a supplement give these records:
 
 <!-- pdf:caption Records of monographs and of a periodical -->
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 6, "diagramPadding": 4}}}%%
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 40, "padding": 6, "diagramPadding": 4}}}%%
 flowchart TB
     subgraph PERIODICAL["One periodical"]
         direction LR
@@ -65,6 +65,8 @@ flowchart TB
         I1 --> R1["pages<br/>articles"]
         I2 --> R2["pages<br/>articles"]
         I3 --> R3["pages<br/>articles"]
+        I3 --> S["supplement<br/>Map"]
+        S --> R4["pages"]
     end
     subgraph MULTI["One multipart monograph"]
         direction TB
@@ -73,6 +75,9 @@ flowchart TB
         T --> V2["volume<br/>Part 2"]
         V1 --> P1["pages<br/>chapters"]
         V2 --> P2["pages<br/>chapters"]
+        T --> V3["volume<br/>Part 3"]
+        V3 --> P3["pages<br/>chapters"]
+        V3 --> S3["supplement<br/>Atlas"]
     end
     subgraph SINGLE["Single-volume monographs"]
         direction TB
@@ -80,6 +85,7 @@ flowchart TB
         G ~~~ B["volume<br/>Book B"]
         A --> PA["pages<br/>chapters"]
         B --> PB["pages<br/>chapters"]
+        B --> SB["supplement<br/>Map"]
     end
     SINGLE ~~~ PERIODICAL
     MULTI ~~~ PERIODICAL
