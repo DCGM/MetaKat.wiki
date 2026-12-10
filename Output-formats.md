@@ -53,19 +53,21 @@ flowchart TB
         direction TB
         PT["title<br/>Periodical"]
         PT --> Y1["volume<br/>Year 1"]
-        Y1 --> I1["issue<br/>Issue 1<br/><i>pages, articles</i>"]
-        Y1 --> I2["issue<br/>Issue 2<br/><i>pages, articles</i>"]
+        Y1 --> I1["issue<br/>Issue 1"]
+        Y1 --> I2["issue<br/>Issue 2"]
+        PT --> Y2["volume<br/>Year 2"]
+        Y2 --> I3["issue<br/>Issue 1"]
     end
     subgraph MULTI["One multipart monograph"]
         direction TB
         T["title<br/>Shared work"]
-        T --> V1["volume<br/>Part 1<br/><i>pages, chapters</i>"]
-        T --> V2["volume<br/>Part 2<br/><i>pages, chapters</i>"]
+        T --> V1["volume<br/>Part 1"]
+        T --> V2["volume<br/>Part 2"]
     end
     subgraph SINGLE["Single-volume monographs"]
         direction TB
-        A["volume<br/>Book A<br/><i>pages, chapters</i>"]
-        B["volume<br/>Book B<br/><i>pages, chapters</i>"]
+        A["volume<br/>Book A"]
+        B["volume<br/>Book B"]
     end
 ```
 
