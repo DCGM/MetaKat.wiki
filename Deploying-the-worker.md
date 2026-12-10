@@ -17,6 +17,9 @@ with [CDI support](https://docs.nvidia.com/datacenter/cloud-native/container-too
 `nvidia-ctk cdi list` shows the GPU. CUDA and everything else are inside the image. The `-vllm` image needs a driver
 that supports CUDA 13.0.
 
+Besides the full release, such as `v1.2.0`, each image is also tagged `v1.2`, `v1` and `latest`, which move to the
+newest release; pin the full release, so that a worker changes only when you update it.
+
 ## API keys
 
 The engines whose name contains `openai` call GPT-6 Luna through OpenRouter, with the OpenRouter key of the worker.

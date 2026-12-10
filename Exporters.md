@@ -55,7 +55,7 @@ or corrected the value. A run gives every value it creates its own source, and v
 theirs, so a value read in an earlier run still names that run. The MODS provenance writes each value's source.
 
 The version of MetaKat in its outputs is the release of the worker image that ran, such as `1.0.0`; any other run,
-such as a local one, reports `local` (see [[Worker releases]]).
+such as a local one, reports `local`.
 
 ## Reading MODS
 

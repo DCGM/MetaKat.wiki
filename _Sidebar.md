@@ -10,8 +10,6 @@
 - [[Deploying the worker]]
 - [[Engines and models]]
 - [[Settings reference]]
-- [[Worker releases]]
-- [[Installing MetaKat]]
 
 **[[Technical description]]**
 - [[Page number processing]]
@@ -22,7 +20,6 @@
 - [[Input parsing]]
 - [[Exporters]]
 - [[Configuration reference]]
-- [[Article title page sampler]]
 
 **[[Datasets]]**
 - [[Page types|Dataset - Page types]]

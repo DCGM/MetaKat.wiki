@@ -100,7 +100,7 @@ was imported from, or a person (see [Sources and provenance](Exporters#sources-a
 ## Development
 
 MetaKat installs in tiers, from the bare data model to the full worker, so that each environment installs only what
-it needs. The tiers are listed in [Installing MetaKat](Installing-MetaKat#installation-tiers). Engines are imported only
+it needs. The tiers are listed in the [repository README](https://github.com/DCGM/MetaKat/blob/main/metakat/README.md#installation). Engines are imported only
 when a pipeline selects them. A missing dependency is reported before any page is read, with the tier that provides
 it.
 
@@ -127,4 +127,4 @@ The pages that follow describe:
 | [[Shared components]] | Common models, line OCR and the vision-language model client. |
 | [[Input parsing]] | The worker's metadata file and the reading of ProArc packages. |
 | [[Exporters]] | MODS export with provenance, value sources, and the interactive PDF. |
-| [[Article title page sampler]] | Collecting article title pages from digital libraries for the datasets. |
+| [[Configuration reference]] | The pipeline configuration, its paths and per-job overrides. |
