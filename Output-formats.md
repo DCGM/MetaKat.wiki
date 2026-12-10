@@ -1,13 +1,13 @@
-MetaKat returns a hierarchy of documents, their internal parts and their pages. The result archive contains
-`metakat.json` for the whole scan batch and a `mods/` directory with one MODS 3.8 record per element, named
-`<id>.xml`. JSON retains the complete structure and evidence; MODS contains the fields that map to library records.
+MetaKat returns its result as a ZIP archive of two parts:
+
+- `metakat.json`, the whole batch in one file: the hierarchy of its records, every value read with its confidence and
+  evidence, and information on the processing.
+- `mods/<id>.xml`, one MODS 3.8 record for each record of the hierarchy, with the fields that map to library records.
 
 <!-- pdf:skip -->
 **On this page**
 
 - [Document hierarchy](#document-hierarchy)
-  - [Monographs and chapters](#monographs-and-the-chapter-extension)
-  - [Periodicals and articles](#periodicals-and-the-article-extension)
 - [Bibliographic fields: title, volume, issue, supplement](#bibliographic-records-title-volume-issue-supplement)
 - [Internal-part fields: chapter, article](#internal-parts-chapter-article)
 - [Page fields](#pages)
@@ -26,82 +26,60 @@ MetaKat returns a hierarchy of documents, their internal parts and their pages. 
 
 ## Document hierarchy
 
-The graphs show the document hierarchy produced by each engine and how an extended engine adds internal parts.
-Arrows mean “contains”; the boxes around the nodes identify the engine responsible for that part of the output.
-In JSON, the records are objects in `elements[]`, connected by `parent_id`.
+MetaKat describes a batch as a hierarchy of records. The documents are:
 
-### Monographs and the chapter extension
+- `title`: the work shared by the volumes of a multipart monograph, or a periodical.
+- `volume`: a book, a volume of a multipart monograph, or a volume (year) of a periodical.
+- `issue`: an issue of a periodical volume.
+- `supplement`: a supplement to a volume or an issue.
 
-The **`monograph` engine (M)** handles either several independent single-volume books or the volumes of one
-multipart work. Independent books have separate `volume` roots; a multipart work has one shared `title` above its
-volumes. These are two alternative scan-batch arrangements.
+A book volume, an issue and a supplement hold the `page` records of their pages, one for each image. A book volume
+and an issue can also hold internal parts, `chapter` or `article`, which can nest under the headings of a table of
+contents. An internal part owns no pages: its page range says which of its document's pages it takes up. A supplement
+bound into a book can take up pages in its middle; the book's pages after it belong to the book again.
 
-The **`chapter` engine (C)** includes the monograph processing and extends each book volume with its chapters,
-using its TOC and chapter-opening pages.
+The records follow the [forms a batch can take](Preparing-input#the-batch-directory). A batch of single-volume
+monographs, or of one multipart monograph, gives these records:
 
-The records of books, and the engine that creates each:
-
+<!-- pdf:caption Records of monographs -->
 ```mermaid
 flowchart TB
-    subgraph M["monograph engine (M): document hierarchy"]
-        subgraph SINGLE["Several independent single-volume books"]
-            A["volume<br/>Book A"]
-            B["volume<br/>Book B"]
-        end
-        subgraph MULTI["One multipart work"]
-            T["title<br/>Shared work"]
-            T --> V1["volume<br/>Part 1"]
-            T --> V2["volume<br/>Part 2"]
-        end
+    subgraph SINGLE["Single-volume monographs"]
+        A["volume<br/>Book A"]
+        B["volume<br/>Book B"]
     end
-    subgraph C["chapter engine (C): adds chapters to each volume"]
-        CA["chapters<br/>of Book A"]
-        CB["chapters<br/>of Book B"]
-        CV1["chapters<br/>of Part 1"]
-        CV2["chapters<br/>of Part 2"]
+    subgraph MULTI["One multipart monograph"]
+        T["title<br/>Shared work"]
+        T --> V1["volume<br/>Part 1"]
+        T --> V2["volume<br/>Part 2"]
     end
-    A --> CA
-    B --> CB
-    V1 --> CV1
-    V2 --> CV2
+    A --> PA["pages, chapters"]
+    B --> PB["pages, chapters"]
+    V1 --> P1["pages, chapters"]
+    V2 --> P2["pages, chapters"]
 ```
 
-### Periodicals and the article extension
+A batch of one periodical gives these:
 
-The **`periodical` engine (P)** handles issues of one periodical, potentially spanning several volumes (years).
-It creates a shared `title`, the volumes, and their individual issues. The bottom-level document is an **issue**.
-
-The **`article.vlm` engine (A)** includes the periodical processing and extends each issue with its articles
-and reviews (`article` elements), using its article TOC and article opening-page VLMs.
-
-The records of periodicals, and the engine that creates each:
-
+<!-- pdf:caption Records of a periodical -->
 ```mermaid
 flowchart TB
-    subgraph P["periodical engine (P): document hierarchy"]
-        T["title<br/>Periodical"]
-        T --> V1["volume<br/>Year 1"]
-        T --> V2["volume<br/>Year 2"]
-        V1 --> I1["issue<br/>Issue 1"]
-        V1 --> I2["issue<br/>Issue 2"]
-        V2 --> I3["issue<br/>Issue 1"]
-    end
-    subgraph A["article.vlm engine (A): article extension"]
-        A1["articles / reviews<br/>of Year 1, Issue 1"]
-        A2["articles / reviews<br/>of Year 1, Issue 2"]
-        A3["articles / reviews<br/>of Year 2, Issue 1"]
-    end
-    I1 --> A1
-    I2 --> A2
-    I3 --> A3
+    T["title<br/>Periodical"]
+    T --> V1["volume<br/>Year 1"]
+    T --> V2["volume<br/>Year 2"]
+    V1 --> I1["issue<br/>Issue 1"]
+    V1 --> I2["issue<br/>Issue 2"]
+    V2 --> I3["issue<br/>Issue 1"]
+    I1 --> A1["pages, articles"]
+    I2 --> A2["pages, articles"]
+    I3 --> A3["pages, articles"]
 ```
 
-Each bottom-level document also owns its `page` records. Chapter/article page ranges identify which of those pages
-an internal part occupies; pages remain attached to their document. Chapters and articles can nest under TOC headings.
-A `supplement` attaches to a volume or issue and has its own pages. A supplement bound into a book can occupy an
-interior run: when the book’s printed pagination resumes, those later pages belong to the book volume again.
-The [field tables](#bibliographic-records-title-volume-issue-supplement) describe these records field by field, for
-the M, P, C and A engines.
+Each record is one object in `elements[]` of `metakat.json`, linked to its parent by `parent_id`, and one MODS file,
+`mods/<id>.xml`, under the same `id`. The fields of each kind of record, and where they go in MODS, are in the
+[field tables](#bibliographic-records-title-volume-issue-supplement). Which records a job produces depends on its
+[engine](User-guide#engines): every engine produces the documents and their pages, and the chapter and article engines
+also their chapters and articles.
 
 <!-- pdf:appendix Output fields -->
 The three tables follow the [document hierarchy](#document-hierarchy). **Used by** identifies the record types a field
@@ -579,9 +557,9 @@ The evidence fields are maps keyed by UUID strings:
 Evidence need not be disjoint: a reading printed inside another, such as an affiliation inside an agent’s
 description, can share source words or an overlapping region. Different value IDs do not imply different OCR text.
 
-The VLM variants **Mᵛ, Pᵛ and Cᵛ** can also include `vlm_processing_reports`: the calls made, affected elements, model, prompt/schema
-references, image sizes, attempts, timings, tokens and cost. Reports are omitted when unavailable. An unknown
-`cost.amount` is `null`, not zero. These reports stay in JSON, separately from per-value provenance in MODS.
+Engines that use a vision-language model can also include `vlm_processing_reports`: the calls made, affected
+elements, model, prompt/schema references, image sizes, attempts, timings, tokens and cost. Reports are omitted when
+unavailable. An unknown `cost.amount` is `null`, not zero. These reports stay in JSON, separately from per-value provenance in MODS.
 Each call is reported once even if it concerns several elements; token and cost totals include its reported
 attempts. `tokens.cached_input` is part of `tokens.input`, and `tokens.reasoning` is part of `tokens.output`.
 
