@@ -417,61 +417,53 @@ MODS record holds is kept there too. Each MODS value is a JSON value, and a prov
 `id`; the evidence comes from the JSON's page maps, and a MODS container comes from a JSON group. JSON keeps more:
 every reading of a field, not only the selected one, and the fields marked “JSON only” in the tables. Records are
 listed in `elements` and linked by `parent_id`, not by their position in the list, and pages keep the scan order in
-`batch_index`. A value is an object rather than a bare string, so its confidence, language and ID travel with it.
-The title of the provenance example, with the chapter's author, is stored as:
+`batch_index`.
+
+Nearly every field is stored the same way: as a list with one object for each reading, even when there is a single
+reading. A book's date of issue and its language are stored as:
 
 ```json
-{
-  "title": [
-    {
-      "text": "Kytice", "translated": false,
-      "confidence": 0.94, "lang": "cze", "id": "c1a2b3c4-d5e6-4f70-8a9b-1c2d3e4f5a6b"
-    }
-  ],
-  "author": [
-    {
-      "text": "Karel Jaromír Erben", "type": "personal",
-      "confidence": 0.93, "lang": null, "id": "f3b9e87a-3691-4944-bc1b-b0132f2275a8"
-    }
-  ]
-}
+"dateIssued": [
+  {"text": "1853", "confidence": 0.91, "lang": null, "id": "…"}
+],
+"language": [
+  {"text": "cze", "confidence": 0.98, "lang": null, "id": "…"}
+]
 ```
 
-The title text is at `elements[n].title[0].text`, and its `id` is the one the provenance event carries. A field
-holds a list even when there is a single reading, and each reading is an object: `text` is what was read,
-`confidence` a number from 0 to 1, `lang` the language of the reading or `null`, and `id` the value's UUID. A value
-supplied as authoritative also has `"annotated": true`. A title adds `translated`: `false` for the main title, `true`
-for a parallel title printed in another language, `null` when unknown; it does not say the work is a translation.
-The same holds for `subTitle`, `titleTocPage`, `subTitleTocPage` and `seriesName`. A name adds `type`, the kind of
-person or body: `personal`, `corporate`, `conference`, `family` or `null`. Its role is the field it is in, such as
-`author` or `translator`, and its `type` is unrelated to the record's own `type`, such as `volume`.
+`text` is what was read or, for a field with a fixed list of codes such as `language`, the chosen code; the field
+tables give each list, and page types are listed in [[Dataset - Page types]]. `confidence` is a number from 0 to 1,
+`lang` the language of the reading or `null`, and `id` the value's UUID, which is also the `id` of its event in the
+MODS provenance. A value supplied as authoritative also carries `"annotated": true`.
 
-A value chosen from a fixed list, such as a page type or a language, has the same members, with the chosen code as
-its `text`; the field tables give each list, and page types are listed in [[Dataset - Page types]]. A title page is:
+A few fields differ from this pattern:
 
-```json
-"pageType": {"text": "titlePage", "confidence": 0.88, "lang": null, "id": "…"}
-```
+- Titles (`title`, `subTitle`, `titleTocPage`, `subTitleTocPage`, `seriesName`) add `translated`: `false` for the
+  main title, `true` for a parallel title printed in another language, `null` when unknown.
+- Names (`author`, `translator` and the other agent fields) add `type`, the kind of person or body: `personal`,
+  `corporate`, `conference`, `family` or `null`. The role is given by the field the name is in.
+- A page's own values have one reading each, so `pageNumber`, `pageType`, `side` and `startsDocument` are single
+  objects, not lists. `startsDocument`, whether the page starts a new document, holds a JSON boolean in `val`
+  instead of `text`.
+- `pageIndexStart` and `pageIndexEnd` give the scans of a chapter or article as pairs of a page index, counted from 1
+  within the document, and an ID a page-range group can refer to; several pairs describe an interrupted run.
+- `imageDim` and `altoDim` hold the page's image and ALTO sizes as plain numbers, and the record's `id`,
+  `parent_id`, `type`, `hierarchy`, indices and `representative` are plain values, not objects.
+- `groups` links values read together, as described [below](#json-groups).
 
-A yes-or-no decision, which is whether a page starts a new document (`startsDocument`), holds a JSON boolean in
-`val` instead of `text`, and its confidence is that of the decision taken:
-
-```json
-"startsDocument": {"val": true, "confidence": 0.97, "lang": null, "id": "…"}
-```
-
-The pages of a chapter or article are given by scan index in `pageIndexStart` and `pageIndexEnd`, each a list of
-pairs of a page index, counted from 1 within the document, and an ID that a page-range group can refer to. Several
-pairs describe a run that is interrupted, as an article continued later in the issue. A page's image and ALTO sizes,
-`imageDim` and `altoDim`, are plain numbers. A chapter on scans 11 to 30 and a page scanned at A4 size give:
+A chapter on scans 11 to 30 that has a parallel English title shows these exceptions together. Its title list holds
+both readings, the main title and the parallel one, and its author carries the kind of name:
 
 ```json
+"title": [
+  {"text": "Kytice", "translated": false, "confidence": 0.94, "lang": "cze", "id": "…"},
+  {"text": "A Bouquet", "translated": true, "confidence": 0.90, "lang": "eng", "id": "…"}
+],
+"author": [
+  {"text": "Karel Jaromír Erben", "type": "personal", "confidence": 0.93, "lang": null, "id": "…"}
+],
 "pageIndexStart": [[11, "…"]], "pageIndexEnd": [[30, "…"]]
-"imageDim": {"width": 2480, "height": 3508}
 ```
-
-Groups, the last kind, link values read together and are described [below](#json-groups). The record's `id`,
-`parent_id`, `type`, `hierarchy`, indices and `representative` are plain values, not objects.
 
 ### JSON groups
 
