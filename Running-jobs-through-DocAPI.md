@@ -53,11 +53,11 @@ JOB=<data.id from the response>
 ```
 
 **4. Upload the files.** Each image and its ALTO file are uploaded under the image's name, as a multipart form field
-`file`. The metadata file is sent as the JSON body.
+`file`. The [metadata file](#the-metadata-file) is sent as the JSON body.
 
 ```bash
-curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/image" -H "X-API-Key: $KEY" -F "file=@images/0001.jpg"
-curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/alto"  -H "X-API-Key: $KEY" -F "file=@alto/0001.xml"
+curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/image" -H "X-API-Key: $KEY" -F "file=@batch/0001.jpg"
+curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/alto"  -H "X-API-Key: $KEY" -F "file=@batch/0001.xml"
 # ... the same for every image ...
 
 curl -X PUT "$API/v1/jobs/$JOB/files/metadata" -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
@@ -91,6 +91,31 @@ curl -X PATCH "$API/v1/jobs/$JOB" -H "X-API-Key: $KEY" -H "Content-Type: applica
 ```
 
 `GET /v1/jobs` lists your jobs and can filter them by state, engine and date.
+
+## The metadata file
+
+A job takes one metadata file, built from what the [batch directory](Preparing-input#the-batch-directory) holds beside
+its pages. It is a JSON object with up to three keys, each optional:
+
+| Key | Content |
+|---|---|
+| `proarc_json` | The batch's `packageInfo.json`, its [ProArc record](Preparing-input#proarc-record). |
+| `metakat_json` | The batch's `metakat.json`, its [known values](Preparing-input#known-values). |
+| `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
+
+For example:
+
+```json
+{
+  "proarc_json": { "type": "monograph", "objects": [ ... ] },
+  "metakat_json": { "batch_id": "...", "elements": [ ... ] },
+  "engine_config_override": null
+}
+```
+
+An absent key and a `null` one mean the same: nothing is supplied. Any other key makes the job fail. A file that is a
+plain ProArc record, with none of the three keys, is also accepted and read as `proarc_json`. `submit_job`
+([below](#with-metakat-installed)) builds the file itself.
 
 ## Job states
 
@@ -160,16 +185,17 @@ pip install "doc-api[client] @ git+https://github.com/DCGM/DocAPI.git"
 python -m doc_client.dummy_client \
   --api-url https://metakat.smart.lib.cas.cz \
   --api-key "$KEY" \
-  --images-dir batch/images \
-  --alto-dir batch/alto \
-  --meta-file batch/meta.json \
+  --images-dir batch \
+  --alto-dir batch \
+  --meta-file meta.json \
   --engine-name chapter \
-  --result-dir batch/result
+  --result-dir result
 ```
 
 - The page order is the natural order of the image file names (`2.jpg` before `10.jpg`).
 - Each image's ALTO file is the file of the same name with the extension `.xml` in `--alto-dir`.
-- `--meta-file` and `--engine-name` are optional.
+- `--meta-file`, the [metadata file](#the-metadata-file) written from the batch's JSON files, and `--engine-name` are
+  optional.
 - Without `--result-dir`, the client only submits the job and does not wait for it.
 
 ### With MetaKat installed

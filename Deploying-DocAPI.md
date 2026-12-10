@@ -241,7 +241,7 @@ The file is an object with up to three keys, each optional; an absent key and `n
 
 Any other key makes the job fail. A plain ProArc record, without these keys, is also accepted as `proarc_json`. A ProArc record that cannot be read does not stop the job; it runs as if no record had been supplied.
 
-Details: [Preparing input](https://github.com/DCGM/MetaKat/wiki/Preparing-input#the-metadata-file-optional).'
+Details: [The metadata file](https://github.com/DCGM/MetaKat/wiki/Running-jobs-through-DocAPI#the-metadata-file).'
 META_JSON_EXAMPLES='{
   "SingleMonograph": {
     "summary": "ProArc record: single monograph",

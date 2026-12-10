@@ -79,7 +79,7 @@ python -m metakat.process_batch ... \
 ### Per-job overrides through DocAPI
 
 A client can change the engine's configuration for one job with `engine_config_override` in the job's metadata file
-(see [Preparing input](Preparing-input#the-metadata-file-optional)):
+(see [The metadata file](Running-jobs-through-DocAPI#the-metadata-file)):
 
 ```json
 {

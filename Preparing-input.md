@@ -1,62 +1,54 @@
-A job needs one batch of page images, each with the ALTO file of its text, and may come with one metadata file
-saying what is already known about the batch: a ProArc catalogue record, or values a person has checked. This page
-describes what belongs in a batch, what the images and ALTO files must meet, and the format of the metadata file. How
-to send them is in [[Running jobs through DocAPI]].
+Before a job can run, its files are gathered in one directory. This page shows what that directory holds; the
+sections after the overview give the details, needed only when something is unclear. How to send the directory is in
+[[Running jobs through DocAPI]]; MetaKat's client `submit_job` takes it as it is.
 
-## The batch
+## The batch directory
 
-A job processes one **batch**: the ordered page images of one scanning run. A batch may hold one document or many, for
-example a bound year of a journal with all its issues, or several volumes of a multipart work; MetaKat finds the
-boundaries itself. Keep in one batch the pages that belong together, in reading order, so that MetaKat can see a
-document from its cover to its last page.
+One directory holds one batch, the pages of one scanning run, and becomes one job:
 
-Each page consists of:
+```text
+batch/
+├── 0001.jpg            the first page
+├── 0001.xml            its ALTO: the text of the page and where each word is
+├── 0002.jpg
+├── 0002.xml
+├── ...
+├── 0412.jpg
+├── 0412.xml
+├── packageInfo.json    optional: the ProArc catalogue record of the batch
+└── metakat.json        optional: values already known, such as checked page numbers
+```
 
-| File | Required | Notes |
-|---|---|---|
-| Page image | yes | One image per page. Extensions `.jpg`, `.jpeg`, `.png`, `.tif`, `.tiff`. |
-| ALTO XML | yes | The OCR of the same page, one file per image. |
+- **One image per page.** Name the images so that they sort in the reading order of the scan, as the numbers above
+  do; MetaKat processes the pages in that order.
+- **One ALTO file per image**, under the image's name with `.xml`. MetaKat reads the text from it and does not run OCR.
+  The images and ALTO files may also be kept apart, in `images/` and `alto/`.
+- **What is already known**, if anything: a ProArc record, values a person has checked, or both. Without them MetaKat
+  reads everything from the pages.
 
-The **order** of the pages is the order in which you list the images, not their file names. Image names must be
-unique within the batch and must carry their extension. An ALTO file belongs to a named image, so it needs no
-particular file name.
+A batch may hold one document or many, such as a bound year of a journal with all its issues, or several volumes of a
+multipart work: MetaKat finds where each document begins. Keep the pages that belong together in one batch, so that
+MetaKat sees each document from its cover to its last page.
 
-### ALTO
+## Images and ALTO
 
-MetaKat reads the text, and the position of every word, from ALTO; it does not run OCR itself. Any ALTO producer works,
-including the ALTO files libraries already keep beside their scans. The ALTO must describe its image: the
-`WIDTH` and `HEIGHT` of its `Page` must be the size of the image. MetaKat finds values by laying the regions it detects
-on the image over the words of the ALTO, and it does not yet rescale them when the two sizes differ
+An image is a `.jpg`, `.jpeg`, `.png`, `.tif` or `.tiff` file; other files in the directory are not pages. Image names
+must be unique within the batch.
+
+Any ALTO producer works, including the ALTO files libraries already keep beside their scans. The ALTO must describe
+its image: the `WIDTH` and `HEIGHT` of its `Page` must be the size of the image. MetaKat finds values by laying the
+regions it detects on the image over the words of the ALTO, and it does not yet rescale them when the two sizes differ
 ([MetaKat#48](https://github.com/DCGM/MetaKat/issues/48)): it only records a warning in the worker's log, and the
 regions then cover the wrong words, so page numbers, metadata and TOC entries are missed or read wrong.
 
-## The metadata file (optional)
+## What is already known (optional)
 
-One JSON file per batch can carry information MetaKat should start from. It is an object with up to three keys, each
-optional:
-
-| Key | Content |
-|---|---|
-| `proarc_json` | A ProArc catalog record of the batch, see [ProArc record](#proarc-record). |
-| `metakat_json` | A MetaKat JSON with values already known, see [Known values](#known-values). |
-| `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
-
-For example:
-
-```json
-{
-  "proarc_json": { "type": "monograph", "objects": [ ... ] },
-  "metakat_json": { "batch_id": "...", "elements": [ ... ] },
-  "engine_config_override": null
-}
-```
-
-An absent key and a `null` one mean the same: nothing is supplied. Any other key makes the job fail. A file that is a
-plain ProArc record, with none of the three keys, is also accepted and read as `proarc_json`.
+MetaKat can start from a catalogue record, `packageInfo.json`, and from values already known, `metakat.json`. They
+travel with the job in its [metadata file](Running-jobs-through-DocAPI#the-metadata-file).
 
 ### ProArc record
 
-The ProArc record is the `packageInfo.json` exported by [ProArc](https://github.com/proarc/proarc): the package
+`packageInfo.json` is the ProArc record of the batch, as exported by [ProArc](https://github.com/proarc/proarc): the package
 `type` (`monograph` or `periodical`) and its `objects`, each with its `pid` (`uuid:…`), its `model` and its MODS
 record as an XML string in `metadata`.
 
@@ -100,8 +92,8 @@ record had been supplied, and the problem appears only in the worker's log. In p
 
 ### Known values
 
-Values that are already known, typically checked by a person, can be supplied in `metakat_json`, a MetaKat JSON in the
-format of the result (see [[Output formats]]). Its pages are matched to the images of the batch through
+`metakat.json` holds values that are already known, typically checked by a person, in the format of the
+result (see [[Output formats]]). Its pages are matched to the images of the batch through
 `page_to_image_mapping`, which maps a page's `id` to its image name; each supplied page must carry the `batch_index` of
 its image in the batch order. Images without a supplied page get a new one.
 

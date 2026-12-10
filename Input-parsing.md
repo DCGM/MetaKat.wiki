@@ -2,7 +2,7 @@
 
 Besides the page images and their ALTO, a batch can come with metadata to start from: a MetaKat JSON with known
 values, a ProArc catalog record, or both. How users supply them is described in
-[Preparing input](Preparing-input#the-metadata-file-optional). This page describes how MetaKat reads them. The full
+[Preparing input](Preparing-input#what-is-already-known-optional) and [Running jobs through DocAPI](Running-jobs-through-DocAPI#the-metadata-file). This page describes how MetaKat reads them. The full
 rules are in the [MetaKat README](https://github.com/DCGM/MetaKat/blob/main/metakat/README.md#reading-proarc-input).
 
 ## Worker metadata envelope
