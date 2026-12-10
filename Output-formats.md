@@ -15,8 +15,8 @@ MetaKat returns its result as a ZIP archive of two parts:
   - [MetaKat provenance](#metakat-provenance)
   - [Choices within standard MODS](#choices-within-standard-mods)
 - [How JSON stores values](#how-json-stores-values)
-  - [Page-number notation](#page-number-notation)
   - [JSON groups](#json-groups)
+  - [Conventions of MetaKat JSON](#conventions-of-metakat-json)
 - [Batch and processing information](#batch-and-processing-information)
   - [VLM report objects](#vlm-report-objects)
 - [Complete JSON example](#worked-example)
@@ -412,44 +412,20 @@ without `name@type`.
 
 ## How JSON stores values
 
-Every record and value has a UUID `id`. Unknown field names are rejected when JSON is supplied as input; they are
-not silently ignored. Record relationships come from `parent_id`, not their position in `elements`. Pages retain
-the scan order through `batch_index`; other records can appear between them.
-
-The value-object formats have these exact members:
-
-- **Text**: `text` (string), `confidence` (number from 0 to 1), `lang` (language code or `null`), `id` (UUID),
-  optional `annotated` (boolean). Most descriptive fields are **Text[]**, even for a single reading.
-- **Title**: all Text members **plus `translated`** (boolean or `null`). `true` means a parallel title printed in
-  another language; `false` means the main title; `null` means unknown. It does not say that the whole work is a
-  translation. Applies to `title`, `subTitle`, `titleTocPage`, `subTitleTocPage` and `seriesName`.
-- **Agent**: all Text members **plus `type`** (`personal`, `corporate`, `conference`, `family`, or `null`). The field
-  name, such as `author` or `translator`, gives the role; `.type` says what kind of person or body it is. The record's
-  own `type`, such as `volume`, is a separate field.
-- **Label**: `text` (the field's label/code), `confidence`, `lang`, `id`, optional `annotated`. Unlike Text, its ID is
-  generated if omitted on input; it has no OCR region. The label vocabulary is stated in its table row (or linked
-  below for page types). `language` and `originalLanguage` are lists of labels.
-- **Boolean**: `val` (a JSON boolean, not a string), `confidence`, `lang`, `id`, optional `annotated`. Used by
-  `startsDocument`; confidence belongs to the selected true/false decision. Its ID is generated if omitted.
-- **Dimensions**: `width`, `height`, both positive numbers. No text, confidence or value ID.
-- **Range[]**: a list of `[pageIndex, entry_id]` pairs, used by `pageIndexStart`/`pageIndexEnd`. The index is 1-based
-  within the containing document; the UUID identifies the range entry, not the page. Several pairs allow
-  discontinuous runs. No text or confidence is attached to a pair.
-- **Group[]**: objects with `id`, `type`, `members`; see [JSON groups](#json-groups).
-  These are containers of value/group IDs, not readings with a confidence.
-
-`id`, `parent_id`, `batch_id`, record `type`, `hierarchy`, indices and `representative` are plain values, not wrapped
-objects. Missing values are normally `null`; `annotated` is omitted when unset. Extra title/agent members can be
-returned as `null` when their type or translation status is unknown, including with non-VLM engines. The engine marks describe automatic recognition of these extra properties, not whether their keys can appear.
-
-For example, a title and an author can be returned as:
+The MODS records and their provenance are both exported from `metakat.json`, MetaKat's own format, so whatever a
+MODS record holds is kept there too. Each MODS value is a JSON value, and a provenance event's `id` is that value's
+`id`; the evidence comes from the JSON's page maps, and a MODS container comes from a JSON group. JSON keeps more:
+every reading of a field, not only the selected one, and the fields marked “JSON only” in the tables. Records are
+listed in `elements` and linked by `parent_id`, not by their position in the list, and pages keep the scan order in
+`batch_index`. A value is an object rather than a bare string, so its confidence, language and ID travel with it.
+The title of the provenance example, with the chapter's author, is stored as:
 
 ```json
 {
   "title": [
     {
       "text": "Kytice", "translated": false,
-      "confidence": 0.94, "lang": "cze", "id": "f3b9e87a-3691-4944-bc1b-b0132f2275a7"
+      "confidence": 0.94, "lang": "cze", "id": "c1a2b3c4-d5e6-4f70-8a9b-1c2d3e4f5a6b"
     }
   ],
   "author": [
@@ -461,33 +437,36 @@ For example, a title and an author can be returned as:
 }
 ```
 
-The title text is at `elements[n].title[0].text`, its parallel-title status at
-`elements[n].title[0].translated`, and the agent kind at `elements[n].author[0].type`.
-Confidence is useful for ranking/review, not a calibrated probability. `lang` describes the language of a particular
-reading; `language` describes the document itself. Languages use ISO 639-2/B codes such as `cze`, `ger` and `eng`.
+The title text is at `elements[n].title[0].text`, and its `id` is the one the provenance event carries. Most
+descriptive fields are lists, even with a single reading, and each kind of value has these members:
 
-Only explicit `annotated: true` protects externally supplied page numbers, page types, document starts, and the
-values of supplied titles, volumes and issues (see [[Preparing input]]). Missing, `null` or `false` does not. The flag marks an externally authoritative value,
-not necessarily one verified by a person. An unavailable document-start decision is `null`; the first page is not
-inherently forced to null.
-
-### Page-number notation
-
-A number is a string, so Roman numerals and archival notation are preserved. An unprinted number in a supported
-running sequence can be supplied as a **plain number** (`12`); the lack of brackets does not prove it was physically
-printed. Missing counted pages before the first printed number can be `[1]`–`[4]` before page 5. Unnumbered front
-matter before page 1 can be `[1a]`, `[1b]`; inserted leaves can have letter suffixes such as `[12a]`, and supported
-trailing pages continue in brackets. Exact inference depends on the page-number engine. Inferred labels have no
-observed OCR region and lower confidence; unresolved pages have `pageNumber: null`. See [[Page number processing]]
-for the current rules, supported cases and configuration. Page-type labels are listed in [[Dataset - Page types]].
+- **Text**: `text` (string), `confidence` (number from 0 to 1), `lang` (language code or `null`), `id` (UUID),
+  optional `annotated` (boolean).
+- **Title**: all Text members plus `translated` (boolean or `null`). `true` means a parallel title printed in
+  another language; `false` means the main title; `null` means unknown. It does not say that the whole work is a
+  translation. Applies to `title`, `subTitle`, `titleTocPage`, `subTitleTocPage` and `seriesName`.
+- **Agent**: all Text members plus `type` (`personal`, `corporate`, `conference`, `family`, or `null`). The field
+  name, such as `author` or `translator`, gives the role; `type` says what kind of person or body it is. The record's
+  own `type`, such as `volume`, is a separate field.
+- **Label**: `text` (the field's label/code), `confidence`, `lang`, `id`, optional `annotated`. Unlike Text, its ID is
+  generated if omitted on input; it has no OCR region. The label vocabulary is stated in its table row; page types
+  are listed in [[Dataset - Page types]]. `language` and `originalLanguage` are lists of labels.
+- **Boolean**: `val` (a JSON boolean, not a string), `confidence`, `lang`, `id`, optional `annotated`. Used by
+  `startsDocument`; confidence belongs to the selected true/false decision. Its ID is generated if omitted.
+- **Dimensions**: `width`, `height`, both positive numbers. No text, confidence or value ID.
+- **Range[]**: a list of `[pageIndex, entry_id]` pairs, used by `pageIndexStart`/`pageIndexEnd`. The index is 1-based
+  within the containing document; the UUID identifies the range entry, not the page. Several pairs allow
+  discontinuous runs. No text or confidence is attached to a pair.
+- **Group[]**: objects with `id`, `type`, `members`; see [JSON groups](#json-groups) below. These are containers of
+  value/group IDs, not readings with a confidence.
 
 ### JSON groups
 
 `groups` links values that were read together: one title, imprint, person or series. A group has `id`, `type` and
 `members`; members are value IDs or nested group IDs on the same record. This preserves, for example, which place,
 publisher and date belong to one imprint. The exporter writes a group into one corresponding MODS container;
-ungrouped values get separate containers. A `pageRange` group pairs a run's start and end. MODS writes an end only
-when grouped with a start. All MODS page-range extents use `unit="pages"`.
+ungrouped values get separate containers. A `pageRange` group pairs a run's start and end, and MODS writes an end only
+when grouped with a start.
 
 The group types are:
 
@@ -505,6 +484,28 @@ The group types are:
 
 A member belongs to at most one group, and a group may itself belong to at most one parent group. Grouping adds
 precision; it is not required for a valid record. A copyright date, for example, has no dedicated group type.
+
+### Conventions of MetaKat JSON
+
+Unknown field names are rejected when JSON is supplied as input, not silently ignored. `id`, `parent_id`,
+`batch_id`, record `type`, `hierarchy`, indices and `representative` are plain values, not wrapped objects. A
+missing value is `null`,
+and `annotated` is left out unless set. The extra members of a title or agent can be `null` when its translation
+status or kind is unknown, with any engine; the engine marks in the tables say which engines recognise them, not
+whether the keys appear. Confidence is for ranking and review, not a calibrated probability. `lang` is the language
+of one reading and `language` that of the document, both as ISO 639-2/B codes such as `cze`, `ger` and `eng`. Only
+an explicit `"annotated": true` protects supplied page numbers, page types, document starts and the values of
+supplied titles, volumes and issues (see [[Preparing input]]); a missing, `null` or `false` flag does not. The flag
+marks an externally authoritative value, not necessarily one a person checked. A document-start decision that
+could not be made is `null`, and the first page is not forced to it.
+
+A page number is a string, so Roman numerals and archival notation are preserved. An unprinted number in a
+supported running sequence can be supplied as a plain number (`12`); the lack of brackets does not prove it was
+physically printed. Missing counted pages before the first printed number can be `[1]`–`[4]` before page 5.
+Unnumbered front matter before page 1 can be `[1a]`, `[1b]`; inserted leaves can have letter suffixes such as
+`[12a]`, and supported trailing pages continue in brackets. Exact inference depends on the page-number engine.
+Inferred labels have no observed OCR region and lower confidence; unresolved pages have `pageNumber: null`. See
+[[Page number processing]] for the current rules, supported cases and configuration.
 
 ## Batch and processing information
 
