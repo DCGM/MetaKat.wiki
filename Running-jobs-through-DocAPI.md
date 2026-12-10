@@ -92,29 +92,11 @@ jq -n --slurpfile p batch/packageInfo.json --slurpfile m batch/metakat.json \
    '{proarc_json: $p[0], metakat_json: $m[0]}' > meta.json
 ```
 
-Leave out the key of a file the batch does not have, together with its `--slurpfile`.
-
-For a batch with only the ProArc record of a single monograph, `meta.json` looks like the documentation's first
-example, *ProArc record: single monograph*:
-
-```json
-{
-  "proarc_json": {
-    "type": "monograph",
-    "objects": [
-      {"pid": "uuid:11d0ac33-40c3-4c69-9423-37b5e7ff5c6a", "model": "volume",
-       "metadata": "MODS XML metadata for single-volume monograph"}
-    ]
-  }
-}
-```
-
-Its other examples show the records of a multipart monograph and of a periodical, and *MetaKat JSON: an annotated
-page and its source*, which supplies the page number and page type of the first image in `metakat_json`, with the
-department that checked them as their source. An absent key and a `null` one mean the same: nothing is supplied. A
-third key, `engine_config_override`, changes the engine's configuration for this job; it is meant for operators testing
-engine options, so leave it out unless you were told which option to change. Any other key makes the job fail. A file
-that is a plain ProArc record, with none of the three keys, is also accepted and read as `proarc_json`.
+Leave out the key of a file the batch does not have, together with its `--slurpfile`; an absent key and a `null` one
+mean the same: nothing is supplied. A third key, `engine_config_override`, changes the engine's configuration for this
+job; it is meant for operators testing engine options, so leave it out unless you were told which option to change.
+Any other key makes the job fail. A file that is a plain ProArc record, with none of the three keys, is also accepted
+and read as `proarc_json`.
 
 **Upload Metadata JSON** then takes `meta.json` as the JSON body, if the job was created with
 `"meta_json_required": true`:
