@@ -117,6 +117,8 @@ output tokens, the engine splits the window in two and reads both halves in orde
 
 ## Stage 2: reading the destination pages
 
+Two engines read the pages the entries point to: one for books, one for periodicals.
+
 ### Engine: YOLO + ALTO (`toc_destination_engine_yolo_alto`)
 
 A YOLO detector finds headings on the pages that are not TOC pages, and their text is read from the ALTO. Each
@@ -130,10 +132,8 @@ there. One page may hold several openings. Like the windowed engine, it is confi
 
 ## Stage 3: aligning entries to pages
 
-### Engine: fuzzy alignment (`toc_alignment_engine_fuzzy`)
-
-Alignment is the core decision of the stage. It combines two independent kinds of evidence, and works with either
-one alone:
+Alignment is the core decision of the stage, made by the fuzzy alignment engine (`toc_alignment_engine_fuzzy`). It
+combines two independent kinds of evidence, and works with either one alone:
 
 - **Page numbers.** The page reference printed in the TOC (for a range or list, its first page) is compared with
   the physical page numbers read by the page-number stage. Arabic and Roman numerals are distinguished.
@@ -154,7 +154,7 @@ The alignment proceeds in two steps:
 
 An entry that has no consistent candidate stays in the result without pages. The engine does not guess.
 
-#### Where a part ends
+### Where a part ends
 
 When the TOC prints a range (`23-41`), its end is located the same way as its start. Otherwise the end is
 inferred: a part ends on the page before the next part at the same or a higher level begins, and the last part ends
@@ -162,8 +162,9 @@ with the document. A part never ends before it starts, and a section never ends 
 inferred only when the TOC numbering is consistently increasing, because otherwise the next entry is not a reliable
 boundary.
 
-#### Main options
+The main options of the alignment engine:
 
+<!-- pdf:caption Main options of the fuzzy alignment engine -->
 | Option | Default | Meaning |
 |---|---|---|
 | `minimum_title_substring_similarity` | `0.7` | Minimum similarity for a title match. |
