@@ -50,7 +50,7 @@ two. Every engine runs stages 1 to 3; the chapter and article engines also run s
 work the same in every engine; the engines differ in the models of the other parts. The engines MetaKat ships, at the
 time of writing all at v1.9.0:
 
-| Engine | Documents | 3. Bibliographic metadata | 4. Extraction | 4. Destination |
+| Engine | Documents | Bibliographic metadata | TOC extraction | TOC destination |
 |---|---|---|---|---|
 | `monograph` | Books | YOLO | - | - |
 | `monograph.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | - | - |

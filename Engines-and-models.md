@@ -141,7 +141,7 @@ An engine runs the stages its configuration contains, in the fixed order 1. page
 boundaries, 3. bibliographic metadata, 4. table of contents; a stage left out is skipped. Engines that differ in their
 stages or models are separate engines. The registry defines these, all at v1.9.0:
 
-| Engine | 3. Bibliographic metadata | 4. Extraction | 4. Destination | External service |
+| Engine | Bibliographic metadata | TOC extraction | TOC destination | External service |
 |---|---|---|---|---|
 | `monograph` | metakat-monograph-biblio-yolo | - | - | no |
 | `monograph.openai.gpt-6-luna.medium` | GPT-6 Luna | - | - | yes |
