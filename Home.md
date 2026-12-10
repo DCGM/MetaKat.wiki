@@ -19,10 +19,11 @@ holding many issues, or several volumes of a multipart work. MetaKat:
   volume, or the shared title of a multipart monograph;
 - describes the parts inside a document, such as the chapters of a book or the articles and reviews of a periodical issue.
 
-Every value MetaKat produces, such as a title, an author or a page number, comes with two pieces of
-information. A **confidence** says how sure MetaKat is about the value. A **source** says on which page it was
-found and exactly which printed words it was read from. A cataloguer can therefore check any value against the
-scan, and tell values read directly from the page from those MetaKat inferred.
+Every value MetaKat produces, such as a title, an author or a page number, comes with three pieces of information.
+Its **confidence** says how sure MetaKat is about the value. Its **evidence** says on which page the value was found
+and exactly which printed words it was read from, so a cataloguer can check it against the scan and tell values read
+directly from the page from those MetaKat inferred. Its **source** says who produced it: the MetaKat run and engine,
+or, for a value supplied with the batch, the catalogue record or the person it came from.
 
 ## What it recognizes
 
@@ -55,7 +56,7 @@ MetaKat works in stages. Each stage builds on the results of the one before it:
 For each batch, MetaKat returns:
 
 - **MetaKat JSON**: one file describing the whole batch, with every page, every document, the hierarchy
-  connecting them, and the confidence and origin of each value. This is the complete result, meant to be
+  connecting them, and the confidence, evidence and source of each value. This is the complete result, meant to be
   read by other software.
 - **MODS records**: one MODS 3.8 record for every title, volume, issue, chapter, article and page, following the NDK
   (Czech National Digital Library) metadata rules, ready to be imported into library systems.

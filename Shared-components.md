@@ -14,7 +14,8 @@ All stages describe what they read with the same small set of models:
 - `DetectionEvidence`: a text read from a page, with its confidence, bounding box, page and, where available, the
   IDs of the ALTO blocks, lines and words it was read from.
 
-Each value MetaKat writes is created from such evidence. This is how every value in the output keeps its source.
+Each value MetaKat writes is created from such evidence. This is how every value in the output keeps the page,
+region and ALTO words it was read from.
 
 ## Runtime device selection
 
