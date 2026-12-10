@@ -52,42 +52,41 @@ place of an issue. Monographs and a periodical with two volumes and a supplement
 
 <!-- pdf:caption Records of monographs and of a periodical -->
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 40, "padding": 6, "diagramPadding": 4}}}%%
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 6, "diagramPadding": 4}}}%%
 flowchart TB
     subgraph PERIODICAL["One periodical"]
         direction LR
         T2["title<br/>Periodical"]
-        T2 --> Y1["volume<br/>Year 1"]
-        T2 --> Y2["volume<br/>Year 2"]
-        Y1 --> I1["issue<br/>Issue 1"]
-        Y1 --> I2["issue<br/>Issue 2"]
-        Y2 --> I3["issue<br/>Issue 1"]
-        I1 --> R1["pages<br/>articles"]
-        I2 --> R2["pages<br/>articles"]
-        I3 --> R3["pages<br/>articles"]
-        I3 --> S["supplement<br/>Map"]
+        T2 ----> Y1["volume<br/>Year 1"]
+        T2 ----> Y2["volume<br/>Year 2"]
+        Y1 ----> I1["issue<br/>Issue 1"]
+        Y1 ----> I2["issue<br/>Issue 2"]
+        Y2 ----> I3["issue<br/>Issue 1"]
+        I1 ----> R1["pages<br/>articles"]
+        I2 ----> R2["pages<br/>articles"]
+        I3 ----> R3["pages<br/>articles"]
+        I3 ----> S["supplement<br/>Map"]
         S --> R4["pages"]
     end
     subgraph MULTI["One multipart monograph"]
-        direction TB
+        direction LR
         T["title<br/>Shared work"]
         T --> V1["volume<br/>Part 1"]
         T --> V2["volume<br/>Part 2"]
+        T --> V3["volume<br/>Part 3"]
         V1 --> P1["pages<br/>chapters"]
         V2 --> P2["pages<br/>chapters"]
-        T --> V3["volume<br/>Part 3"]
         V3 --> P3["pages<br/>chapters"]
         V3 --> S3["supplement<br/>Atlas"]
         S3 --> RS3["pages"]
     end
     subgraph SINGLE["Single-volume monographs"]
-        direction TB
-        G["&nbsp;<br/>&nbsp;"]:::gap ~~~ A["volume<br/>Book A"]
-        G ~~~ B["volume<br/>Book B"]
-        A --> PA["pages<br/>chapters"]
-        B --> PB["pages<br/>chapters"]
+        direction LR
+        A["volume<br/>Book A"] --> PA["pages<br/>chapters"]
+        B["volume<br/>Book B"] --> PB["pages<br/>chapters"]
         B --> SB["supplement<br/>Map"]
         SB --> RSB["pages"]
+        C["volume<br/>Book C"] --> PC["pages<br/>chapters"]
     end
     SINGLE ~~~ PERIODICAL
     MULTI ~~~ PERIODICAL
