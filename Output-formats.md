@@ -36,8 +36,8 @@ documents are:
   volume or issue.
 
 A book volume, an issue and a supplement hold the `page` records of their pages, one for each image; a supplement
-bound into a book can take up pages in its middle, and the book's pages after it belong to the book again. A book
-volume and an issue can also hold internal parts, `chapter` or `article`, which can nest under the headings of a table
+bound into a book can take up pages in its middle, and the book's pages after it belong to the book again. Any of
+the three can also hold internal parts, `chapter` or `article`, which can nest under the headings of a table
 of contents and own no pages: an internal part's page range says which of its document's pages it takes up. Every
 engine produces the documents and their pages; the chapter and article [engines](User-guide#engines) also produce the
 chapters and articles. Each record is one object in `elements[]` of `metakat.json`, linked to its parent by
@@ -66,7 +66,7 @@ flowchart TB
         I2 ----> R2["pages<br/>articles"]
         I3 ----> R3["pages<br/>articles"]
         I3 ----> S["supplement<br/>Map"]
-        S --> R4["pages"]
+        S --> R4["pages<br/>articles"]
     end
     subgraph MULTI["One multipart monograph"]
         direction LR
@@ -78,14 +78,14 @@ flowchart TB
         V2 --> P2["pages<br/>chapters"]
         V3 --> P3["pages<br/>chapters"]
         V3 --> S3["supplement<br/>Atlas"]
-        S3 --> RS3["pages"]
+        S3 --> RS3["pages<br/>chapters"]
     end
     subgraph SINGLE["Single-volume monographs"]
         direction LR
         A["volume<br/>Book A"] --> PA["pages<br/>chapters"]
         B["volume<br/>Book B"] --> PB["pages<br/>chapters"]
         B --> SB["supplement<br/>Map"]
-        SB --> RSB["pages"]
+        SB --> RSB["pages<br/>chapters"]
         C["volume<br/>Book C"] --> PC["pages<br/>chapters"]
     end
     SINGLE ~~~ PERIODICAL
@@ -195,7 +195,7 @@ values otherwise. The fields of an internal part:
 |---|---|---|---|---|
 | `type` | all | `genre` | `chapter` or `article`. | C, Aᵛ |
 | `id` | all | `identifier[@type="uuid"]` | Record UUID; also the MODS filename. | C, Aᵛ |
-| `parent_id` | all | JSON only | Containing volume or issue, or parent chapter/article for a nested part. | C, Aᵛ |
+| `parent_id` | all | JSON only | Containing volume, issue or supplement, or parent chapter/article for a nested part. | C, Aᵛ |
 | `pageIndexStart` | all | `part[@type="pageIndex"]`<br>`/extent/start` | Resolved start scan of each run; 1-based within its document. | C, Aᵛ |
 | `pageIndexEnd` | all | `part[@type="pageIndex"]`<br>`/extent/end` | Resolved or inferred end scan of each run. | C, Aᵛ |
 | `title.text`;<br>`title.translated` | all | `titleInfo/title`;<br>`titleInfo`<br>`@type="translated"` | Title read on the part’s own opening page.<br>Each item also has `translated`: `true`: parallel title; `false`: main title; `null`: unknown. | C, Aᵛ;<br>Aᵛ |

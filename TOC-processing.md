@@ -192,7 +192,7 @@ For each part, the binder:
   reference it was aligned to, and an agent's name with its affiliation, so that they are exported as one MODS
   element;
 - records the bounding box, page and ALTO IDs of every value;
-- places the new elements directly after their issue or volume, each part followed by its sections.
+- places the new elements directly after their issue, volume or supplement, each part followed by its sections.
 
 The binder does not attach pages to documents, which is the bibliographic stage's job. A pipeline with a TOC stage
 must therefore include the bibliographic stage. How the parts appear in MODS is described in
