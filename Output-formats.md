@@ -12,8 +12,8 @@ MetaKat returns its result as a ZIP archive of two parts:
 - [Internal-part fields: chapter, article](#internal-parts-chapter-article)
 - [Page fields](#pages)
 - [Reading MODS with the JSON hierarchy](#reading-mods-with-the-json-hierarchy)
-  - [MODS export rules](#mods-export-rules)
   - [MetaKat provenance](#metakat-provenance)
+  - [Choices within standard MODS](#choices-within-standard-mods)
 - [How JSON stores values](#how-json-stores-values)
   - [Page-number notation](#page-number-notation)
   - [JSON groups](#json-groups)
@@ -282,50 +282,13 @@ boundary are separate facts. A title page need not begin a new document, and a d
 
 ## Reading MODS with the JSON hierarchy
 
-Each MODS file describes one element. The hierarchy is in `metakat.json`, through each element's `id`, `type` and
-`parent_id`; the MODS records do not contain links to their parent records. The filename `mods/<id>.xml` and the
-record's `identifier[@type="uuid"]` use the same element ID as JSON. An integration therefore rebuilds the hierarchy
-from `elements[]` and `parent_id`, opens `mods/<id>.xml` for each element with standard MODS tools, and reads the
-provenance extension only when it needs confidence or evidence. JSON also retains information with no MODS
-equivalent, such as `startsDocument`, unparsed TOC page references and processing reports. Page records remain
-children of their document; chapter/article ranges say which pages belong to an internal part.
-
-### MODS export rules
-
-The [field tables](#bibliographic-records-title-volume-issue-supplement) give the export destinations. Records use MODS
-3.8 and follow NDK DMF element ordering.
-Values that belong to one statement share a container: one imprint becomes one `originInfo`, for example. These
-associations come from JSON `groups`; ungrouped values receive separate containers. A page-range end is exported
-only when grouped with its start, and all page-range extents use `unit="pages"`.
-
-Three conventions decide what a MODS reader finds in the records:
-
-- Opening-page and TOC titles: a chapter/article's opening-page title is primary (`titleInfo` without `type`).
-  Its TOC title is also written in ordinary MODS, in a separate `titleInfo type="alternative"`, together with its
-  associated TOC subtitle and part number. Each reading has its own provenance assertions and evidence. If no
-  opening-page title exists, the TOC title is primary. Parallel-language titles retain `type="translated"`.
-  This follows the [clarification in issue #10](https://github.com/DCGM/MetaKat/issues/10#issuecomment-6039699177).
-  For other repeated fields, opening-page agents take precedence by role, and a same-language TOC synopsis backs
-  the opening-page abstract in provenance.
-- Publisher/printer statements: when a phrase such as “nákladem vlastním” and the resolved name share a group,
-  MODS writes the phrase as the publication/manufacture agent's name. The resolved name goes into a `note` beginning
-  `Skutečný nakladatel:` or `Skutečný tiskař:`. Without a phrase, the name itself is exported as the agent.
-- Names and classifications: name roles use `role/roleTerm` with `type="code"` and `authority="marcrelator"`.
-  Main names can carry `name@type`; series editors are written without it. A parallel title uses
-  `titleInfo@type="translated"`; a known language uses `lang` on supported containers.
-
-For example, a chapter with both title readings gives these titles, readable without the provenance extension:
-
-```xml
-<mods:mods xmlns:mods="http://www.loc.gov/mods/v3" version="3.8">
-  <mods:titleInfo>
-    <mods:title>Title on the chapter opening page</mods:title>
-  </mods:titleInfo>
-  <mods:titleInfo type="alternative">
-    <mods:title>Title in the table of contents</mods:title>
-  </mods:titleInfo>
-</mods:mods>
-```
+The MODS records are standard MODS 3.8 in NDK DMF element order, so any MODS tool reads them; the
+[field tables](#bibliographic-records-title-volume-issue-supplement) give each value's destination. Each file
+`mods/<id>.xml` describes one element, and its `identifier[@type="uuid"]` is the element ID used in JSON. The records
+do not link to their parents: the hierarchy is in `metakat.json`, through each element's `id`, `type` and
+`parent_id`, so an integration rebuilds it from `elements[]` and opens the MODS record of each element. The one
+MetaKat-specific part of a record is its provenance extension, which an ordinary MODS reader can ignore. JSON also
+keeps what has no MODS equivalent, such as `startsDocument`, unparsed TOC page references and processing reports.
 
 ### MetaKat provenance
 
@@ -341,7 +304,8 @@ Here `mods` is `http://www.loc.gov/mods/v3`, and `mkp` is MetaKat's namespace
 `https://github.com/DCGM/MetaKat/ns/provenance/1.0`. Prefixes can vary; use the namespace URI to identify elements.
 The extension records what was read, how confident the producer was, where the evidence is, and which software
 and engine produced it. It is MetaKat's own format, organised around assertions and events; it is not a PREMIS
-record. Ordinary MODS readers can ignore the extension.
+record. A record without exported readings or classifications has no extension, and standalone MODS export can
+leave it out with `--no-provenance`.
 
 An `assertion` identifies the MODS value:
 
@@ -428,9 +392,17 @@ The current namespace is 1.0 and the wrapper version 1.1; 1.1 added the `import`
 application/engine versions identify software, not the provenance format. The application version is the release of
 the worker image that ran, such as `1.0.0`, or `local` for any other run.
 
-The result normally includes provenance for exported readings and classifications. A record with neither has no
-extension. Standalone MODS export can disable it with `--no-provenance`. The extension stays inside valid MODS 3.8;
-its MetaKat-specific contents must be interpreted using the format above.
+### Choices within standard MODS
+
+Where MODS leaves a choice, MetaKat takes the following ones. A chapter's or article's opening-page title is its
+primary `titleInfo`, and its TOC title, with the TOC subtitle and part number, follows as `titleInfo
+type="alternative"`; without an opening-page title the TOC title is primary, as agreed in
+[issue #10](https://github.com/DCGM/MetaKat/issues/10#issuecomment-6039699177). Among other repeated values,
+opening-page agents take precedence by role. Values read as one statement share a container, so one imprint becomes
+one `originInfo`, and a page-range end is written only together with its start, always with `unit="pages"`. When a
+publisher or printer statement is a phrase such as “nákladem vlastním”, the phrase is the agent's name and the
+resolved name goes into a `note` beginning `Skutečný nakladatel:` or `Skutečný tiskař:`. Series editors are written
+without `name@type`.
 
 ## How JSON stores values
 
