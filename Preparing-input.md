@@ -24,8 +24,8 @@ batch/
   do; MetaKat processes the pages in that order.
 - **One ALTO file per image**, under the image's name with `.xml`. MetaKat reads the text from it and does not run OCR.
   The images and ALTO files may also be kept apart, in `images/` and `alto/`.
-- **What is already known**, if anything: a ProArc record, values a person has checked, or both. Without them MetaKat
-  reads everything from the pages.
+- **What is already known**, if anything: a ProArc record, values a person has checked, or both. MetaKat reads the pages
+  either way, and keeps what you supply alongside what it reads.
 
 A batch may hold one document or many, such as a bound year of a journal with all its issues, or several volumes of a
 multipart work: MetaKat finds where each document begins. Keep the pages that belong together in one batch, so that
