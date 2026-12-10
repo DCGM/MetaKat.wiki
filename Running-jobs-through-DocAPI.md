@@ -10,10 +10,6 @@ API=https://metakat.smart.lib.cas.cz
 KEY=<your API key>
 ```
 
-Every response is a JSON envelope: `status` (the HTTP status), `code` (a machine-readable result such as
-`JOB_CREATED`), `detail` (a human-readable message) and, where there is something to return, `data`. Only the result
-download returns a ZIP file instead.
-
 ## Create the job
 
 **Who am I?** (`GET /v1/me`, optional) checks the key and returns its label and role:
@@ -118,8 +114,21 @@ size:
 curl -H "X-API-Key: $KEY" "$API/v1/jobs/$JOB"
 ```
 
-`data.state` is the [job state](#job-states). MetaKat does not report intermediate progress: `data.progress` is 0
-until the job is finished and 1 afterwards. When a job fails, `data.log_user` carries a short message.
+`data.state` is the job's state, one of:
+
+| State | Meaning | Final |
+|---|---|---|
+| `new` | Created, waiting for its files. | no |
+| `queued` | Complete, waiting to be processed. Jobs are processed in the order they were created. | no |
+| `processing` | Being processed. | no |
+| `error` | The last attempt failed; the job is retried automatically. | no |
+| `done` | Finished; the result can be downloaded. | yes |
+| `failed` | Every attempt failed; there is no result. | yes |
+| `cancelled` | Cancelled by you; there is no result. | yes |
+
+A job may go from `processing` back to `queued`, and from `error` back to `queued`, before it ends. Neither is a reason
+to give up on it: wait for `done` or `failed`. MetaKat does not report intermediate progress: `data.progress` is 0 until
+the job is finished and 1 afterwards. When a job fails, `data.log_user` carries a short message.
 
 **Download Result** (`GET /v1/jobs/{job_id}/result`) returns the result, a ZIP archive described in
 [[Output formats]], once the state is `done`:
@@ -138,26 +147,11 @@ curl -X PATCH "$API/v1/jobs/$JOB" -H "X-API-Key: $KEY" -H "Content-Type: applica
 
 **Get Jobs** (`GET /v1/jobs`) lists your jobs and can filter them by state, engine and date.
 
-## Job states
+## Responses
 
-What each state of a job means, and whether it is final:
-
-| State | Meaning | Final |
-|---|---|---|
-| `new` | Created, waiting for its files. | no |
-| `queued` | Complete, waiting to be processed. Jobs are processed in the order they were created. | no |
-| `processing` | Being processed. | no |
-| `error` | The last attempt failed; the job is retried automatically. | no |
-| `done` | Finished; the result can be downloaded. | yes |
-| `failed` | Every attempt failed; there is no result. | yes |
-| `cancelled` | Cancelled by you; there is no result. | yes |
-
-A job may go from `processing` back to `queued`, and from `error` back to `queued`, before it ends. Neither is a reason
-to give up on it: wait for `done` or `failed`.
-
-## Responses you are likely to meet
-
-The answers you will meet most often, and what they mean:
+Every response is a JSON envelope: `status` (the HTTP status), `code` (a machine-readable result such as
+`JOB_CREATED`), `detail` (a human-readable message) and, where there is something to return, `data`. Only the result
+download returns a ZIP file instead. The codes you will meet most often, and what they mean:
 
 | When | Status and `code` | What it means |
 |---|---|---|

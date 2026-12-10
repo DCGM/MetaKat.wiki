@@ -84,7 +84,7 @@ available to you, with their descriptions.
 
 ## Pages of this guide
 
-- [[Preparing input]]: what a batch is, image and ALTO requirements, and the optional metadata file.
-- [[Running jobs through DocAPI]]: the requests in the order of the API documentation, the metadata file, job
-  states, the responses you are likely to meet, and two ready-made command-line clients.
+- [[Preparing input]]: the batch directory, image and ALTO requirements, and the optional supplied metadata.
+- [[Running jobs through DocAPI]]: the requests in the order of the API documentation, from creating a job to
+  downloading its result, the responses you are likely to meet, and two ready-made command-line clients.
 - [[Output formats]]: the result archive, hierarchy, field-by-field JSON/MODS mappings and JSON examples.
