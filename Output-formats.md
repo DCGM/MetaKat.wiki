@@ -10,6 +10,7 @@ MetaKat returns its result as a ZIP archive of two parts:
 - [Document hierarchy](#document-hierarchy)
 - [Bibliographic fields: title, volume, issue, supplement](#bibliographic-records-title-volume-issue-supplement)
 - [Internal-part fields: chapter, article](#internal-parts-chapter-article)
+- [Internal-part TOC readings](#internal-parts-toc-readings)
 - [Page fields](#pages)
 - [Reading MODS with the JSON hierarchy](#reading-mods-with-the-json-hierarchy)
   - [MetaKat provenance](#metakat-provenance)
@@ -203,21 +204,16 @@ titles of a series, so MetaKat leaves them out.
 
 ## Internal parts: chapter, article
 
-An internal part can be read in two places: its own opening page and the TOC entry pointing to it. Unsuffixed text
-fields hold readings from the **opening page**; fields ending in **`TocPage`** hold readings from the **TOC**. JSON
-keeps both so provenance is always preserved; MODS prefers opening-page values where both exist and falls back to TOC
-values otherwise. Only titles keep both: the TOC title then goes into `<titleInfo type="alternative">`. The fields of an internal part:
+A chapter or an article is described by what is printed on its own opening page; what its TOC entry says is in the
+[next table](#internal-parts-toc-readings). The fields of an internal part:
 
 | Name | Meaning | MODS | JSON | Used by | Engines |
 |---|---|---|---|---|---|
-| **Titles** | Title, subtitle and number of the part, from its opening page and the TOC. | **`<titleInfo>`** | | | |
+| **Titles** | Title, subtitle and number on the opening page. | **`<titleInfo>`** | | | |
 | Title | Title on the opening page. | `<title>`;<br>`type="translated"` | `title.text`;<br>`title.translated` | all | C, Aᵛ;<br>Aᵛ |
 | Subtitle | Subtitle on the opening page; can be an article’s lead. | `<subTitle>`;<br>`type="translated"` | `subTitle.text`;<br>`subTitle.translated` | all | Aᵛ;<br>Aᵛ |
 | Part number | Chapter or part number on the opening page. | `<partNumber>` | `partNumber.text` | all | Aᵛ |
-| Title (TOC) | Title in the TOC entry. | `type="alternative"` › `<title>`;<br>`type="translated"` | `titleTocPage.text`;<br>`titleTocPage.translated` | all | C, Aᵛ;<br>Cᵛ, Aᵛ |
-| Subtitle (TOC) | Subtitle in the TOC entry. | `type="alternative"` › `<subTitle>`;<br>`type="translated"` | `subTitleTocPage.text`;<br>`subTitleTocPage.translated` | all | C, Aᵛ;<br>Cᵛ, Aᵛ |
-| Part number (TOC) | Chapter or part number in the TOC entry. | `type="alternative"` › `<partNumber>` | `partNumberTocPage.text` | all | C, Aᵛ |
-| **Names** | People and organisations, each with its role, from the opening page and the TOC. | **`<name>`** | | | |
+| **Names** | People and organisations on the opening page, each with its role. | **`<name>`** | | | |
 | Author | Author on the opening page. | `<namePart>`, role `aut`;<br>`type="…"` | `author.text`;<br>`author.type` | all | Aᵛ;<br>Aᵛ |
 | Illustrator | Illustrator on the opening page. | `<namePart>`, role `ill`;<br>`type="…"` | `illustrator.text`;<br>`illustrator.type` | all | Aᵛ;<br>Aᵛ |
 | Photographer | Photographer on the opening page. | `<namePart>`, role `pht`;<br>`type="…"` | `photographer.text`;<br>`photographer.type` | all | Aᵛ;<br>Aᵛ |
@@ -233,21 +229,6 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | Name description | Position or profession printed with a name on the opening page. | `<description>` | `nameDescription.text` | all | Aᵛ |
 | Affiliation | Institution printed with a name on the opening page. | `<affiliation>` | `affiliation.text` | all | Aᵛ |
 | Et al. | Phrase for further unnamed agents on the opening page. | `<etal>` | `etal.text` | all | Aᵛ |
-| Author (TOC) | Author in the TOC entry. | `<namePart>`, role `aut`;<br>`type="…"` | `authorTocPage.text`;<br>`authorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Illustrator (TOC) | Illustrator in the TOC entry. | `<namePart>`, role `ill`;<br>`type="…"` | `illustratorTocPage.text`;<br>`illustratorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Photographer (TOC) | Photographer in the TOC entry. | `<namePart>`, role `pht`;<br>`type="…"` | `photographerTocPage.text`;<br>`photographerTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Translator (TOC) | Translator in the TOC entry. | `<namePart>`, role `trl`;<br>`type="…"` | `translatorTocPage.text`;<br>`translatorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Editor (TOC) | Editor in the TOC entry. | `<namePart>`, role `edt`;<br>`type="…"` | `editorTocPage.text`;<br>`editorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Composer (TOC) | Composer in the TOC entry. | `<namePart>`, role `cmp`;<br>`type="…"` | `composerTocPage.text`;<br>`composerTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Reviewer (TOC) | Reviewer in the TOC entry. | `<namePart>`, role `rev`;<br>`type="…"` | `reviewerTocPage.text`;<br>`reviewerTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Issuing body (TOC) | Issuing body in the TOC entry. | `<namePart>`, role `isb`;<br>`type="…"` | `issuingBodyTocPage.text`;<br>`issuingBodyTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Contributor (TOC) | Contributor in the TOC entry. | `<namePart>`, role `ctb`;<br>`type="…"` | `contributorTocPage.text`;<br>`contributorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Other agent (TOC) | Other agent in the TOC entry. | `<namePart>`, role `oth`;<br>`type="…"` | `otherTocPage.text`;<br>`otherTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
-| Name title (TOC) | Academic title or rank of a name in the TOC. | `<namePart type="termsOfAddress">` | `termsOfAddressTocPage.text` | all | Cᵛ, Aᵛ |
-| Life dates (TOC) | Dates printed with a name in the TOC. | `<namePart type="date">` | `nameDateTocPage.text` | all | Cᵛ, Aᵛ |
-| Name description (TOC) | Position or profession printed with a name in the TOC. | `<description>` | `nameDescriptionTocPage.text` | all | Cᵛ, Aᵛ |
-| Affiliation (TOC) | Institution printed with a name in the TOC. | `<affiliation>` | `affiliationTocPage.text` | all | Cᵛ, Aᵛ |
-| Et al. (TOC) | Phrase for further unnamed agents in the TOC. | `<etal>` | `etalTocPage.text` | all | Cᵛ, Aᵛ |
 | **Genre** | Kind of part. | **`<genre>`** | | | |
 | Record type | `chapter` or `article`. | text | `type` | all | C, Aᵛ |
 | Article genre | `review`, `interview`, `cover` or `tableOfContents`. | `type="…"`, with the text `article` | `articleGenre.text` | article | Aᵛ |
@@ -255,20 +236,14 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | Language | Language of the part. | `<languageTerm type="code" authority="iso639-2b">` | `language.text` | all | — |
 | **Abstract** | Summary of the part. | **`<abstract>`** | | | |
 | Abstract | Abstract on the opening page. | text | `abstract.text` | all | — |
-| Abstract (TOC) | Synopsis printed with the TOC entry. | text | `abstractTocPage.text` | all | Cᵛ, Aᵛ |
 | **Subject** | Keywords. | **`<subject>`** | | | |
 | Keywords | Keywords printed with the part. | `<topic>` | `keywords.text` | all | — |
 | **Reviewed work** | Work a review discusses. | **`<relatedItem type="reviewOf">`** | | | |
 | Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | article | Aᵛ |
 | Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | article | Aᵛ |
 | Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | article | Aᵛ |
-| Reviewed title (TOC) | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article | Aᵛ |
-| Reviewed author (TOC) | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article | Aᵛ |
 | **Identifiers** | Record UUID. | **`<identifier>`** | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | C, Aᵛ |
-| **Printed pages** | Pages the TOC gives for the part. | **`<part type="pageNumber">`** | | | |
-| First page (TOC) | Start of each printed page or range. | `<extent>` › `<start>` | `pageNumberStartTocPage.text` | all | C, Aᵛ |
-| Last page (TOC) | End of each printed range. | `<extent>` › `<end>` | `pageNumberEndTocPage.text` | all | C, Aᵛ |
 | **Scans** | Scans the part takes up. | **`<part type="pageIndex">`** | | | |
 | First scan | Where each run of the part starts, counted from 1 in its document. | `<extent>` › `<start>` | `pageIndexStart` | all | C, Aᵛ |
 | Last scan | Where each run ends. | `<extent>` › `<end>` | `pageIndexEnd` | all | C, Aᵛ |
@@ -278,21 +253,64 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. | not in MODS | `authorCipher.text` | all | Aᵛ |
 | E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — |
 | Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article | Aᵛ |
-| TOC scan | Scan with the TOC entry, counted from 1. | not in MODS | `pageIndexTocPage` | all | C, Aᵛ |
-| TOC entry kind | `heading` over other entries, or `item`. | not in MODS | `entryKindTocPage.text` | all | Cᵛ, Aᵛ |
-| Designation (TOC) | Whole printed marker, e.g. “Kapitola VIII.”. | not in MODS | `designationTocPage.text` | all | Cᵛ, Aᵛ |
-| Author cipher (TOC) | Initials or cipher in the TOC, e.g. “Č. P.”. | not in MODS | `authorCipherTocPage.text` | all | Cᵛ, Aᵛ |
-| Review citation (TOC) | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article | Aᵛ |
-| Page reference (TOC) | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | C, Aᵛ |
 | Groups | Links title readings, names, reviewed works and page ranges. | shapes the shared elements | `groups` | all | C, Aᵛ |
 
 Here too `parent_id` and `groups` are structure, and MODS has no element for an e-mail address. A chapter or article
 has no `<originInfo>`, so a date printed on an article's page is kept only in its provenance; no current engine reads
-it. A cipher such as
-“-ek-” is not a resolved name, so it is not written as one. The whole review citation is exported in its parts, the
-reviewed work's title, author and imprint, and the unparsed page reference as the printed pages it gives. The TOC
-marker, such as “Kapitola VIII.”, has no place of its own in MODS, and its number is exported as the part number.
-The scan with the TOC entry and the entry kind are working data of the TOC, with no use in a library record.
+it. A cipher such as “-ek-” is not a resolved name, so it is not written as one, and the whole review citation is
+exported in its parts, the reviewed work's title, author and imprint.
+
+## Internal parts: TOC readings
+
+The TOC entry of a chapter or article gives a second reading of many of its fields. A field ending in `TocPage`
+holds what the TOC says, and the same field without the suffix what the part's own opening page says; JSON keeps
+both, so neither reading is lost. MODS writes one reading of each field: the opening-page value where there is one,
+with the TOC reading backing it in the provenance, and the TOC reading where the opening page gives none. Titles are
+the exception, as a TOC title is written beside an opening-page title, in `<titleInfo type="alternative">`. The
+printed page range comes only from the TOC. The TOC readings of an internal part:
+
+| Name | Meaning | MODS | JSON | Used by | Engines |
+|---|---|---|---|---|---|
+| **Titles** | Title, subtitle and number in the TOC entry. | **`<titleInfo>`** | | | |
+| Title | Title in the TOC entry. | `type="alternative"` › `<title>`;<br>`type="translated"` | `titleTocPage.text`;<br>`titleTocPage.translated` | all | C, Aᵛ;<br>Cᵛ, Aᵛ |
+| Subtitle | Subtitle in the TOC entry. | `type="alternative"` › `<subTitle>`;<br>`type="translated"` | `subTitleTocPage.text`;<br>`subTitleTocPage.translated` | all | C, Aᵛ;<br>Cᵛ, Aᵛ |
+| Part number | Chapter or part number in the TOC entry. | `type="alternative"` › `<partNumber>` | `partNumberTocPage.text` | all | C, Aᵛ |
+| **Names** | People and organisations named in the TOC entry. | **`<name>`** | | | |
+| Author | Author in the TOC entry. | `<namePart>`, role `aut`;<br>`type="…"` | `authorTocPage.text`;<br>`authorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Illustrator | Illustrator in the TOC entry. | `<namePart>`, role `ill`;<br>`type="…"` | `illustratorTocPage.text`;<br>`illustratorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Photographer | Photographer in the TOC entry. | `<namePart>`, role `pht`;<br>`type="…"` | `photographerTocPage.text`;<br>`photographerTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Translator | Translator in the TOC entry. | `<namePart>`, role `trl`;<br>`type="…"` | `translatorTocPage.text`;<br>`translatorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Editor | Editor in the TOC entry. | `<namePart>`, role `edt`;<br>`type="…"` | `editorTocPage.text`;<br>`editorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Composer | Composer in the TOC entry. | `<namePart>`, role `cmp`;<br>`type="…"` | `composerTocPage.text`;<br>`composerTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Reviewer | Reviewer in the TOC entry. | `<namePart>`, role `rev`;<br>`type="…"` | `reviewerTocPage.text`;<br>`reviewerTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Issuing body | Issuing body in the TOC entry. | `<namePart>`, role `isb`;<br>`type="…"` | `issuingBodyTocPage.text`;<br>`issuingBodyTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Contributor | Contributor in the TOC entry. | `<namePart>`, role `ctb`;<br>`type="…"` | `contributorTocPage.text`;<br>`contributorTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Other agent | Other agent in the TOC entry. | `<namePart>`, role `oth`;<br>`type="…"` | `otherTocPage.text`;<br>`otherTocPage.type` | all | Cᵛ, Aᵛ;<br>Cᵛ, Aᵛ |
+| Name title | Academic title or rank of a name in the TOC. | `<namePart type="termsOfAddress">` | `termsOfAddressTocPage.text` | all | Cᵛ, Aᵛ |
+| Life dates | Dates printed with a name in the TOC. | `<namePart type="date">` | `nameDateTocPage.text` | all | Cᵛ, Aᵛ |
+| Name description | Position or profession printed with a name in the TOC. | `<description>` | `nameDescriptionTocPage.text` | all | Cᵛ, Aᵛ |
+| Affiliation | Institution printed with a name in the TOC. | `<affiliation>` | `affiliationTocPage.text` | all | Cᵛ, Aᵛ |
+| Et al. | Phrase for further unnamed agents in the TOC. | `<etal>` | `etalTocPage.text` | all | Cᵛ, Aᵛ |
+| **Abstract** | Summary of the part. | **`<abstract>`** | | | |
+| Abstract | Synopsis printed with the TOC entry. | text | `abstractTocPage.text` | all | Cᵛ, Aᵛ |
+| **Reviewed work** | Work the review discusses, as the TOC names it. | **`<relatedItem type="reviewOf">`** | | | |
+| Reviewed title | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article | Aᵛ |
+| Reviewed author | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article | Aᵛ |
+| **Printed pages** | Pages the TOC gives for the part. | **`<part type="pageNumber">`** | | | |
+| First page | Start of each printed page or range. | `<extent>` › `<start>` | `pageNumberStartTocPage.text` | all | C, Aᵛ |
+| Last page | End of each printed range. | `<extent>` › `<end>` | `pageNumberEndTocPage.text` | all | C, Aᵛ |
+| **JSON only** | Fields not exported to MODS. | **not in MODS** | | | |
+| TOC scan | Scan with the TOC entry, counted from 1. | not in MODS | `pageIndexTocPage` | all | C, Aᵛ |
+| TOC entry kind | `heading` over other entries, or `item`. | not in MODS | `entryKindTocPage.text` | all | Cᵛ, Aᵛ |
+| Designation | Whole printed marker, e.g. “Kapitola VIII.”. | not in MODS | `designationTocPage.text` | all | Cᵛ, Aᵛ |
+| Author cipher | Initials or cipher in the TOC, e.g. “Č. P.”. | not in MODS | `authorCipherTocPage.text` | all | Cᵛ, Aᵛ |
+| Review citation | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article | Aᵛ |
+| Page reference | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | C, Aᵛ |
+
+The cipher and the review citation stay in JSON for the same reasons as on the opening page, and the unparsed page
+reference is exported as the printed pages it gives. The TOC marker, such as “Kapitola VIII.”, has no place of its
+own in MODS, and its number is exported as the part number. The scan with the TOC entry and the entry kind are
+working data of the TOC, with no use in a library record.
 
 ## Pages
 
