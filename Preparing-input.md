@@ -56,10 +56,19 @@ MetaKat JSON, `metakat.json`. Both travel with the job in its [metadata file](Ru
 
 `packageInfo.json` is the ProArc record of the batch, as exported by [ProArc](https://github.com/proarc/proarc): the package
 `type` (`monograph` or `periodical`) and its `objects`, each with its `pid` (`uuid:…`), its `model` and its MODS
-record as an XML string in `metadata` (shortened in the examples, which are those of the API documentation). The record describes the batch, so it
-takes one of the three forms a batch can have.
+record as an XML string in `metadata`. The record describes the batch, so it takes one of the three forms a batch can
+have, with the objects listed in the order of the scan:
 
-Single-volume monographs are one `volume` each, here one:
+- **Single-volume monographs**: `"type": "monograph"`, one `volume` per monograph, and no `title`.
+- **One multipart monograph**: `"type": "monograph"`, one `title` first, then a `volume` per part.
+- **One periodical**: `"type": "periodical"`, at most one `title` first, then each `volume` followed by its issues,
+  `unit`.
+
+No other model is allowed: a `unit` in a monograph, or ProArc's other model names such as `periodicalitem`, make the
+record unreadable. MetaKat does not yet check the order and the number of titles
+([MetaKat#50](https://github.com/DCGM/MetaKat/issues/50)), so a record that breaks them builds a wrong hierarchy.
+
+The examples are those of the API documentation, with the MODS shortened. Single-volume monographs, here one:
 
 ```json
 {
@@ -71,7 +80,7 @@ Single-volume monographs are one `volume` each, here one:
 }
 ```
 
-One multipart monograph is its `title` followed by its volumes:
+One multipart monograph with two volumes:
 
 ```json
 {
@@ -87,7 +96,7 @@ One multipart monograph is its `title` followed by its volumes:
 }
 ```
 
-One periodical is its `title`, then each of its volumes followed by its issues, `unit`; here two volumes, 2020 and 2021:
+One periodical with two volumes, 2020 and 2021, and their issues:
 
 ```json
 {
@@ -112,8 +121,7 @@ One periodical is its `title`, then each of its volumes followed by its issues, 
 The record is taken as known: each object becomes a title, volume or issue in the result, with the object's `pid` as
 its `id`, so that you can match the result back to your records, and with the catalog values marked as known.
 
-- **Structure.** List the objects in the order of the scan; each belongs under the nearest object before it one level
-  up. A level you supply is taken as complete: if the package holds three volumes, MetaKat divides the batch into
+- **Structure.** Each object belongs under the nearest object before it one level up. A level you supply is taken as complete: if the package holds three volumes, MetaKat divides the batch into
   exactly three volumes, in order, and gives each its pages.
 - **Values.** The catalog values are kept, and what MetaKat reads on the title pages is added after them. The MODS
   records of the result carry the catalog values; what MetaKat read is kept in their provenance (see
@@ -123,8 +131,7 @@ its `id`, so that you can match the result back to your records, and with the ca
 The record is read on a best-effort basis: a record that cannot be read never stops a job. The job then runs as if no
 record had been supplied, and the problem appears only in the worker's log. In particular:
 
-- `model` must be one of those in the examples for the package `type`. A record using ProArc's other model names (such as
-  `periodicalitem`), or a `unit` in a monograph package, is ignored as a whole.
+- A record with a model the list above does not allow is ignored as a whole.
 - Every `pid` must carry a valid UUID and appear once; otherwise the whole record is ignored.
 - An object whose MODS cannot be parsed keeps its place in the hierarchy but contributes no catalog values.
 
