@@ -382,7 +382,9 @@ naming the catalogue record, for ProArc its `pid`. A title supplied by ProArc an
 </mkp:assertion>
 ```
 
-A value set by a person has `action="annotate"` and a source with the role `annotator`. Two readings of the same
+A value a person supplied in the job's MetaKat JSON, naming the person or team as its
+[source](Preparing-input#metakat-json), has `action="annotate"` and a source with the role `annotator`; a supplied
+value that names no source is still recorded as `extract` ([#52](https://github.com/DCGM/MetaKat/issues/52)). Two readings of the same
 value, such as an opening-page abstract and the same-language synopsis in the table of contents, are two events of
 one assertion. An opening-page title and a TOC title are different values instead, a primary and an alternative
 `titleInfo`, each with its own assertion. An internal part's `dateIssued` has no place in its MODS record, so its
