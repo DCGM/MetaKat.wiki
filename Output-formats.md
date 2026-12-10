@@ -567,6 +567,7 @@ These are processing records, not value objects. All paths below are relative to
   `provider`, `tokens`, `cost`, `usage`. Optional identifiers/errors can be `null`; tokens/cost use the shapes above;
   `usage` is the provider's usage object, or `null`.
 
+<!-- pdf:skip -->
 ## Worked example
 
 This example shows a three-page book: title page, TOC, and a chapter opening. The volume, chapter and pages share
@@ -835,3 +836,4 @@ are omitted to keep the example focused. The software/engine versions are illust
 ```
 
 </details>
+<!-- /pdf:skip -->
