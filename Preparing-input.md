@@ -67,6 +67,9 @@ record as an XML string in `metadata`.
 The record is taken as known: each object becomes a title, volume or issue in the result, with the object's `pid` as
 its `id`, so that you can match the result back to your records, and with the catalog values marked as known.
 
+- **Models.** A `monograph` package holds a `volume` for each monograph, after a `title` when the volumes are parts of
+  one multipart monograph. A `periodical` package holds the `title` of the periodical, its `volume`s and their issues,
+  `unit`.
 - **Structure.** List the objects in the order of the scan; each belongs under the nearest object before it one level
   up. A level you supply is taken as complete: if the package holds three volumes, MetaKat divides the batch into
   exactly three volumes, in order, and gives each its pages.
@@ -75,18 +78,10 @@ its `id`, so that you can match the result back to your records, and with the ca
   [[Output formats]]). When nothing MetaKat reads resembles a supplied title, it warns in the worker's log that the
   record may describe another scan, and keeps the record all the same.
 
-The `type` and `model` of an object decide what it becomes:
-
-| `type` | `model` | Becomes |
-|---|---|---|
-| `monograph` | `volume` | a monograph; with a `title` before it, a part of that multipart monograph |
-| `monograph` | `title` | the title of a multipart monograph |
-| `periodical` | `title`, `volume`, `unit` | the periodical's title, its volumes, and its issues |
-
 The record is read on a best-effort basis: a record that cannot be read never stops a job. The job then runs as if no
 record had been supplied, and the problem appears only in the worker's log. In particular:
 
-- `model` must be one of those above for the package `type`. A record using ProArc's other model names (such as
+- `model` must be one of those named above for the package `type`. A record using ProArc's other model names (such as
   `periodicalitem`), or a `unit` in a monograph package, is ignored as a whole.
 - Every `pid` must carry a valid UUID and appear once; otherwise the whole record is ignored.
 - An object whose MODS cannot be parsed keeps its place in the hierarchy but contributes no catalog values.
