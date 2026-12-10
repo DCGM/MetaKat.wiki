@@ -43,20 +43,33 @@ flowchart LR
 ## Engines
 
 An **engine** is a named, versioned configuration of the MetaKat pipeline. A job runs on one engine; when a job names
-none, the default engine is used. The engines MetaKat ships, at the time of writing all at v1.9.0:
+none, the default engine is used. Every engine finds the page numbers, the page types, the separate books or issues in
+the batch and their bibliographic details from the title pages. The chapter and article engines also read the table of
+contents and link each entry to the page where it starts. All engines read page numbers and page types with the same
+models; they differ in what reads the title pages and the table of contents. The engines MetaKat ships, at the time of
+writing all at v1.9.0:
 
-| Engine | Use for | What it extracts |
-|---|---|---|
-| `monograph` | Books, standalone or the parts of one multipart work | Page numbers, page types, separate books or parts, bibliographic details |
-| `chapter` | Books | As `monograph`, plus the table of contents linked to the chapter pages |
-| `chapter.vlm` | Books | As `chapter`, with a hierarchical table of contents read by a local fine-tuned VLM |
-| `periodical` | Periodicals | Page numbers, page types, separate issues, bibliographic details of issues, volumes and title |
-| `article.vlm` | Periodicals | As `periodical`, plus articles and reviews from the tables of contents and the article opening pages |
-| `*.openai.gpt-6-luna.medium` | As the engine named before the dot | Bibliographic details, and for `chapter` the table of contents, read by GPT-6 Luna through OpenRouter |
+| Engine | Documents | Title pages | Table of contents | Where entries start |
+|---|---|---|---|---|
+| `monograph` | Books | YOLO | - | - |
+| `monograph.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | - | - |
+| `chapter` | Books | YOLO | YOLO | YOLO |
+| `chapter.vlm` | Books | YOLO | Qwen | YOLO |
+| `chapter.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | GPT-6 Luna | YOLO |
+| `periodical` | Periodicals | YOLO | - | - |
+| `periodical.openai.gpt-6-luna.medium` | Periodicals | GPT-6 Luna | - | - |
+| `article.vlm` | Periodicals | YOLO | Qwen | Qwen |
 
-The engines whose name contains `openai` send selected page images and their text to an external AI service. Requests
+- **YOLO**: MetaKat's detectors, trained for books or periodicals, finding the fields, entries and headings on a page;
+  the text inside comes from the ALTO.
+- **Qwen**: MetaKat's fine-tuned vision-language models, run on MetaKat's own servers. They read a whole table of
+  contents, with its hierarchy, and in `article.vlm` find the opening pages of articles and reviews.
+- **GPT-6 Luna**: OpenAI's general vision-language model, reached through OpenRouter with medium reasoning effort.
+
+The engines whose name contains `openai` send selected page images and their text to this external service. Requests
 use zero data retention; do not send private data unless you have decided that this is sufficient for you. The other
-engines process everything on MetaKat's own servers.
+engines process everything on MetaKat's own servers. The models of every engine are listed in
+[Engines and models](Engines-and-models#the-released-engines).
 
 Which of them a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines
 available to you, with their descriptions.
