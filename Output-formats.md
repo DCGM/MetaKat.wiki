@@ -2,6 +2,7 @@ MetaKat returns a hierarchy of documents, their internal parts and their pages. 
 `metakat.json` for the whole scan batch and a `mods/` directory with one MODS 3.8 record per element, named
 `<id>.xml`. JSON retains the complete structure and evidence; MODS contains the fields that map to library records.
 
+<!-- pdf:skip -->
 **On this page**
 
 - [Document hierarchy](#document-hierarchy)
@@ -21,6 +22,7 @@ MetaKat returns a hierarchy of documents, their internal parts and their pages. 
 - [Batch and processing information](#batch-and-processing-information)
   - [VLM report objects](#vlm-report-objects)
 - [Complete JSON example](#worked-example)
+<!-- /pdf:skip -->
 
 ## Document hierarchy
 
@@ -98,10 +100,12 @@ Each bottom-level document also owns its `page` records. Chapter/article page ra
 an internal part occupies; pages remain attached to their document. Chapters and articles can nest under TOC headings.
 A `supplement` attaches to a volume or issue and has its own pages. A supplement bound into a book can occupy an
 interior run: when the book’s printed pagination resumes, those later pages belong to the book volume again.
-The field tables below describe these records; their engine marks cover the M, P, C and A engines.
+The [field tables](#bibliographic-records-title-volume-issue-supplement) describe these records field by field, for
+the M, P, C and A engines.
 
-The three tables follow this hierarchy. **Used by** identifies the record types a field describes; **all** means
-all types in that table. These are shared field sets, so a particular record or engine will leave many fields
+<!-- pdf:appendix Output fields -->
+The three tables follow the [document hierarchy](#document-hierarchy). **Used by** identifies the record types a field
+describes; **all** means all types in that table. These are shared field sets, so a particular record or engine will leave many fields
 empty. **JSON field** is relative to one object in `elements[]`. **MODS** is relative to that object's `<mods>` record;
 “JSON only” means the field is not exported to MODS. Long MODS paths continue on the next line within their cell.
 
@@ -285,6 +289,8 @@ boundary are separate facts. A title page need not begin a new document, and a d
 | `imageDim` | page | JSON only | Image dimensions: `width` and `height`. | M, P, C |
 | `altoDim` | page | JSON only | ALTO dimensions: `width` and `height`. | M, P, C |
 
+<!-- /pdf:appendix -->
+
 ## Reading MODS with the JSON hierarchy
 
 Each MODS file describes **one element**. The hierarchy is in **`metakat.json`**, through each element's `id`,
@@ -304,7 +310,8 @@ which pages belong to an internal part.
 
 ### MODS export rules
 
-The field tables above give the export destinations. Records use MODS 3.8 and follow NDK DMF element ordering.
+The [field tables](#bibliographic-records-title-volume-issue-supplement) give the export destinations. Records use MODS
+3.8 and follow NDK DMF element ordering.
 Values that belong to one statement share a container: one imprint becomes one `originInfo`, for example. These
 associations come from JSON `groups`; ungrouped values receive separate containers. A page-range end is exported
 only when grouped with its start, and all page-range extents use `unit="pages"`.
