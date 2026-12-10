@@ -1,4 +1,7 @@
-What MetaKat needs for one job, and the formats of the files.
+A job needs one batch of page images, each with the ALTO file of its text, and may come with one metadata file
+saying what is already known about the batch: a ProArc catalogue record, or values a person has checked. This page
+describes what belongs in a batch, what the images and ALTO files must meet, and the format of the metadata file. How
+to send them is in [[Running jobs through DocAPI]].
 
 ## The batch
 
