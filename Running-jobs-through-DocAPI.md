@@ -140,39 +140,20 @@ curl -X PATCH "$API/v1/jobs/$JOB" -H "X-API-Key: $KEY" -H "Content-Type: applica
 
 ## Job states
 
-A job passes through these states:
-
-```mermaid
-stateDiagram-v2
-    state "not final" as open {
-        [*] --> new: job created
-        new --> queued: all required files uploaded
-        queued --> processing: a worker takes the job
-        processing --> error: the attempt failed
-        error --> queued: retried automatically
-    }
-    processing --> done
-    error --> failed: no attempts left
-    open --> cancelled: cancelled by you
-    done --> [*]
-    failed --> [*]
-    cancelled --> [*]
-```
-
-What each state means, and whether it is final:
+What each state of a job means, and whether it is final:
 
 | State | Meaning | Final |
 |---|---|---|
 | `new` | Created, waiting for its files. | no |
-| `queued` | Complete, waiting for a free worker. Jobs are taken in the order they were created. | no |
-| `processing` | A worker is processing the job. | no |
-| `error` | The last attempt failed. The job is queued again automatically, up to a number of attempts set by the operators (3 by default). | no |
+| `queued` | Complete, waiting to be processed. Jobs are processed in the order they were created. | no |
+| `processing` | Being processed. | no |
+| `error` | The last attempt failed; the job is retried automatically. | no |
 | `done` | Finished; the result can be downloaded. | yes |
 | `failed` | Every attempt failed; there is no result. | yes |
 | `cancelled` | Cancelled by you; there is no result. | yes |
 
-A job that stays in `processing` longer than a time limit set by the operators, for example because its worker
-stopped, is also put back into the queue, and counts as an attempt. `error` is therefore not a reason to give up on a job: wait for `done` or `failed`.
+A job may go from `processing` back to `queued`, and from `error` back to `queued`, before it ends. Neither is a reason
+to give up on it: wait for `done` or `failed`.
 
 ## Responses you are likely to meet
 
