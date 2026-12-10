@@ -25,8 +25,10 @@ particular file name.
 
 MetaKat reads the text, and the position of every word, from ALTO; it does not run OCR itself. Any ALTO producer works,
 including the ALTO files libraries already keep beside their scans. The ALTO must describe its image: the
-`WIDTH` and `HEIGHT` of its `Page` should be the size of the image. When they differ, MetaKat records a warning in the
-worker's log, and the positions of the text may not match the image.
+`WIDTH` and `HEIGHT` of its `Page` must be the size of the image. MetaKat finds values by laying the regions it detects
+on the image over the words of the ALTO, and it does not yet rescale them when the two sizes differ
+([MetaKat#48](https://github.com/DCGM/MetaKat/issues/48)): it only records a warning in the worker's log, and the
+regions then cover the wrong words, so page numbers, metadata and TOC entries are missed or read wrong.
 
 ## The metadata file (optional)
 
