@@ -25,7 +25,7 @@ A job is created, filled with files, processed, and its result downloaded:
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 30, "padding": 12}}}%%
 flowchart LR
-    A[Create a job:<br/>list of images] --> B[Upload images,<br/>ALTO, metadata]
+    A[Create<br/>a job] --> B[Upload images,<br/>ALTO, metadata]
     B --> C[Queued<br/>automatically]
     C --> D[Poll the<br/>job state]
     D --> E[Download<br/>result.zip]
