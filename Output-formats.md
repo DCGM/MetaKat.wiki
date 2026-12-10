@@ -98,7 +98,8 @@ Each record of the [document hierarchy](#document-hierarchy) is one object in `e
 MODS file. The tables below list their fields, one table for each kind of record: the documents, the internal parts as
 read on their opening pages, their readings in the TOC, and the pages. A table lists every field its records can have,
 so a particular record, or one from a particular engine, leaves many of them empty. Name and Meaning say what a field
-is, and Used by which records have it, “all” meaning every record in the table. MODS is where the value goes in the
+is, and Rec. which records have it: tit for `title`, vol for `volume`, iss for `issue`, sup for `supplement`, art for
+`article`, and all for every record in the table. MODS is where the value goes in the
 record's MODS file, each `›` stepping into the element that follows; “not in MODS” marks a field that is not exported,
 and the paragraph after the table says why. JSON is the field in the record's object, such as `title.text`; for a list
 it stands for each item, `title[0].text` and so on, as [How JSON stores values](#how-json-stores-values) describes.
@@ -124,7 +125,7 @@ volume number and year to `volume`, and its issue number and date to `issue`. A 
 belongs to `volume`; a multipart `title` holds the description shared across volumes. A publishing series is
 recorded in the `series…` fields, separately from that parent hierarchy. Their fields:
 
-| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
+| Name | Meaning | MODS | JSON | Rec. | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Titles** | Title, subtitle and part of the work. | **`<titleInfo>`** | | | | |
 | Title | Title of the work, book, named issue or supplement. | `<title>` | `title.text` | all | D, V | D, V |
@@ -154,8 +155,8 @@ recorded in the `series…` fields, separately from that parent hierarchy. Their
 | Publisher | Name of the publisher. | `<agent>` › `<namePart>`, role `publisher`;<br>a `<note>` when a statement replaces it | `publisher.text` | all | D, V | D, V |
 | Publisher statement | Phrase printed instead of a publisher, e.g. “nákladem vlastním”. | `<agent>` › `<namePart>`, role `publisher` | `publisherStatement.text` | all | V | V |
 | Date of publication | When it was published; for a periodical volume, its years. | `<dateIssued>` | `dateIssued.text` | all | D, V | D, V |
-| Edition | Edition statement, e.g. “2. vydání”. | `<edition>` | `edition.text` | title, volume | D, V | — |
-| Frequency | How often a periodical comes out. | `<frequency>` | `frequency.text` | title, supplement | — | V |
+| Edition | Edition statement, e.g. “2. vydání”. | `<edition>` | `edition.text` | tit, vol | D, V | — |
+| Frequency | How often a periodical comes out. | `<frequency>` | `frequency.text` | tit, sup | — | V |
 | **Distribution** | Where, by whom and when the work was distributed. | **`<originInfo eventType="distribution">`** | | | | |
 | Place of distribution | Where the work was distributed. | `<place>` › `<placeTerm type="text">` | `distributionPlaceTerm.text` | all | V | V |
 | Distributor | Name of the distributor. | `<agent>` › `<namePart>`, role `distributor` | `distributor.text` | all | V | V |
@@ -172,27 +173,27 @@ recorded in the `series…` fields, separately from that parent hierarchy. Their
 | Original language | Language the text was translated from. | `objectPart="translation"` › `<languageTerm type="code" authority="iso639-2b">` | `originalLanguage.text` | all | V | V |
 | **Physical description** | Form and illustrations. | **`<physicalDescription>`** | | | | |
 | Form | Physical form; currently always `print`. | `<form authority="marcform">` | `form.text` | all | — | — |
-| Illustrations | Statement of illustrations, maps etc. | `<note type="physical details">` | `illustrativeContent.text` | volume, supplement | V | — |
+| Illustrations | Statement of illustrations, maps etc. | `<note type="physical details">` | `illustrativeContent.text` | vol, sup | V | — |
 | **Notes** | Statements transcribed as printed. | **`<note>`** | | | | |
 | Statement of responsibility | Who is responsible, as printed. | `type="statement of responsibility"` | `statementOfResponsibility`<br>`.text` | all | V | V |
 | **Series** | Publishing series the volume belongs to. | **`<relatedItem type="series">`** | | | | |
-| Series title | Title of the publishing series. | `<titleInfo>` › `<title>` | `seriesName.text` | volume | D, V | — |
-| Series number | Number within the series. | `<titleInfo>` › `<partNumber>` | `seriesPartNumber.text` | volume | D, V | — |
-| Series part name | Name of the part within the series. | `<titleInfo>` › `<partName>` | `seriesPartName.text` | volume | V | — |
-| Series ISSN | ISSN of the series. | `<identifier type="issn">` | `seriesIssn.text` | volume | V | — |
-| Series editor | Editor of the series. | `<name>` › `<namePart>`, role `edt` | `seriesEditor.text` | volume | V | — |
+| Series title | Title of the publishing series. | `<titleInfo>` › `<title>` | `seriesName.text` | vol | D, V | — |
+| Series number | Number within the series. | `<titleInfo>` › `<partNumber>` | `seriesPartNumber.text` | vol | D, V | — |
+| Series part name | Name of the part within the series. | `<titleInfo>` › `<partName>` | `seriesPartName.text` | vol | V | — |
+| Series ISSN | ISSN of the series. | `<identifier type="issn">` | `seriesIssn.text` | vol | V | — |
+| Series editor | Editor of the series. | `<name>` › `<namePart>`, role `edt` | `seriesEditor.text` | vol | V | — |
 | **Identifiers** | Record UUID and printed standard numbers. | **`<identifier>`** | | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | D, V | D, V |
 | ISBN | ISBN as printed; a multipart set’s is on its title. | `type="isbn"` | `isbn.text` | all | V | V |
-| ISSN | ISSN of a periodical. | `type="issn"` | `issn.text` | title | — | V |
+| ISSN | ISSN of a periodical. | `type="issn"` | `issn.text` | tit | — | V |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | | |
-| Parent | UUID of the parent record; `null` for a root. | not in MODS | `parent_id` | volume, issue, supplement | D, V | D, V |
-| Hierarchy | `monograph`, `multipart` or `periodical`. | not in MODS | `hierarchy` | title, volume | D, V | D, V |
+| Parent | UUID of the parent record; `null` for a root. | not in MODS | `parent_id` | vol, iss, sup | D, V | D, V |
+| Hierarchy | `monograph`, `multipart` or `periodical`. | not in MODS | `hierarchy` | tit, vol | D, V | D, V |
 | E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — | — |
-| Series editor title | Academic title or rank of the series editor. | not in MODS | `seriesEditorTermsOfAddress`<br>`.text` | volume | V | — |
-| Series editor life dates | Dates printed with the series editor. | not in MODS | `seriesEditorDate.text` | volume | V | — |
-| Series editor description | Position or profession of the series editor. | not in MODS | `seriesEditorDescription.text` | volume | V | — |
-| Series editor affiliation | Institution of the series editor. | not in MODS | `seriesEditorAffiliation.text` | volume | V | — |
+| Series editor title | Academic title or rank of the series editor. | not in MODS | `seriesEditorTermsOfAddress`<br>`.text` | vol | V | — |
+| Series editor life dates | Dates printed with the series editor. | not in MODS | `seriesEditorDate.text` | vol | V | — |
+| Series editor description | Position or profession of the series editor. | not in MODS | `seriesEditorDescription.text` | vol | V | — |
+| Series editor affiliation | Institution of the series editor. | not in MODS | `seriesEditorAffiliation.text` | vol | V | — |
 | Groups | Links the values of one title, imprint, name or series. | shapes the shared elements | `groups` | all | D, V | D, V |
 
 The fields not in MODS are left out for different reasons. `parent_id` and `hierarchy` describe the structure, which
@@ -206,7 +207,7 @@ titles of a series, so MetaKat leaves them out.
 A chapter or an article is described by what is printed on its own opening page; what its TOC entry says is in the
 [next table](#internal-parts-toc-readings). The fields of an internal part:
 
-| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
+| Name | Meaning | MODS | JSON | Rec. | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Titles** | Title, subtitle and number on the opening page. | **`<titleInfo>`** | | | | |
 | Title | Title on the opening page. | `<title>` | `title.text` | all | D, V | V |
@@ -230,7 +231,7 @@ A chapter or an article is described by what is printed on its own opening page;
 | Et al. | Phrase for further unnamed agents on the opening page. | `<etal>` | `etal.text` | all | — | V |
 | **Genre** | Kind of part. | **`<genre>`** | | | | |
 | Record type | `chapter` or `article`. | text | `type` | all | D, V | V |
-| Article genre | `review`, `interview`, `cover` or `tableOfContents`. | `type="…"`, with the text `article` | `articleGenre.text` | article | — | V |
+| Article genre | `review`, `interview`, `cover` or `tableOfContents`. | `type="…"`, with the text `article` | `articleGenre.text` | art | — | V |
 | **Languages** | Languages of the text. | **`<language>`** | | | | |
 | Language | Language of the part. | `<languageTerm type="code" authority="iso639-2b">` | `language.text` | all | — | — |
 | **Abstract** | Summary of the part. | **`<abstract>`** | | | | |
@@ -238,9 +239,9 @@ A chapter or an article is described by what is printed on its own opening page;
 | **Subject** | Keywords. | **`<subject>`** | | | | |
 | Keywords | Keywords printed with the part. | `<topic>` | `keywords.text` | all | — | — |
 | **Reviewed work** | Work a review discusses. | **`<relatedItem type="reviewOf">`** | | | | |
-| Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | article | — | V |
-| Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | article | — | V |
-| Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | article | — | V |
+| Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | art | — | V |
+| Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | art | — | V |
+| Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | art | — | V |
 | **Identifiers** | Record UUID. | **`<identifier>`** | | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | D, V | V |
 | **Scans** | Scans the part takes up. | **`<part type="pageIndex">`** | | | | |
@@ -248,10 +249,10 @@ A chapter or an article is described by what is printed on its own opening page;
 | Last scan | Where each run ends. | `<extent>` › `<end>` | `pageIndexEnd` | all | D, V | V |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | | |
 | Parent | UUID of the containing document or enclosing part. | not in MODS | `parent_id` | all | D, V | V |
-| Date | Date printed on the article’s page. | not in MODS | `dateIssued.text` | article | — | — |
+| Date | Date printed on the article’s page. | not in MODS | `dateIssued.text` | art | — | — |
 | Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. | not in MODS | `authorCipher.text` | all | — | V |
 | E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — | — |
-| Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article | — | V |
+| Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | art | — | V |
 | Groups | Links title readings, names, reviewed works and page ranges. | shapes the shared elements | `groups` | all | D, V | V |
 
 Here too `parent_id` and `groups` are structure, and MODS has no element for an e-mail address. A chapter or article
@@ -268,7 +269,7 @@ with the TOC reading backing it in the provenance, and the TOC reading where the
 the exception, as a TOC title is written beside an opening-page title, in `<titleInfo type="alternative">`. The
 printed page range comes only from the TOC. The TOC readings of an internal part:
 
-| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
+| Name | Meaning | MODS | JSON | Rec. | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Titles** | Title, subtitle and number in the TOC entry. | **`<titleInfo>`** | | | | |
 | Title | Title in the TOC entry. | `type="alternative"` › `<title>` | `titleTocPage.text` | all | D, V | V |
@@ -293,8 +294,8 @@ printed page range comes only from the TOC. The TOC readings of an internal part
 | **Abstract** | Summary of the part. | **`<abstract>`** | | | | |
 | Abstract | Synopsis printed with the TOC entry. | text | `abstractTocPage.text` | all | V | V |
 | **Reviewed work** | Work the review discusses, as the TOC names it. | **`<relatedItem type="reviewOf">`** | | | | |
-| Reviewed title | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article | — | V |
-| Reviewed author | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article | — | V |
+| Reviewed title | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | art | — | V |
+| Reviewed author | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | art | — | V |
 | **Printed pages** | Pages the TOC gives for the part. | **`<part type="pageNumber">`** | | | | |
 | First page | Start of each printed page or range. | `<extent>` › `<start>` | `pageNumberStartTocPage.text` | all | D, V | V |
 | Last page | End of each printed range. | `<extent>` › `<end>` | `pageNumberEndTocPage.text` | all | D, V | V |
@@ -303,7 +304,7 @@ printed page range comes only from the TOC. The TOC readings of an internal part
 | TOC entry kind | `heading` over other entries, or `item`. | not in MODS | `entryKindTocPage.text` | all | V | V |
 | Designation | Whole printed marker, e.g. “Kapitola VIII.”. | not in MODS | `designationTocPage.text` | all | V | V |
 | Author cipher | Initials or cipher in the TOC, e.g. “Č. P.”. | not in MODS | `authorCipherTocPage.text` | all | V | V |
-| Review citation | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article | — | V |
+| Review citation | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | art | — | V |
 | Page reference | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | D, V | V |
 
 The cipher and the review citation stay in JSON for the same reasons as on the opening page, and the unparsed page
@@ -319,26 +320,26 @@ Some page fields are not in MODS: `parent_id` and `startsDocument` are structure
 and an NDK package keeps in METS, the batch fields describe the processing run, and the image and ALTO sizes are
 technical metadata, which an NDK package keeps in MIX and ALTO. The fields of a page:
 
-| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
+| Name | Meaning | MODS | JSON | Rec. | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Genre** | Kind of page. | **`<genre>`** | | | | |
-| Record type | Always `page`. | text `page` or `reprePage` | `type` | page | D, V | D, V |
-| Representative | Marks the page shown for its document, usually the title page. | text `reprePage` when true,<br>otherwise `page` | `representative` | page | D, V | D, V |
-| Page type | E.g. `titlePage`, `tableOfContents`, `normalPage`, `frontCover`. | `type="…"`;<br>also `<part type="…">` of the page number | `pageType.text` | page | D, V | D, V |
+| Record type | Always `page`. | text `page` or `reprePage` | `type` | all | D, V | D, V |
+| Representative | Marks the page shown for its document, usually the title page. | text `reprePage` when true,<br>otherwise `page` | `representative` | all | D, V | D, V |
+| Page type | E.g. `titlePage`, `tableOfContents`, `normalPage`, `frontCover`. | `type="…"`;<br>also `<part type="…">` of the page number | `pageType.text` | all | D, V | D, V |
 | **Notes** | Facts about the page. | **`<note>`** | | | | |
-| Side | `left`, `right` or `singlePage`. | text | `side.text` | page | D, V | D, V |
+| Side | `left`, `right` or `singlePage`. | text | `side.text` | all | D, V | D, V |
 | **Identifiers** | Record UUID. | **`<identifier>`** | | | | |
-| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | page | D, V | D, V |
+| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | D, V | D, V |
 | **Page position** | Page number and position in the document. | **`<part>`** | | | | |
-| Scan | Position in its document, counted from 1. | `<detail type="pageIndex">` › `<number>` | `pageIndex` | page | D, V | D, V |
-| Page number | Printed number; in brackets, e.g. `[12]`, when inferred. | `<detail type="pageNumber">` › `<number>` and<br>`<extent>` › `<start>` | `pageNumber.text` | page | D, V | D, V |
+| Scan | Position in its document, counted from 1. | `<detail type="pageIndex">` › `<number>` | `pageIndex` | all | D, V | D, V |
+| Page number | Printed number; in brackets, e.g. `[12]`, when inferred. | `<detail type="pageNumber">` › `<number>` and<br>`<extent>` › `<start>` | `pageNumber.text` | all | D, V | D, V |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | | |
-| Batch | UUID of the batch. | not in MODS | `batch_id` | page | D, V | D, V |
-| Batch position | Position in the batch, counted from 0. | not in MODS | `batch_index` | page | D, V | D, V |
-| Parent | UUID of the containing document. | not in MODS | `parent_id` | page | D, V | D, V |
-| Document start | `true` when a new document, e.g. an issue, starts here. | not in MODS | `startsDocument.val` | page | D, V | D, V |
-| Image size | `width` and `height` of the image. | not in MODS | `imageDim` | page | D, V | D, V |
-| ALTO size | `width` and `height` in the ALTO. | not in MODS | `altoDim` | page | D, V | D, V |
+| Batch | UUID of the batch. | not in MODS | `batch_id` | all | D, V | D, V |
+| Batch position | Position in the batch, counted from 0. | not in MODS | `batch_index` | all | D, V | D, V |
+| Parent | UUID of the containing document. | not in MODS | `parent_id` | all | D, V | D, V |
+| Document start | `true` when a new document, e.g. an issue, starts here. | not in MODS | `startsDocument.val` | all | D, V | D, V |
+| Image size | `width` and `height` of the image. | not in MODS | `imageDim` | all | D, V | D, V |
+| ALTO size | `width` and `height` in the ALTO. | not in MODS | `altoDim` | all | D, V | D, V |
 
 <!-- /pdf:appendix -->
 
