@@ -104,14 +104,14 @@ and the paragraph after the table says why. JSON is the field in the record's ob
 it stands for each item, `title[0].text` and so on, as [How JSON stores values](#how-json-stores-values) describes.
 Two attributes have no row of their own. A title's `translated` is `true` for a parallel title and `false` for the
 main one, and MODS writes a parallel title as `type="translated"`; a name's `type` is `personal`, `corporate`,
-`conference` or `family`, and goes into the `type` of its `<name>`. Only the VLM engines fill them in, and the YOLO
+`conference` or `family`, and goes into the `type` of its `<name>`. Only the VLM engines fill them in, and the detector
 engines leave them `null`. Any optional field can be `null`.
 
-Books and Periodicals say which engines can produce a value for each kind of document. YOLO stands for the engines
-that find the values with MetaKat's detectors, `monograph` and `chapter` for books and `periodical` for periodicals.
-VLM stands for those that read them with a vision-language model: `chapter.vlm` and the GPT-6 Luna engines for books,
-and `article.vlm` and the GPT-6 Luna periodical engine for periodicals. Only the chapter and article engines produce
-internal parts, so in their tables YOLO means `chapter` alone, and periodicals have only `article.vlm`. A dash means
+Mon. and Per. say which engines can produce a value for monographs and for periodicals: D marks the engines that find
+values with MetaKat's detectors, `monograph` and `chapter` for monographs and `periodical` for periodicals, and V
+those that read them with a vision-language model, `chapter.vlm` and the GPT-6 Luna engines for monographs and
+`article.vlm` and the GPT-6 Luna periodical engine for periodicals. Only the chapter and article engines produce
+internal parts, so in their tables D means `chapter` alone, and periodicals have only `article.vlm`. A dash means
 that no current engine reads the value, though the format can hold it. Structural fields are set by the pipeline
 rather than read from the page. A mark says that an engine can produce the value, not that every scan yields it, and
 covers only what MetaKat extracts, not supplied values. The marks reflect `chapter.vlm` v1.11.0, `article.vlm`
@@ -124,76 +124,76 @@ volume number and year to `volume`, and its issue number and date to `issue`. A 
 belongs to `volume`; a multipart `title` holds the description shared across volumes. A publishing series is
 recorded in the `series…` fields, separately from that parent hierarchy. Their fields:
 
-| Name | Meaning | MODS | JSON | Used by | Books | Periodicals |
+| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Titles** | Title, subtitle and part of the work. | **`<titleInfo>`** | | | | |
-| Title | Title of the work, book, named issue or supplement. | `<title>` | `title.text` | all | YOLO, VLM | YOLO, VLM |
-| Subtitle | Subtitle of the title. | `<subTitle>` | `subTitle.text` | all | YOLO, VLM | YOLO, VLM |
-| Part number | Number of a part, volume or issue. | `<partNumber>` | `partNumber.text` | all | YOLO, VLM | YOLO, VLM |
-| Part name | Name of a part, e.g. a named volume or special issue. | `<partName>` | `partName.text` | all | YOLO, VLM | VLM |
+| Title | Title of the work, book, named issue or supplement. | `<title>` | `title.text` | all | D, V | D, V |
+| Subtitle | Subtitle of the title. | `<subTitle>` | `subTitle.text` | all | D, V | D, V |
+| Part number | Number of a part, volume or issue. | `<partNumber>` | `partNumber.text` | all | D, V | D, V |
+| Part name | Name of a part, e.g. a named volume or special issue. | `<partName>` | `partName.text` | all | D, V | V |
 | **Names** | People and organisations, each with its role. | **`<name>`** | | | | |
-| Author | Writer of the text. | `<namePart>`, role `aut` | `author.text` | all | YOLO, VLM | YOLO, VLM |
-| Illustrator | Creator of the illustrations. | `<namePart>`, role `ill` | `illustrator.text` | all | YOLO, VLM | YOLO, VLM |
-| Photographer | Creator of the photographs. | `<namePart>`, role `pht` | `photographer.text` | all | YOLO, VLM | VLM |
-| Translator | Translator of the text. | `<namePart>`, role `trl` | `translator.text` | all | YOLO, VLM | VLM |
-| Editor | Editor of the work. | `<namePart>`, role `edt` | `editor.text` | all | YOLO, VLM | YOLO, VLM |
-| Composer | Creator of the music. | `<namePart>`, role `cmp` | `composer.text` | all | VLM | VLM |
-| Reviewer | Reviewer of the work. | `<namePart>`, role `rev` | `reviewer.text` | all | VLM | VLM |
-| Issuing body | Organisation issuing the work. | `<namePart>`, role `isb` | `issuingBody.text` | all | VLM | VLM |
-| Contributor | Agent with another contribution. | `<namePart>`, role `ctb` | `contributor.text` | all | VLM | VLM |
-| Other agent | Agent in an unlisted role. | `<namePart>`, role `oth` | `other.text` | all | VLM | VLM |
-| Name title | Academic title or rank printed with a name, e.g. “prof.”. | `<namePart type="termsOfAddress">` | `termsOfAddress.text` | all | VLM | VLM |
-| Life dates | Dates printed with a name, e.g. “1811–1870”. | `<namePart type="date">` | `nameDate.text` | all | VLM | VLM |
-| Name description | Position or profession printed with a name. | `<description>` | `nameDescription.text` | all | VLM | VLM |
-| Affiliation | Institution printed with a name. | `<affiliation>` | `affiliation.text` | all | VLM | VLM |
-| Et al. | Phrase for further unnamed agents, e.g. “a kol.”. | `<etal>` | `etal.text` | all | VLM | VLM |
+| Author | Writer of the text. | `<namePart>`, role `aut` | `author.text` | all | D, V | D, V |
+| Illustrator | Creator of the illustrations. | `<namePart>`, role `ill` | `illustrator.text` | all | D, V | D, V |
+| Photographer | Creator of the photographs. | `<namePart>`, role `pht` | `photographer.text` | all | D, V | V |
+| Translator | Translator of the text. | `<namePart>`, role `trl` | `translator.text` | all | D, V | V |
+| Editor | Editor of the work. | `<namePart>`, role `edt` | `editor.text` | all | D, V | D, V |
+| Composer | Creator of the music. | `<namePart>`, role `cmp` | `composer.text` | all | V | V |
+| Reviewer | Reviewer of the work. | `<namePart>`, role `rev` | `reviewer.text` | all | V | V |
+| Issuing body | Organisation issuing the work. | `<namePart>`, role `isb` | `issuingBody.text` | all | V | V |
+| Contributor | Agent with another contribution. | `<namePart>`, role `ctb` | `contributor.text` | all | V | V |
+| Other agent | Agent in an unlisted role. | `<namePart>`, role `oth` | `other.text` | all | V | V |
+| Name title | Academic title or rank printed with a name, e.g. “prof.”. | `<namePart type="termsOfAddress">` | `termsOfAddress.text` | all | V | V |
+| Life dates | Dates printed with a name, e.g. “1811–1870”. | `<namePart type="date">` | `nameDate.text` | all | V | V |
+| Name description | Position or profession printed with a name. | `<description>` | `nameDescription.text` | all | V | V |
+| Affiliation | Institution printed with a name. | `<affiliation>` | `affiliation.text` | all | V | V |
+| Et al. | Phrase for further unnamed agents, e.g. “a kol.”. | `<etal>` | `etal.text` | all | V | V |
 | **Genre** | Kind of record. | **`<genre>`** | | | | |
-| Record type | `title`, `volume`, `issue` or `supplement`. | text;<br>a periodical supplement also has<br>`type="issue_supplement"` or<br>`type="volume_supplement"` | `type` | all | YOLO, VLM | YOLO, VLM |
+| Record type | `title`, `volume`, `issue` or `supplement`. | text;<br>a periodical supplement also has<br>`type="issue_supplement"` or<br>`type="volume_supplement"` | `type` | all | D, V | D, V |
 | **Publication** | Where, by whom and when the work was published. | **`<originInfo eventType="publication">`** | | | | |
-| Place of publication | Where the work was published. | `<place>` › `<placeTerm type="text">` | `placeTerm.text` | all | YOLO, VLM | YOLO, VLM |
-| Publisher | Name of the publisher. | `<agent>` › `<namePart>`, role `publisher`;<br>a `<note>` when a statement replaces it | `publisher.text` | all | YOLO, VLM | YOLO, VLM |
-| Publisher statement | Phrase printed instead of a publisher, e.g. “nákladem vlastním”. | `<agent>` › `<namePart>`, role `publisher` | `publisherStatement.text` | all | VLM | VLM |
-| Date of publication | When it was published; for a periodical volume, its years. | `<dateIssued>` | `dateIssued.text` | all | YOLO, VLM | YOLO, VLM |
-| Edition | Edition statement, e.g. “2. vydání”. | `<edition>` | `edition.text` | title, volume | YOLO, VLM | — |
-| Frequency | How often a periodical comes out. | `<frequency>` | `frequency.text` | title, supplement | — | VLM |
+| Place of publication | Where the work was published. | `<place>` › `<placeTerm type="text">` | `placeTerm.text` | all | D, V | D, V |
+| Publisher | Name of the publisher. | `<agent>` › `<namePart>`, role `publisher`;<br>a `<note>` when a statement replaces it | `publisher.text` | all | D, V | D, V |
+| Publisher statement | Phrase printed instead of a publisher, e.g. “nákladem vlastním”. | `<agent>` › `<namePart>`, role `publisher` | `publisherStatement.text` | all | V | V |
+| Date of publication | When it was published; for a periodical volume, its years. | `<dateIssued>` | `dateIssued.text` | all | D, V | D, V |
+| Edition | Edition statement, e.g. “2. vydání”. | `<edition>` | `edition.text` | title, volume | D, V | — |
+| Frequency | How often a periodical comes out. | `<frequency>` | `frequency.text` | title, supplement | — | V |
 | **Distribution** | Where, by whom and when the work was distributed. | **`<originInfo eventType="distribution">`** | | | | |
-| Place of distribution | Where the work was distributed. | `<place>` › `<placeTerm type="text">` | `distributionPlaceTerm.text` | all | VLM | VLM |
-| Distributor | Name of the distributor. | `<agent>` › `<namePart>`, role `distributor` | `distributor.text` | all | VLM | VLM |
-| Date of distribution | When it was distributed. | `<dateOther type="distribution">` | `distributionDate.text` | all | VLM | VLM |
+| Place of distribution | Where the work was distributed. | `<place>` › `<placeTerm type="text">` | `distributionPlaceTerm.text` | all | V | V |
+| Distributor | Name of the distributor. | `<agent>` › `<namePart>`, role `distributor` | `distributor.text` | all | V | V |
+| Date of distribution | When it was distributed. | `<dateOther type="distribution">` | `distributionDate.text` | all | V | V |
 | **Printing** | Where, by whom and when the work was printed. | **`<originInfo eventType="manufacture">`** | | | | |
-| Place of printing | Where the work was printed. | `<place>` › `<placeTerm type="text">` | `manufacturePlaceTerm.text` | all | YOLO, VLM | YOLO, VLM |
-| Printer | Name of the printer. | `<agent>` › `<namePart>`, role `manufacturer`;<br>a `<note>` when a statement replaces it | `manufacturePublisher.text` | all | YOLO, VLM | YOLO, VLM |
-| Printer statement | Phrase printed instead of a printer. | `<agent>` › `<namePart>`, role `manufacturer` | `manufacturePublisherStatement`<br>`.text` | all | VLM | VLM |
-| Date of printing | When it was printed. | `<dateOther type="manufacture">` | `manufactureDate.text` | all | VLM | VLM |
+| Place of printing | Where the work was printed. | `<place>` › `<placeTerm type="text">` | `manufacturePlaceTerm.text` | all | D, V | D, V |
+| Printer | Name of the printer. | `<agent>` › `<namePart>`, role `manufacturer`;<br>a `<note>` when a statement replaces it | `manufacturePublisher.text` | all | D, V | D, V |
+| Printer statement | Phrase printed instead of a printer. | `<agent>` › `<namePart>`, role `manufacturer` | `manufacturePublisherStatement`<br>`.text` | all | V | V |
+| Date of printing | When it was printed. | `<dateOther type="manufacture">` | `manufactureDate.text` | all | V | V |
 | **Copyright** | Copyright date. | **`<originInfo eventType="copyright">`** | | | | |
-| Copyright date | Copyright year, e.g. “© 1998”. | `<copyrightDate>` | `copyrightDate.text` | all | VLM | VLM |
+| Copyright date | Copyright year, e.g. “© 1998”. | `<copyrightDate>` | `copyrightDate.text` | all | V | V |
 | **Languages** | Languages of the text. | **`<language>`** | | | | |
-| Language | Language of the text. | `<languageTerm type="code" authority="iso639-2b">` | `language.text` | all | VLM | VLM |
-| Original language | Language the text was translated from. | `objectPart="translation"` › `<languageTerm type="code" authority="iso639-2b">` | `originalLanguage.text` | all | VLM | VLM |
+| Language | Language of the text. | `<languageTerm type="code" authority="iso639-2b">` | `language.text` | all | V | V |
+| Original language | Language the text was translated from. | `objectPart="translation"` › `<languageTerm type="code" authority="iso639-2b">` | `originalLanguage.text` | all | V | V |
 | **Physical description** | Form and illustrations. | **`<physicalDescription>`** | | | | |
 | Form | Physical form; currently always `print`. | `<form authority="marcform">` | `form.text` | all | — | — |
-| Illustrations | Statement of illustrations, maps etc. | `<note type="physical details">` | `illustrativeContent.text` | volume, supplement | VLM | — |
+| Illustrations | Statement of illustrations, maps etc. | `<note type="physical details">` | `illustrativeContent.text` | volume, supplement | V | — |
 | **Notes** | Statements transcribed as printed. | **`<note>`** | | | | |
-| Statement of responsibility | Who is responsible, as printed. | `type="statement of responsibility"` | `statementOfResponsibility`<br>`.text` | all | VLM | VLM |
+| Statement of responsibility | Who is responsible, as printed. | `type="statement of responsibility"` | `statementOfResponsibility`<br>`.text` | all | V | V |
 | **Series** | Publishing series the volume belongs to. | **`<relatedItem type="series">`** | | | | |
-| Series title | Title of the publishing series. | `<titleInfo>` › `<title>` | `seriesName.text` | volume | YOLO, VLM | — |
-| Series number | Number within the series. | `<titleInfo>` › `<partNumber>` | `seriesPartNumber.text` | volume | YOLO, VLM | — |
-| Series part name | Name of the part within the series. | `<titleInfo>` › `<partName>` | `seriesPartName.text` | volume | VLM | — |
-| Series ISSN | ISSN of the series. | `<identifier type="issn">` | `seriesIssn.text` | volume | VLM | — |
-| Series editor | Editor of the series. | `<name>` › `<namePart>`, role `edt` | `seriesEditor.text` | volume | VLM | — |
+| Series title | Title of the publishing series. | `<titleInfo>` › `<title>` | `seriesName.text` | volume | D, V | — |
+| Series number | Number within the series. | `<titleInfo>` › `<partNumber>` | `seriesPartNumber.text` | volume | D, V | — |
+| Series part name | Name of the part within the series. | `<titleInfo>` › `<partName>` | `seriesPartName.text` | volume | V | — |
+| Series ISSN | ISSN of the series. | `<identifier type="issn">` | `seriesIssn.text` | volume | V | — |
+| Series editor | Editor of the series. | `<name>` › `<namePart>`, role `edt` | `seriesEditor.text` | volume | V | — |
 | **Identifiers** | Record UUID and printed standard numbers. | **`<identifier>`** | | | | |
-| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | YOLO, VLM | YOLO, VLM |
-| ISBN | ISBN as printed; a multipart set’s is on its title. | `type="isbn"` | `isbn.text` | all | VLM | VLM |
-| ISSN | ISSN of a periodical. | `type="issn"` | `issn.text` | title | — | VLM |
+| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | D, V | D, V |
+| ISBN | ISBN as printed; a multipart set’s is on its title. | `type="isbn"` | `isbn.text` | all | V | V |
+| ISSN | ISSN of a periodical. | `type="issn"` | `issn.text` | title | — | V |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | | |
-| Parent | UUID of the parent record; `null` for a root. | not in MODS | `parent_id` | volume, issue, supplement | YOLO, VLM | YOLO, VLM |
-| Hierarchy | `monograph`, `multipart` or `periodical`. | not in MODS | `hierarchy` | title, volume | YOLO, VLM | YOLO, VLM |
+| Parent | UUID of the parent record; `null` for a root. | not in MODS | `parent_id` | volume, issue, supplement | D, V | D, V |
+| Hierarchy | `monograph`, `multipart` or `periodical`. | not in MODS | `hierarchy` | title, volume | D, V | D, V |
 | E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — | — |
-| Series editor title | Academic title or rank of the series editor. | not in MODS | `seriesEditorTermsOfAddress`<br>`.text` | volume | VLM | — |
-| Series editor life dates | Dates printed with the series editor. | not in MODS | `seriesEditorDate.text` | volume | VLM | — |
-| Series editor description | Position or profession of the series editor. | not in MODS | `seriesEditorDescription.text` | volume | VLM | — |
-| Series editor affiliation | Institution of the series editor. | not in MODS | `seriesEditorAffiliation.text` | volume | VLM | — |
-| Groups | Links the values of one title, imprint, name or series. | shapes the shared elements | `groups` | all | YOLO, VLM | YOLO, VLM |
+| Series editor title | Academic title or rank of the series editor. | not in MODS | `seriesEditorTermsOfAddress`<br>`.text` | volume | V | — |
+| Series editor life dates | Dates printed with the series editor. | not in MODS | `seriesEditorDate.text` | volume | V | — |
+| Series editor description | Position or profession of the series editor. | not in MODS | `seriesEditorDescription.text` | volume | V | — |
+| Series editor affiliation | Institution of the series editor. | not in MODS | `seriesEditorAffiliation.text` | volume | V | — |
+| Groups | Links the values of one title, imprint, name or series. | shapes the shared elements | `groups` | all | D, V | D, V |
 
 The fields not in MODS are left out for different reasons. `parent_id` and `hierarchy` describe the structure, which
 the MODS records do not carry: it is in `metakat.json`, and an NDK package keeps it in METS; `groups` decide which
@@ -206,31 +206,31 @@ titles of a series, so MetaKat leaves them out.
 A chapter or an article is described by what is printed on its own opening page; what its TOC entry says is in the
 [next table](#internal-parts-toc-readings). The fields of an internal part:
 
-| Name | Meaning | MODS | JSON | Used by | Books | Periodicals |
+| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Titles** | Title, subtitle and number on the opening page. | **`<titleInfo>`** | | | | |
-| Title | Title on the opening page. | `<title>` | `title.text` | all | YOLO, VLM | VLM |
-| Subtitle | Subtitle on the opening page; can be an article’s lead. | `<subTitle>` | `subTitle.text` | all | — | VLM |
-| Part number | Chapter or part number on the opening page. | `<partNumber>` | `partNumber.text` | all | VLM | VLM |
+| Title | Title on the opening page. | `<title>` | `title.text` | all | D, V | V |
+| Subtitle | Subtitle on the opening page; can be an article’s lead. | `<subTitle>` | `subTitle.text` | all | — | V |
+| Part number | Chapter or part number on the opening page. | `<partNumber>` | `partNumber.text` | all | V | V |
 | **Names** | People and organisations on the opening page, each with its role. | **`<name>`** | | | | |
-| Author | Author on the opening page. | `<namePart>`, role `aut` | `author.text` | all | — | VLM |
-| Illustrator | Illustrator on the opening page. | `<namePart>`, role `ill` | `illustrator.text` | all | — | VLM |
-| Photographer | Photographer on the opening page. | `<namePart>`, role `pht` | `photographer.text` | all | — | VLM |
-| Translator | Translator on the opening page. | `<namePart>`, role `trl` | `translator.text` | all | — | VLM |
-| Editor | Editor on the opening page. | `<namePart>`, role `edt` | `editor.text` | all | — | VLM |
-| Composer | Composer on the opening page. | `<namePart>`, role `cmp` | `composer.text` | all | — | VLM |
-| Reviewer | Reviewer on the opening page. | `<namePart>`, role `rev` | `reviewer.text` | all | — | VLM |
-| Issuing body | Issuing body on the opening page. | `<namePart>`, role `isb` | `issuingBody.text` | all | — | VLM |
-| Contributor | Contributor on the opening page. | `<namePart>`, role `ctb` | `contributor.text` | all | — | VLM |
-| Other agent | Other agent on the opening page. | `<namePart>`, role `oth` | `other.text` | all | — | VLM |
-| Name title | Academic title or rank of a name on the opening page. | `<namePart type="termsOfAddress">` | `termsOfAddress.text` | all | — | VLM |
-| Life dates | Dates printed with a name on the opening page. | `<namePart type="date">` | `nameDate.text` | all | — | VLM |
-| Name description | Position or profession printed with a name on the opening page. | `<description>` | `nameDescription.text` | all | — | VLM |
-| Affiliation | Institution printed with a name on the opening page. | `<affiliation>` | `affiliation.text` | all | — | VLM |
-| Et al. | Phrase for further unnamed agents on the opening page. | `<etal>` | `etal.text` | all | — | VLM |
+| Author | Author on the opening page. | `<namePart>`, role `aut` | `author.text` | all | — | V |
+| Illustrator | Illustrator on the opening page. | `<namePart>`, role `ill` | `illustrator.text` | all | — | V |
+| Photographer | Photographer on the opening page. | `<namePart>`, role `pht` | `photographer.text` | all | — | V |
+| Translator | Translator on the opening page. | `<namePart>`, role `trl` | `translator.text` | all | — | V |
+| Editor | Editor on the opening page. | `<namePart>`, role `edt` | `editor.text` | all | — | V |
+| Composer | Composer on the opening page. | `<namePart>`, role `cmp` | `composer.text` | all | — | V |
+| Reviewer | Reviewer on the opening page. | `<namePart>`, role `rev` | `reviewer.text` | all | — | V |
+| Issuing body | Issuing body on the opening page. | `<namePart>`, role `isb` | `issuingBody.text` | all | — | V |
+| Contributor | Contributor on the opening page. | `<namePart>`, role `ctb` | `contributor.text` | all | — | V |
+| Other agent | Other agent on the opening page. | `<namePart>`, role `oth` | `other.text` | all | — | V |
+| Name title | Academic title or rank of a name on the opening page. | `<namePart type="termsOfAddress">` | `termsOfAddress.text` | all | — | V |
+| Life dates | Dates printed with a name on the opening page. | `<namePart type="date">` | `nameDate.text` | all | — | V |
+| Name description | Position or profession printed with a name on the opening page. | `<description>` | `nameDescription.text` | all | — | V |
+| Affiliation | Institution printed with a name on the opening page. | `<affiliation>` | `affiliation.text` | all | — | V |
+| Et al. | Phrase for further unnamed agents on the opening page. | `<etal>` | `etal.text` | all | — | V |
 | **Genre** | Kind of part. | **`<genre>`** | | | | |
-| Record type | `chapter` or `article`. | text | `type` | all | YOLO, VLM | VLM |
-| Article genre | `review`, `interview`, `cover` or `tableOfContents`. | `type="…"`, with the text `article` | `articleGenre.text` | article | — | VLM |
+| Record type | `chapter` or `article`. | text | `type` | all | D, V | V |
+| Article genre | `review`, `interview`, `cover` or `tableOfContents`. | `type="…"`, with the text `article` | `articleGenre.text` | article | — | V |
 | **Languages** | Languages of the text. | **`<language>`** | | | | |
 | Language | Language of the part. | `<languageTerm type="code" authority="iso639-2b">` | `language.text` | all | — | — |
 | **Abstract** | Summary of the part. | **`<abstract>`** | | | | |
@@ -238,21 +238,21 @@ A chapter or an article is described by what is printed on its own opening page;
 | **Subject** | Keywords. | **`<subject>`** | | | | |
 | Keywords | Keywords printed with the part. | `<topic>` | `keywords.text` | all | — | — |
 | **Reviewed work** | Work a review discusses. | **`<relatedItem type="reviewOf">`** | | | | |
-| Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | article | — | VLM |
-| Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | article | — | VLM |
-| Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | article | — | VLM |
+| Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | article | — | V |
+| Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | article | — | V |
+| Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | article | — | V |
 | **Identifiers** | Record UUID. | **`<identifier>`** | | | | |
-| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | YOLO, VLM | VLM |
+| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | D, V | V |
 | **Scans** | Scans the part takes up. | **`<part type="pageIndex">`** | | | | |
-| First scan | Where each run of the part starts, counted from 1 in its document. | `<extent>` › `<start>` | `pageIndexStart` | all | YOLO, VLM | VLM |
-| Last scan | Where each run ends. | `<extent>` › `<end>` | `pageIndexEnd` | all | YOLO, VLM | VLM |
+| First scan | Where each run of the part starts, counted from 1 in its document. | `<extent>` › `<start>` | `pageIndexStart` | all | D, V | V |
+| Last scan | Where each run ends. | `<extent>` › `<end>` | `pageIndexEnd` | all | D, V | V |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | | |
-| Parent | UUID of the containing document or enclosing part. | not in MODS | `parent_id` | all | YOLO, VLM | VLM |
+| Parent | UUID of the containing document or enclosing part. | not in MODS | `parent_id` | all | D, V | V |
 | Date | Date printed on the article’s page. | not in MODS | `dateIssued.text` | article | — | — |
-| Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. | not in MODS | `authorCipher.text` | all | — | VLM |
+| Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. | not in MODS | `authorCipher.text` | all | — | V |
 | E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — | — |
-| Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article | — | VLM |
-| Groups | Links title readings, names, reviewed works and page ranges. | shapes the shared elements | `groups` | all | YOLO, VLM | VLM |
+| Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article | — | V |
+| Groups | Links title readings, names, reviewed works and page ranges. | shapes the shared elements | `groups` | all | D, V | V |
 
 Here too `parent_id` and `groups` are structure, and MODS has no element for an e-mail address. A chapter or article
 has no `<originInfo>`, so a date printed on an article's page is kept only in its provenance; no current engine reads
@@ -268,43 +268,43 @@ with the TOC reading backing it in the provenance, and the TOC reading where the
 the exception, as a TOC title is written beside an opening-page title, in `<titleInfo type="alternative">`. The
 printed page range comes only from the TOC. The TOC readings of an internal part:
 
-| Name | Meaning | MODS | JSON | Used by | Books | Periodicals |
+| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Titles** | Title, subtitle and number in the TOC entry. | **`<titleInfo>`** | | | | |
-| Title | Title in the TOC entry. | `type="alternative"` › `<title>` | `titleTocPage.text` | all | YOLO, VLM | VLM |
-| Subtitle | Subtitle in the TOC entry. | `type="alternative"` › `<subTitle>` | `subTitleTocPage.text` | all | YOLO, VLM | VLM |
-| Part number | Chapter or part number in the TOC entry. | `type="alternative"` › `<partNumber>` | `partNumberTocPage.text` | all | YOLO, VLM | VLM |
+| Title | Title in the TOC entry. | `type="alternative"` › `<title>` | `titleTocPage.text` | all | D, V | V |
+| Subtitle | Subtitle in the TOC entry. | `type="alternative"` › `<subTitle>` | `subTitleTocPage.text` | all | D, V | V |
+| Part number | Chapter or part number in the TOC entry. | `type="alternative"` › `<partNumber>` | `partNumberTocPage.text` | all | D, V | V |
 | **Names** | People and organisations named in the TOC entry. | **`<name>`** | | | | |
-| Author | Author in the TOC entry. | `<namePart>`, role `aut` | `authorTocPage.text` | all | VLM | VLM |
-| Illustrator | Illustrator in the TOC entry. | `<namePart>`, role `ill` | `illustratorTocPage.text` | all | VLM | VLM |
-| Photographer | Photographer in the TOC entry. | `<namePart>`, role `pht` | `photographerTocPage.text` | all | VLM | VLM |
-| Translator | Translator in the TOC entry. | `<namePart>`, role `trl` | `translatorTocPage.text` | all | VLM | VLM |
-| Editor | Editor in the TOC entry. | `<namePart>`, role `edt` | `editorTocPage.text` | all | VLM | VLM |
-| Composer | Composer in the TOC entry. | `<namePart>`, role `cmp` | `composerTocPage.text` | all | VLM | VLM |
-| Reviewer | Reviewer in the TOC entry. | `<namePart>`, role `rev` | `reviewerTocPage.text` | all | VLM | VLM |
-| Issuing body | Issuing body in the TOC entry. | `<namePart>`, role `isb` | `issuingBodyTocPage.text` | all | VLM | VLM |
-| Contributor | Contributor in the TOC entry. | `<namePart>`, role `ctb` | `contributorTocPage.text` | all | VLM | VLM |
-| Other agent | Other agent in the TOC entry. | `<namePart>`, role `oth` | `otherTocPage.text` | all | VLM | VLM |
-| Name title | Academic title or rank of a name in the TOC. | `<namePart type="termsOfAddress">` | `termsOfAddressTocPage.text` | all | VLM | VLM |
-| Life dates | Dates printed with a name in the TOC. | `<namePart type="date">` | `nameDateTocPage.text` | all | VLM | VLM |
-| Name description | Position or profession printed with a name in the TOC. | `<description>` | `nameDescriptionTocPage.text` | all | VLM | VLM |
-| Affiliation | Institution printed with a name in the TOC. | `<affiliation>` | `affiliationTocPage.text` | all | VLM | VLM |
-| Et al. | Phrase for further unnamed agents in the TOC. | `<etal>` | `etalTocPage.text` | all | VLM | VLM |
+| Author | Author in the TOC entry. | `<namePart>`, role `aut` | `authorTocPage.text` | all | V | V |
+| Illustrator | Illustrator in the TOC entry. | `<namePart>`, role `ill` | `illustratorTocPage.text` | all | V | V |
+| Photographer | Photographer in the TOC entry. | `<namePart>`, role `pht` | `photographerTocPage.text` | all | V | V |
+| Translator | Translator in the TOC entry. | `<namePart>`, role `trl` | `translatorTocPage.text` | all | V | V |
+| Editor | Editor in the TOC entry. | `<namePart>`, role `edt` | `editorTocPage.text` | all | V | V |
+| Composer | Composer in the TOC entry. | `<namePart>`, role `cmp` | `composerTocPage.text` | all | V | V |
+| Reviewer | Reviewer in the TOC entry. | `<namePart>`, role `rev` | `reviewerTocPage.text` | all | V | V |
+| Issuing body | Issuing body in the TOC entry. | `<namePart>`, role `isb` | `issuingBodyTocPage.text` | all | V | V |
+| Contributor | Contributor in the TOC entry. | `<namePart>`, role `ctb` | `contributorTocPage.text` | all | V | V |
+| Other agent | Other agent in the TOC entry. | `<namePart>`, role `oth` | `otherTocPage.text` | all | V | V |
+| Name title | Academic title or rank of a name in the TOC. | `<namePart type="termsOfAddress">` | `termsOfAddressTocPage.text` | all | V | V |
+| Life dates | Dates printed with a name in the TOC. | `<namePart type="date">` | `nameDateTocPage.text` | all | V | V |
+| Name description | Position or profession printed with a name in the TOC. | `<description>` | `nameDescriptionTocPage.text` | all | V | V |
+| Affiliation | Institution printed with a name in the TOC. | `<affiliation>` | `affiliationTocPage.text` | all | V | V |
+| Et al. | Phrase for further unnamed agents in the TOC. | `<etal>` | `etalTocPage.text` | all | V | V |
 | **Abstract** | Summary of the part. | **`<abstract>`** | | | | |
-| Abstract | Synopsis printed with the TOC entry. | text | `abstractTocPage.text` | all | VLM | VLM |
+| Abstract | Synopsis printed with the TOC entry. | text | `abstractTocPage.text` | all | V | V |
 | **Reviewed work** | Work the review discusses, as the TOC names it. | **`<relatedItem type="reviewOf">`** | | | | |
-| Reviewed title | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article | — | VLM |
-| Reviewed author | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article | — | VLM |
+| Reviewed title | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article | — | V |
+| Reviewed author | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article | — | V |
 | **Printed pages** | Pages the TOC gives for the part. | **`<part type="pageNumber">`** | | | | |
-| First page | Start of each printed page or range. | `<extent>` › `<start>` | `pageNumberStartTocPage.text` | all | YOLO, VLM | VLM |
-| Last page | End of each printed range. | `<extent>` › `<end>` | `pageNumberEndTocPage.text` | all | YOLO, VLM | VLM |
+| First page | Start of each printed page or range. | `<extent>` › `<start>` | `pageNumberStartTocPage.text` | all | D, V | V |
+| Last page | End of each printed range. | `<extent>` › `<end>` | `pageNumberEndTocPage.text` | all | D, V | V |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | | |
-| TOC scan | Scan with the TOC entry, counted from 1. | not in MODS | `pageIndexTocPage` | all | YOLO, VLM | VLM |
-| TOC entry kind | `heading` over other entries, or `item`. | not in MODS | `entryKindTocPage.text` | all | VLM | VLM |
-| Designation | Whole printed marker, e.g. “Kapitola VIII.”. | not in MODS | `designationTocPage.text` | all | VLM | VLM |
-| Author cipher | Initials or cipher in the TOC, e.g. “Č. P.”. | not in MODS | `authorCipherTocPage.text` | all | VLM | VLM |
-| Review citation | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article | — | VLM |
-| Page reference | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | YOLO, VLM | VLM |
+| TOC scan | Scan with the TOC entry, counted from 1. | not in MODS | `pageIndexTocPage` | all | D, V | V |
+| TOC entry kind | `heading` over other entries, or `item`. | not in MODS | `entryKindTocPage.text` | all | V | V |
+| Designation | Whole printed marker, e.g. “Kapitola VIII.”. | not in MODS | `designationTocPage.text` | all | V | V |
+| Author cipher | Initials or cipher in the TOC, e.g. “Č. P.”. | not in MODS | `authorCipherTocPage.text` | all | V | V |
+| Review citation | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article | — | V |
+| Page reference | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | D, V | V |
 
 The cipher and the review citation stay in JSON for the same reasons as on the opening page, and the unparsed page
 reference is exported as the printed pages it gives. The TOC marker, such as “Kapitola VIII.”, has no place of its
@@ -319,26 +319,26 @@ Some page fields are not in MODS: `parent_id` and `startsDocument` are structure
 and an NDK package keeps in METS, the batch fields describe the processing run, and the image and ALTO sizes are
 technical metadata, which an NDK package keeps in MIX and ALTO. The fields of a page:
 
-| Name | Meaning | MODS | JSON | Used by | Books | Periodicals |
+| Name | Meaning | MODS | JSON | Used by | Mon. | Per. |
 |---|---|---|---|---|---|---|
 | **Genre** | Kind of page. | **`<genre>`** | | | | |
-| Record type | Always `page`. | text `page` or `reprePage` | `type` | page | YOLO, VLM | YOLO, VLM |
-| Representative | Marks the page shown for its document, usually the title page. | text `reprePage` when true,<br>otherwise `page` | `representative` | page | YOLO, VLM | YOLO, VLM |
-| Page type | E.g. `titlePage`, `tableOfContents`, `normalPage`, `frontCover`. | `type="…"`;<br>also `<part type="…">` of the page number | `pageType.text` | page | YOLO, VLM | YOLO, VLM |
+| Record type | Always `page`. | text `page` or `reprePage` | `type` | page | D, V | D, V |
+| Representative | Marks the page shown for its document, usually the title page. | text `reprePage` when true,<br>otherwise `page` | `representative` | page | D, V | D, V |
+| Page type | E.g. `titlePage`, `tableOfContents`, `normalPage`, `frontCover`. | `type="…"`;<br>also `<part type="…">` of the page number | `pageType.text` | page | D, V | D, V |
 | **Notes** | Facts about the page. | **`<note>`** | | | | |
-| Side | `left`, `right` or `singlePage`. | text | `side.text` | page | YOLO, VLM | YOLO, VLM |
+| Side | `left`, `right` or `singlePage`. | text | `side.text` | page | D, V | D, V |
 | **Identifiers** | Record UUID. | **`<identifier>`** | | | | |
-| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | page | YOLO, VLM | YOLO, VLM |
+| Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | page | D, V | D, V |
 | **Page position** | Page number and position in the document. | **`<part>`** | | | | |
-| Scan | Position in its document, counted from 1. | `<detail type="pageIndex">` › `<number>` | `pageIndex` | page | YOLO, VLM | YOLO, VLM |
-| Page number | Printed number; in brackets, e.g. `[12]`, when inferred. | `<detail type="pageNumber">` › `<number>` and<br>`<extent>` › `<start>` | `pageNumber.text` | page | YOLO, VLM | YOLO, VLM |
+| Scan | Position in its document, counted from 1. | `<detail type="pageIndex">` › `<number>` | `pageIndex` | page | D, V | D, V |
+| Page number | Printed number; in brackets, e.g. `[12]`, when inferred. | `<detail type="pageNumber">` › `<number>` and<br>`<extent>` › `<start>` | `pageNumber.text` | page | D, V | D, V |
 | **JSON only** | Fields not exported to MODS. | **not in MODS** | | | | |
-| Batch | UUID of the batch. | not in MODS | `batch_id` | page | YOLO, VLM | YOLO, VLM |
-| Batch position | Position in the batch, counted from 0. | not in MODS | `batch_index` | page | YOLO, VLM | YOLO, VLM |
-| Parent | UUID of the containing document. | not in MODS | `parent_id` | page | YOLO, VLM | YOLO, VLM |
-| Document start | `true` when a new document, e.g. an issue, starts here. | not in MODS | `startsDocument.val` | page | YOLO, VLM | YOLO, VLM |
-| Image size | `width` and `height` of the image. | not in MODS | `imageDim` | page | YOLO, VLM | YOLO, VLM |
-| ALTO size | `width` and `height` in the ALTO. | not in MODS | `altoDim` | page | YOLO, VLM | YOLO, VLM |
+| Batch | UUID of the batch. | not in MODS | `batch_id` | page | D, V | D, V |
+| Batch position | Position in the batch, counted from 0. | not in MODS | `batch_index` | page | D, V | D, V |
+| Parent | UUID of the containing document. | not in MODS | `parent_id` | page | D, V | D, V |
+| Document start | `true` when a new document, e.g. an issue, starts here. | not in MODS | `startsDocument.val` | page | D, V | D, V |
+| Image size | `width` and `height` of the image. | not in MODS | `imageDim` | page | D, V | D, V |
+| ALTO size | `width` and `height` in the ALTO. | not in MODS | `altoDim` | page | D, V | D, V |
 
 <!-- /pdf:appendix -->
 
