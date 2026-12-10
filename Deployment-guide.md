@@ -8,7 +8,7 @@ open port and can sit on an internal network. Any number of workers can serve on
 ![Deployment of the MetaKat service](images/deployment.svg)
 
 The four steps below set up a working service with Docker: DocAPI on one machine, a worker on a machine with an NVIDIA
-GPU, and every engine MetaKat ships. They keep the defaults; the pages listed at the end describe the other choices.
+GPU, and the engines that need nothing beyond the worker. They keep the defaults; the pages listed at the end describe the other choices.
 The examples use `https://metakat.example.org` for the address of the service.
 
 ## Starting DocAPI
@@ -74,17 +74,28 @@ release your workers will run (`vX.Y.Z`, see [[Worker releases]]):
 ```bash
 git clone --branch vX.Y.Z https://github.com/DCGM/MetaKat.git && cd MetaKat
 python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[registry]"
-DOCAPI_API_KEY=$ADMIN_KEY python -m metakat.engine_registry build --all --upload --activate --cleanup \
-    --output-dir /tmp/metakat-engines --docapi-url "$API"
+DOCAPI_API_KEY=$ADMIN_KEY python -m metakat.engine_registry build --upload --activate --cleanup \
+    --output-dir /tmp/metakat-engines --docapi-url "$API" \
+    monograph chapter periodical pero-ocr-eu-cz-print-newspapers
 ```
 
-This registers the latest version of every engine and of the shared OCR, all active. A job that names no engine runs
-the default one, so make one engine the default:
+This registers the latest versions of `monograph`, `chapter` and `periodical`, which find the fields with YOLO
+detectors, and of the shared OCR, all active. A job that names no engine runs the default one, so make one engine the
+default:
 
 ```bash
 curl -X PATCH "$API/v1/admin/engines/chapter/v1.9.0" -H "X-API-Key: $ADMIN_KEY" \
      -H "Content-Type: application/json" -d '{"default": true}'
 ```
+
+The other engines need more and can be added later with the same command and their names, or with `--all` in place of
+the names for every engine:
+
+- the `.vlm` engines carry Qwen models, so their packages are much larger: the build needs more disk space, the upload
+  takes longer and can run into the timeouts and upload limits of your reverse proxy, and the worker needs the `-vllm`
+  image;
+- the engines whose name contains `openai` call GPT-6 Luna through OpenRouter, so every worker needs an OpenRouter key,
+  see [Prepare the deployment](Deploying-the-worker#prepare-the-deployment).
 
 ## Starting a worker
 
@@ -104,7 +115,7 @@ directory, and start the worker:
 cp MetaKat/metakat/worker/docapi/docker/compose.worker.yml .
 mkdir -p data
 cat > worker.env <<EOF
-WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm
+WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:vX.Y.Z
 API_URL=https://metakat.example.org
 WORKER_DATA_DIR=$PWD/data
 WORKER_KEY_PATH=$PWD/worker.key
@@ -115,10 +126,8 @@ docker compose --env-file worker.env -f compose.worker.yml up -d
 docker compose --env-file worker.env -f compose.worker.yml logs -f worker
 ```
 
-The `-vllm` image runs every engine; the plain one, without the suffix, is smaller and runs only the engines without a
-local Qwen model. The engines whose name contains `openai` also need an OpenRouter key on the worker, see
-[Prepare the deployment](Deploying-the-worker#prepare-the-deployment). More workers are more such directories, each
-with a key of its own.
+The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `vX.Y.Z-vllm`,
+which is about 9 GB larger. More workers are more such directories, each with a key of its own.
 
 ## Trying it out
 
