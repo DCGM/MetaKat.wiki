@@ -87,6 +87,8 @@ flowchart TB
         B --> SB["supplement<br/>Map"]
         SB --> RSB["pages<br/>chapters"]
         C["volume<br/>Book C"] --> PC["pages<br/>chapters"]
+        A ~~~ SB
+        C ~~~ SB
     end
     SINGLE ~~~ PERIODICAL
     MULTI ~~~ PERIODICAL
