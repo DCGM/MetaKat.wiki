@@ -26,7 +26,8 @@ MetaKat returns its result as a ZIP archive of two parts:
 
 ## Document hierarchy
 
-MetaKat describes a batch as a hierarchy of records. The documents are:
+MetaKat describes a batch as a hierarchy of records, one for each document, page and internal part it finds. The
+documents are:
 
 - `title`: the work shared by the volumes of a multipart monograph, or a periodical.
 - `volume`: a book, a volume of a multipart monograph, or a volume (year) of a periodical.
@@ -34,53 +35,39 @@ MetaKat describes a batch as a hierarchy of records. The documents are:
 - `supplement`: something issued with a book volume, such as a map, an atlas or plates, or with a periodical
   volume or issue.
 
-A book volume, an issue and a supplement hold the `page` records of their pages, one for each image. A book volume
-and an issue can also hold internal parts, `chapter` or `article`, which can nest under the headings of a table of
-contents. An internal part owns no pages: its page range says which of its document's pages it takes up. A supplement
-bound into a book can take up pages in its middle; the book's pages after it belong to the book again.
+A book volume, an issue and a supplement hold the `page` records of their pages, one for each image; a supplement
+bound into a book can take up pages in its middle, and the book's pages after it belong to the book again. A book
+volume and an issue can also hold internal parts, `chapter` or `article`, which can nest under the headings of a table
+of contents and own no pages: an internal part's page range says which of its document's pages it takes up. Every
+engine produces the documents and their pages; the chapter and article [engines](User-guide#engines) also produce the
+chapters and articles. Each record is one object in `elements[]` of `metakat.json`, linked to its parent by
+`parent_id`, and one MODS file, `mods/<id>.xml`, under the same `id`; the fields of each kind of record, and where they
+go in MODS, are in the [field tables](#bibliographic-records-title-volume-issue-supplement). The
+[forms a batch can take](Preparing-input#the-batch-directory) give these hierarchies:
 
-The records follow the [forms a batch can take](Preparing-input#the-batch-directory). A batch of single-volume
-monographs, or of one multipart monograph, gives these records:
-
-<!-- pdf:caption Records of monographs -->
+<!-- pdf:caption Records of the three forms of a batch -->
+<!-- pdf:place b -->
 ```mermaid
 flowchart TB
-    subgraph SINGLE["Single-volume monographs"]
-        A["volume<br/>Book A"]
-        B["volume<br/>Book B"]
+    subgraph PERIODICAL["One periodical"]
+        direction TB
+        PT["title<br/>Periodical"]
+        PT --> Y1["volume<br/>Year 1"]
+        Y1 --> I1["issue<br/>Issue 1<br/><i>pages, articles</i>"]
+        Y1 --> I2["issue<br/>Issue 2<br/><i>pages, articles</i>"]
     end
     subgraph MULTI["One multipart monograph"]
+        direction TB
         T["title<br/>Shared work"]
-        T --> V1["volume<br/>Part 1"]
-        T --> V2["volume<br/>Part 2"]
+        T --> V1["volume<br/>Part 1<br/><i>pages, chapters</i>"]
+        T --> V2["volume<br/>Part 2<br/><i>pages, chapters</i>"]
     end
-    A --> PA["pages, chapters"]
-    B --> PB["pages, chapters"]
-    V1 --> P1["pages, chapters"]
-    V2 --> P2["pages, chapters"]
+    subgraph SINGLE["Single-volume monographs"]
+        direction TB
+        A["volume<br/>Book A<br/><i>pages, chapters</i>"]
+        B["volume<br/>Book B<br/><i>pages, chapters</i>"]
+    end
 ```
-
-A batch of one periodical gives these:
-
-<!-- pdf:caption Records of a periodical -->
-```mermaid
-flowchart TB
-    T["title<br/>Periodical"]
-    T --> V1["volume<br/>Year 1"]
-    T --> V2["volume<br/>Year 2"]
-    V1 --> I1["issue<br/>Issue 1"]
-    V1 --> I2["issue<br/>Issue 2"]
-    V2 --> I3["issue<br/>Issue 1"]
-    I1 --> A1["pages, articles"]
-    I2 --> A2["pages, articles"]
-    I3 --> A3["pages, articles"]
-```
-
-Each record is one object in `elements[]` of `metakat.json`, linked to its parent by `parent_id`, and one MODS file,
-`mods/<id>.xml`, under the same `id`. The fields of each kind of record, and where they go in MODS, are in the
-[field tables](#bibliographic-records-title-volume-issue-supplement). Which records a job produces depends on its
-[engine](User-guide#engines): every engine produces the documents and their pages, and the chapter and article engines
-also their chapters and articles.
 
 <!-- pdf:appendix Output fields -->
 The three tables follow the [document hierarchy](#document-hierarchy). **Used by** identifies the record types a field
