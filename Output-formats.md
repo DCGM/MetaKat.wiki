@@ -259,11 +259,11 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | **Subject** | Keywords. | **`<subject>`** | | | |
 | Keywords | Keywords printed with the part. | `<topic>` | `keywords.text` | all | — |
 | **Reviewed work** | Work a review discusses. | **`<relatedItem type="reviewOf">`** | | | |
-| Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | article (review) | Aᵛ |
-| Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | article (review) | Aᵛ |
-| Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | article (review) | Aᵛ |
-| Reviewed title (TOC) | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article (review) | Aᵛ |
-| Reviewed author (TOC) | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article (review) | Aᵛ |
+| Reviewed title | Title of the reviewed work on the opening page. | `<titleInfo>` › `<title>` | `reviewedWorkTitle.text` | article | Aᵛ |
+| Reviewed author | Author of the reviewed work on the opening page. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthor.text` | article | Aᵛ |
+| Reviewed imprint | Place, publisher and date of the reviewed work, as one string. | `<originInfo>` › `<publisher>` | `reviewedWorkImprint.text` | article | Aᵛ |
+| Reviewed title (TOC) | Title of the reviewed work in the TOC. | `<titleInfo>` › `<title>` | `reviewedWorkTitleTocPage.text` | article | Aᵛ |
+| Reviewed author (TOC) | Author of the reviewed work in the TOC. | `<name>` › `<namePart>`, role `aut` | `reviewedWorkAuthorTocPage.text` | article | Aᵛ |
 | **Identifiers** | Record UUID. | **`<identifier>`** | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | C, Aᵛ |
 | **Printed pages** | Pages the TOC gives for the part. | **`<part type="pageNumber">`** | | | |
@@ -277,12 +277,12 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | Date | Date printed on the article’s page. | not in MODS | `dateIssued.text` | article | — |
 | Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. | not in MODS | `authorCipher.text` | all | Aᵛ |
 | E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — |
-| Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article (review) | Aᵛ |
+| Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article | Aᵛ |
 | TOC scan | Scan with the TOC entry, counted from 1. | not in MODS | `pageIndexTocPage` | all | C, Aᵛ |
 | TOC entry kind | `heading` over other entries, or `item`. | not in MODS | `entryKindTocPage.text` | all | Cᵛ, Aᵛ |
 | Designation (TOC) | Whole printed marker, e.g. “Kapitola VIII.”. | not in MODS | `designationTocPage.text` | all | Cᵛ, Aᵛ |
 | Author cipher (TOC) | Initials or cipher in the TOC, e.g. “Č. P.”. | not in MODS | `authorCipherTocPage.text` | all | Cᵛ, Aᵛ |
-| Review citation (TOC) | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article (review) | Aᵛ |
+| Review citation (TOC) | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article | Aᵛ |
 | Page reference (TOC) | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | C, Aᵛ |
 | Groups | Links title readings, names, reviewed works and page ranges. | shapes the shared elements | `groups` | all | C, Aᵛ |
 
