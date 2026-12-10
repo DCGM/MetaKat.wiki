@@ -44,11 +44,28 @@ chapters and articles. Each record is one object in `elements[]` of `metakat.jso
 `parent_id`, and one MODS file, `mods/<id>.xml`, under the same `id`; the fields of each kind of record, and where they
 go in MODS, are in the [field tables](#bibliographic-records-title-volume-issue-supplement). Of the
 [forms a batch can take](Preparing-input#the-batch-directory), single-volume monographs give one volume for each book,
-and a multipart monograph gives its volumes under their shared title:
+and a multipart monograph gives its volumes under their shared title.
 
-<!-- pdf:caption Records of monographs -->
+A periodical goes one level deeper: its title holds its volumes (years), each volume its issues, and each issue its
+pages and articles. A supplement issued with a periodical goes under the issue it came with, or under its volume in
+place of an issue. Monographs and a periodical with two volumes give these records:
+
+<!-- pdf:caption Records of monographs and of a periodical -->
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 6, "diagramPadding": 4}}}%%
 flowchart TB
+    subgraph PERIODICAL["One periodical"]
+        direction LR
+        T2["title<br/>Periodical"]
+        T2 --> Y1["volume<br/>Year 1"]
+        T2 --> Y2["volume<br/>Year 2"]
+        Y1 --> I1["issue<br/>Issue 1"]
+        Y1 --> I2["issue<br/>Issue 2"]
+        Y2 --> I3["issue<br/>Issue 1"]
+        I1 --> R1["pages<br/>articles"]
+        I2 --> R2["pages<br/>articles"]
+        I3 --> R3["pages<br/>articles"]
+    end
     subgraph MULTI["One multipart monograph"]
         direction TB
         T["title<br/>Shared work"]
@@ -59,32 +76,14 @@ flowchart TB
     end
     subgraph SINGLE["Single-volume monographs"]
         direction TB
-        A["volume<br/>Book A"]
-        B["volume<br/>Book B"]
+        G["&nbsp;<br/>&nbsp;"]:::gap ~~~ A["volume<br/>Book A"]
+        G ~~~ B["volume<br/>Book B"]
         A --> PA["pages<br/>chapters"]
         B --> PB["pages<br/>chapters"]
     end
-```
-
-A periodical goes one level deeper: its title holds its volumes (years), each volume its issues, and each issue its
-pages and articles. A supplement issued with a periodical goes under the issue it came with, or under its volume in
-place of an issue. A batch of one periodical with two volumes gives these records:
-
-<!-- pdf:caption Records of a periodical -->
-```mermaid
-flowchart TB
-    subgraph PERIODICAL["One periodical"]
-        direction TB
-        T["title<br/>Periodical"]
-        T --> V1["volume<br/>Year 1"]
-        T --> V2["volume<br/>Year 2"]
-        V1 --> I1["issue<br/>Issue 1"]
-        V1 --> I2["issue<br/>Issue 2"]
-        V2 --> I3["issue<br/>Issue 1"]
-        I1 --> A1["pages<br/>articles"]
-        I2 --> A2["pages<br/>articles"]
-        I3 --> A3["pages<br/>articles"]
-    end
+    SINGLE ~~~ PERIODICAL
+    MULTI ~~~ PERIODICAL
+    classDef gap fill:none,stroke:none
 ```
 
 <!-- pdf:appendix Output fields -->
