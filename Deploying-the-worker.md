@@ -4,7 +4,7 @@ does not have it yet, runs the pipeline and uploads the result. Then it asks for
 (see [[DocAPI administration]]) and, for the models, a CUDA GPU.
 
 Several workers can serve one DocAPI, on one machine or many. Each processes one job at a time, so the number of
-workers is the number of batches processed in parallel. Workers make only outgoing HTTPS requests to DocAPI.
+workers is the number of batches processed in parallel.
 
 ## Docker
 

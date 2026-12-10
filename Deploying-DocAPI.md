@@ -1,5 +1,5 @@
 DocAPI is published as a Docker image, `ghcr.io/dcgm/doc-api`, built from [DCGM/DocAPI](https://github.com/DCGM/DocAPI)
-for every release tag (`v1.5.0`, with the floating tags `v1.5`, `v1` and `latest`). It needs a PostgreSQL database and
+for every release tag (`v1.6.0`, with the floating tags `v1.6`, `v1` and `latest`). It needs a PostgreSQL database and
 a directory for its files. The reference setup is in the `doc_api/` directory of that repository:
 [`compose.yml`](https://github.com/DCGM/DocAPI/blob/main/doc_api/compose.yml), the example settings
 [`.env_example`](https://github.com/DCGM/DocAPI/blob/main/doc_api/.env_example),
