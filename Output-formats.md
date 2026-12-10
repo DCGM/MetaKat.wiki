@@ -94,30 +94,29 @@ flowchart TB
 ```
 
 <!-- pdf:appendix Output fields -->
-The three tables follow the [document hierarchy](#document-hierarchy) and list shared field sets, so a particular
-record or engine leaves many fields empty. **Used by** names the record types that have a field; **all** means every
-type in that table. **MODS** is where the value goes in the record's `<mods>`; each `›` steps
-into the element that follows it, and “not in MODS” means the field is not exported; the paragraph after each table says why. **JSON** is the field in one
-object of `elements[]`.
+Each record of the [document hierarchy](#document-hierarchy) is one object in `elements[]` of `metakat.json` and one
+MODS file. The tables below list their fields, one table for each kind of record: the documents, the internal parts as
+read on their opening pages, their readings in the TOC, and the pages. A table lists every field its records can have,
+so a particular record, or one from a particular engine, leaves many of them empty. Name and Meaning say what a field
+is, and Used by which records have it, “all” meaning every record in the table. MODS is where the value goes in the
+record's MODS file, each `›` stepping into the element that follows; “not in MODS” marks a field that is not exported,
+and the paragraph after the table says why. JSON is the field in the record's object, such as `title.text`; for a list
+it stands for each item, `title[0].text` and so on, as [How JSON stores values](#how-json-stores-values) describes.
+Fields joined by a semicolon share a row, and their MODS places and engines follow the same order. A title's
+`translated` is `true` for a parallel title, `false` for the main title and `null` when unknown; an agent's `type` is
+`personal`, `corporate`, `conference`, `family` or `null`, and is separate from the record's own `type`. Any optional
+field can be `null`.
 
-**Engines** lists which complete engine can produce each value: **M** = `monograph`, **P** = `periodical`,
-**C** = `chapter` / `chapter.vlm`, **A** = `article.vlm`. The marks reflect the engine configurations, `chapter.vlm`
-v1.11.0, `article.vlm` v1.10.0 and the others v1.9.0, and current processing code. C includes the monograph
-bibliographic stage as well as chapter extraction; A includes the periodical bibliographic stage as well as
-article/review extraction. A superscript **ᵛ** means **only a VLM variant reads the value** (for bibliographic values
-`chapter.vlm`, `article.vlm` and the `*.openai.gpt-6-luna.medium` engines, for TOC values `chapter.vlm`,
-`chapter.openai.gpt-6-luna.medium` and `article.vlm`); an unmarked letter means both standard (YOLO) and VLM variants
-support it. A has only a VLM variant, so it is always Aᵛ. For example, `M, Pᵛ, C, Aᵛ` means photographer names are
-read by both book-engine modes but only by the VLM periodical engines. **—** means no current engine reads the value; the schema can still hold it.
-Structural fields are set by the listed engines' pipelines rather than read from the page. Availability means
-implemented support, not that every scan or every record type will yield a value; it also depends on the configured
-models. These marks describe automatic extraction, not externally supplied annotations or null-valued extra keys.
-
-The JSON column names the value to read, such as `title.text`; for a list this means each item, `title[0].text` and
-so on, as [How JSON stores values](#how-json-stores-values) describes. Fields joined by a semicolon share a row, and
-their MODS locations and engine lists follow the same order. A title's `translated` is `true` for a parallel title,
-`false` for the main title and `null` when unknown; an agent's `type` is `personal`, `corporate`, `conference`,
-`family` or `null`, and is separate from the record's own `type`. All optional fields can be `null`.
+Engines lists the engines that can produce a value: M is `monograph`, P `periodical`, C `chapter` and `chapter.vlm`,
+and A `article.vlm`; C and A run the bibliographic stage of their kind as well as the TOC stage. A letter with ᵛ means
+that only the VLM variants read the value: for bibliographic values `chapter.vlm`, `article.vlm` and the
+`*.openai.gpt-6-luna.medium` engines, for TOC values `chapter.vlm`, `chapter.openai.gpt-6-luna.medium` and
+`article.vlm`. A plain letter means that both the YOLO and the VLM variants read it; A has only a VLM variant, so it is
+always Aᵛ. For example, `M, Pᵛ, C, Aᵛ` for photographer names means that every book engine reads them, but of the
+periodical engines only the VLM ones. A dash means that no current engine reads the value, though the format can hold
+it. Structural fields are set by the pipeline rather than read from the page. A mark says that an engine can produce
+the value, not that every scan yields it, and covers only what MetaKat extracts, not supplied values. The marks
+reflect `chapter.vlm` v1.11.0, `article.vlm` v1.10.0 and v1.9.0 of the other engines.
 
 ## Bibliographic records: title, volume, issue, supplement
 
