@@ -44,41 +44,33 @@ flowchart LR
 
 An **engine** is a named, versioned configuration of the MetaKat pipeline. A job runs on one engine; when a job names
 none, the default engine is used. The pipeline has four stages (see [What it recognizes](Home#what-it-recognizes)):
-1. page numbers, 2. page types and document boundaries, 3. bibliographic metadata and 4. table of contents, whose
-extraction reads the TOC pages, destination finds the pages where chapters and articles open, and alignment links the
-two. Every engine runs stages 1 to 3; the chapter and article engines also run stage 4. Stages 1 and 2 and alignment
-work the same in every engine; the engines differ in the models of the other parts. The engines MetaKat ships, at the
-time of writing at v1.9.0, except `chapter.vlm` and `monograph.vlm` at v1.11.0 and `article.vlm`, `periodical.vlm`
-and the GPT-6 Luna chapter and article engines at v1.10.0:
+1. page numbers, 2. page types and document boundaries, 3. bibliographic metadata and 4. table of contents. MetaKat
+provides four engines, each for one kind of batch:
 
-| Engine | Documents | Bibliographic metadata | TOC extraction | TOC destination |
-|---|---|---|---|---|
-| `monograph` | Books | YOLO | - | - |
-| `monograph.vlm` | Books | Qwen | - | - |
-| `monograph.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | - | - |
-| `chapter` | Books | YOLO | YOLO | YOLO |
-| `chapter.vlm` | Books | Qwen | Qwen | Qwen |
-| `chapter.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | GPT-6 Luna | Qwen |
-| `periodical` | Periodicals | YOLO | - | - |
-| `periodical.vlm` | Periodicals | Qwen | - | - |
-| `periodical.openai.gpt-6-luna.medium` | Periodicals | GPT-6 Luna | - | - |
-| `article.vlm` | Periodicals | Qwen | Qwen | Qwen |
-| `article.openai.gpt-6-luna.medium` | Periodicals | GPT-6 Luna | GPT-6 Luna | Qwen |
+| Engine | For |
+|---|---|
+| `monograph` | Books: stages 1 to 3. |
+| `chapter` | Books with their chapters: all four stages. |
+| `periodical` | Periodicals: stages 1 to 3. |
+| `article` | Periodicals with their articles: all four stages. |
 
-- **YOLO**: MetaKat's detectors, trained for books or periodicals, finding the fields, entries and headings on a page;
-  the text inside comes from the ALTO.
-- **Qwen**: MetaKat's fine-tuned vision-language models, run on MetaKat's own servers. They read title pages, a whole
-  table of contents with its hierarchy, and the opening pages of chapters, articles and reviews, and read more fields
-  than the detectors, such as name details, parallel titles and the statements that belong together.
-- **GPT-6 Luna**: OpenAI's general vision-language model, reached through OpenRouter with medium reasoning effort.
+Each comes in variants that read title pages and tables of contents with different models; the name of the variant
+follows the engine's, as in `chapter.vlm`:
 
-The engines whose name contains `openai` send selected page images and their text to this external service. Requests
-use zero data retention; do not send private data unless you have decided that this is sufficient for you. The other
-engines process everything on MetaKat's own servers. The GPT-6 Luna chapter and article engines read the opening
-pages there too, with Qwen, so only title pages and TOC pages leave. The models are listed in
-[Engines and models](Engines-and-models#models).
+- **no suffix**: MetaKat's YOLO detectors, which find the fields, entries and headings on a page and take their text
+  from the ALTO. `article` has no such variant.
+- **`.vlm`**: MetaKat's fine-tuned Qwen vision-language models, run on the service's own servers. They read a whole
+  table of contents with its hierarchy and more fields than the detectors, such as name details, parallel titles and
+  the statements that belong together.
+- **`.openai.gpt-6-luna.medium`**: OpenAI's general model GPT-6 Luna, reached through OpenRouter, for title pages and
+  tables of contents; the chapter and article openings are read with Qwen.
 
-Which of them a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines
+The `.openai` variants send the title pages and TOC pages they read, with their text, to this external service.
+Requests use zero data retention; do not send private data unless you have decided that this is sufficient for you.
+The other variants process everything on the service's own servers. The models and versions of every engine are
+listed in [[Engines and models]].
+
+Which engines a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines
 available to you, with their descriptions.
 
 ## Current limitations

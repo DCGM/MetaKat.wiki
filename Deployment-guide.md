@@ -144,9 +144,6 @@ curl -s -X POST "$API/v1/admin/keys" -H "X-API-Key: $ADMIN_KEY" -H "Content-Type
 With such a key, send a small batch as [[Running jobs through DocAPI]] describes. The worker's log shows it being
 processed, and the job ends `done` with its result ready to download.
 
-## Pages of this guide
-
-- [[Deploying DocAPI]]: data and backups, keys, engines, the job timeout and upgrades.
-- [[Deploying the worker]]: the two images, API keys, more workers, updates and the files a job leaves behind.
-- [[Engines and models]]: the released engines, what each needs, and their models.
-- [[Settings reference]]: the settings of DocAPI and of the worker.
+[[Deploying DocAPI]] and [[Deploying the worker]] describe what comes after: keys, engines, the job timeout, upgrades,
+more workers and the files a job leaves behind. Every engine with its models is listed in [[Engines and models]], and
+every setting in [[Settings reference]].
