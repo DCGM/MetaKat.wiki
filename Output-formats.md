@@ -44,9 +44,7 @@ chapters and articles. Each record is one object in `elements[]` of `metakat.jso
 `parent_id`, and one MODS file, `mods/<id>.xml`, under the same `id`; the fields of each kind of record, and where they
 go in MODS, are in the [field tables](#bibliographic-records-title-volume-issue-supplement). Of the
 [forms a batch can take](Preparing-input#the-batch-directory), single-volume monographs give one volume for each book,
-and a multipart monograph gives its volumes under their shared title.
-
-A periodical goes one level deeper: its title holds its volumes (years), each volume its issues, and each issue its
+and a multipart monograph gives its volumes under their shared title. A periodical goes one level deeper: its title holds its volumes (years), each volume its issues, and each issue its
 pages and articles. A supplement issued with a periodical goes under the issue it came with, or under its volume in
 place of an issue. Monographs and a periodical with two volumes and a supplement give these records:
 
