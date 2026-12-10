@@ -63,14 +63,18 @@ For each batch, MetaKat returns:
 
 ## Using existing metadata
 
-What MetaKat returns, it can also take in. A batch can be sent together with MetaKat JSON or MODS records that
-already describe it, completely or in part: a record from a library catalog, an export from a system such as
-[ProArc](https://github.com/proarc/proarc), or page numbers and page types a person has already checked. MetaKat uses
-them as guidance. The supplied values are marked as known and kept as they are, and MetaKat fills in whatever is
-missing.
+A batch can come with what is already known about it, and MetaKat builds on that instead of starting from scratch:
 
-MODS records are currently accepted inside a ProArc `packageInfo.json`. Titles, volumes and issues supplied there or in
-MetaKat JSON keep their identifiers and their place in the hierarchy, and MetaKat divides the batch to fit them.
+- **A catalogue record from [ProArc](https://github.com/proarc/proarc).** The titles, volumes and issues it lists
+  appear in the result under their ProArc identifiers, so the result can be matched back to the catalogue. MetaKat
+  divides the scan into exactly the volumes or issues the record lists, keeps the catalogue values, and adds what it
+  reads on the title pages alongside them. When what it reads does not match the record, it warns that the record may
+  describe another scan.
+- **Values a person has already checked**, such as page numbers, page types, where each document starts, or titles,
+  volumes and issues. They are kept exactly as given, and MetaKat uses them as guidance for the rest.
+
+Chapters and articles that are already known are not used yet. How to send either kind of metadata is described in
+[[Preparing input]].
 
 ## How MetaKat is used
 
