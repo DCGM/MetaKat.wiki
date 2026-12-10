@@ -96,7 +96,7 @@ flowchart TB
 The three tables follow the [document hierarchy](#document-hierarchy) and list shared field sets, so a particular
 record or engine leaves many fields empty. **Used by** names the record types that have a field; **all** means every
 type in that table. **MODS** is where the value goes in the record's `<mods>`; each `›` steps
-into the element that follows it, and “JSON only” means the field is not exported. **JSON** is the field in one
+into the element that follows it, and “not in MODS” means the field is not exported; the paragraph after each table says why. **JSON** is the field in one
 object of `elements[]`.
 
 **Engines** lists which complete engine can produce each value: **M** = `monograph`, **P** = `periodical`,
@@ -180,20 +180,26 @@ recorded in the `series…` fields, separately from that parent hierarchy. Their
 | Series number | Number within the series. | `<titleInfo>` › `<partNumber>` | `seriesPartNumber.text` | volume | M, C |
 | Series part name | Name of the part within the series. | `<titleInfo>` › `<partName>` | `seriesPartName.text` | volume | Mᵛ, Cᵛ |
 | Series ISSN | ISSN of the series. | `<identifier type="issn">` | `seriesIssn.text` | volume | Mᵛ, Cᵛ |
-| Series editor | Editor of the series. | `<name>` › `<namePart>`, role `edt`;<br>JSON only | `seriesEditor.text`;<br>`seriesEditor.type` | volume | Mᵛ, Cᵛ;<br>Mᵛ, Cᵛ |
+| Series editor | Editor of the series. | `<name>` › `<namePart>`, role `edt`;<br>not in MODS | `seriesEditor.text`;<br>`seriesEditor.type` | volume | Mᵛ, Cᵛ;<br>Mᵛ, Cᵛ |
 | **Identifiers** | Record UUID and printed standard numbers. | **`<identifier>`** | | | |
 | Record ID | UUID; also the MODS file name. | `type="uuid"` | `id` | all | M, P, C |
 | ISBN | ISBN as printed; a multipart set’s is on its title. | `type="isbn"` | `isbn.text` | all | Mᵛ, Pᵛ, Cᵛ |
 | ISSN | ISSN of a periodical. | `type="issn"` | `issn.text` | title | Pᵛ |
-| **JSON only** | Fields not exported to MODS. | **JSON only** | | | |
-| Parent | UUID of the parent record; `null` for a root. |  | `parent_id` | volume, issue, supplement | M, P, C |
-| Hierarchy | `monograph`, `multipart` or `periodical`. |  | `hierarchy` | title, volume | M, P, C |
-| E-mail | E-mail printed with a name. |  | `email.text` | all | — |
-| Series editor title | Academic title or rank of the series editor. |  | `seriesEditorTermsOfAddress`<br>`.text` | volume | Mᵛ, Cᵛ |
-| Series editor life dates | Dates printed with the series editor. |  | `seriesEditorDate.text` | volume | Mᵛ, Cᵛ |
-| Series editor description | Position or profession of the series editor. |  | `seriesEditorDescription.text` | volume | Mᵛ, Cᵛ |
-| Series editor affiliation | Institution of the series editor. |  | `seriesEditorAffiliation.text` | volume | Mᵛ, Cᵛ |
+| **JSON only** | Fields not exported to MODS. | **not in MODS** | | | |
+| Parent | UUID of the parent record; `null` for a root. | not in MODS | `parent_id` | volume, issue, supplement | M, P, C |
+| Hierarchy | `monograph`, `multipart` or `periodical`. | not in MODS | `hierarchy` | title, volume | M, P, C |
+| E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — |
+| Series editor title | Academic title or rank of the series editor. | not in MODS | `seriesEditorTermsOfAddress`<br>`.text` | volume | Mᵛ, Cᵛ |
+| Series editor life dates | Dates printed with the series editor. | not in MODS | `seriesEditorDate.text` | volume | Mᵛ, Cᵛ |
+| Series editor description | Position or profession of the series editor. | not in MODS | `seriesEditorDescription.text` | volume | Mᵛ, Cᵛ |
+| Series editor affiliation | Institution of the series editor. | not in MODS | `seriesEditorAffiliation.text` | volume | Mᵛ, Cᵛ |
 | Groups | Links the values of one title, imprint, name or series. | shapes the shared elements | `groups` | all | M, P, C |
+
+The fields not in MODS are left out for different reasons. `parent_id` and `hierarchy` describe the structure, which
+the MODS records do not carry: it is in `metakat.json`, and an NDK package keeps it in METS; `groups` decide which
+values share one MODS element. MODS has no element for an e-mail address. The details of a series editor, and whether
+the editor is a person or a body, could be written inside the series' `<relatedItem>`, but the NDK DMF maps only the
+titles of a series, so MetaKat leaves them out.
 
 ## Internal parts: chapter, article
 
@@ -268,23 +274,32 @@ values otherwise. Only titles keep both: the TOC title then goes into `<titleInf
 | Last scan | Where each run ends. | `<extent>` › `<end>` | `pageIndexEnd` | all | C, Aᵛ |
 | **Provenance** | Where each value came from. | **`<extension>`** | | | |
 | Date | Date printed on the article’s page. | provenance only | `dateIssued.text` | article | — |
-| **JSON only** | Fields not exported to MODS. | **JSON only** | | | |
-| Parent | UUID of the containing document or enclosing part. |  | `parent_id` | all | C, Aᵛ |
-| Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. |  | `authorCipher.text` | all | Aᵛ |
-| E-mail | E-mail printed with a name. |  | `email.text` | all | — |
-| Review citation | Whole review header as printed on the opening page. |  | `reviewedWorkCitation.text` | article (review) | Aᵛ |
-| TOC scan | Scan with the TOC entry, counted from 1. |  | `pageIndexTocPage` | all | C, Aᵛ |
-| TOC entry kind | `heading` over other entries, or `item`. |  | `entryKindTocPage.text` | all | Cᵛ, Aᵛ |
-| Designation (TOC) | Whole printed marker, e.g. “Kapitola VIII.”. |  | `designationTocPage.text` | all | Cᵛ, Aᵛ |
-| Author cipher (TOC) | Initials or cipher in the TOC, e.g. “Č. P.”. |  | `authorCipherTocPage.text` | all | Cᵛ, Aᵛ |
-| Review citation (TOC) | Whole review citation as printed in the TOC. |  | `reviewedWorkCitationTocPage.text` | article (review) | Aᵛ |
-| Page reference (TOC) | Page reference as printed, e.g. “125., 138., 286”. |  | `pageReferenceTocPage.text` | all | C, Aᵛ |
+| **JSON only** | Fields not exported to MODS. | **not in MODS** | | | |
+| Parent | UUID of the containing document or enclosing part. | not in MODS | `parent_id` | all | C, Aᵛ |
+| Author cipher | Initials or cipher on the opening page, e.g. “J. N.”, “-ek-”. | not in MODS | `authorCipher.text` | all | Aᵛ |
+| E-mail | E-mail printed with a name. | not in MODS | `email.text` | all | — |
+| Review citation | Whole review header as printed on the opening page. | not in MODS | `reviewedWorkCitation.text` | article (review) | Aᵛ |
+| TOC scan | Scan with the TOC entry, counted from 1. | not in MODS | `pageIndexTocPage` | all | C, Aᵛ |
+| TOC entry kind | `heading` over other entries, or `item`. | not in MODS | `entryKindTocPage.text` | all | Cᵛ, Aᵛ |
+| Designation (TOC) | Whole printed marker, e.g. “Kapitola VIII.”. | not in MODS | `designationTocPage.text` | all | Cᵛ, Aᵛ |
+| Author cipher (TOC) | Initials or cipher in the TOC, e.g. “Č. P.”. | not in MODS | `authorCipherTocPage.text` | all | Cᵛ, Aᵛ |
+| Review citation (TOC) | Whole review citation as printed in the TOC. | not in MODS | `reviewedWorkCitationTocPage.text` | article (review) | Aᵛ |
+| Page reference (TOC) | Page reference as printed, e.g. “125., 138., 286”. | not in MODS | `pageReferenceTocPage.text` | all | C, Aᵛ |
 | Groups | Links title readings, names, reviewed works and page ranges. | shapes the shared elements | `groups` | all | C, Aᵛ |
+
+Here too `parent_id` and `groups` are structure, and MODS has no element for an e-mail address. A cipher such as
+“-ek-” is not a resolved name, so it is not written as one. The whole review citation is exported in its parts, the
+reviewed work's title, author and imprint, and the unparsed page reference as the printed pages it gives. The TOC
+marker, such as “Kapitola VIII.”, has no place of its own in MODS, and its number is exported as the part number.
+The scan with the TOC entry and the entry kind are working data of the TOC, with no use in a library record.
 
 ## Pages
 
 There is one page record per input image. Its printed page number, position in the scan, page type and document
-boundary are separate facts. A title page need not begin a new document, and a document can begin without one. The fields of a page:
+boundary are separate facts. A title page need not begin a new document, and a document can begin without one.
+Some page fields are not in MODS: `parent_id` and `startsDocument` are structure, which the JSON hierarchy carries
+and an NDK package keeps in METS, the batch fields describe the processing run, and the image and ALTO sizes are
+technical metadata, which an NDK package keeps in MIX and ALTO. The fields of a page:
 
 | Name | Meaning | MODS | JSON | Used by | Engines |
 |---|---|---|---|---|---|
@@ -299,13 +314,13 @@ boundary are separate facts. A title page need not begin a new document, and a d
 | **Page position** | Page number and position in the document. | **`<part>`** | | | |
 | Scan | Position in its document, counted from 1. | `<detail type="pageIndex">` › `<number>` | `pageIndex` | page | M, P, C |
 | Page number | Printed number; in brackets, e.g. `[12]`, when inferred. | `<detail type="pageNumber">` › `<number>` and<br>`<extent>` › `<start>` | `pageNumber.text` | page | M, P, C |
-| **JSON only** | Fields not exported to MODS. | **JSON only** | | | |
-| Batch | UUID of the batch. |  | `batch_id` | page | M, P, C |
-| Batch position | Position in the batch, counted from 0. |  | `batch_index` | page | M, P, C |
-| Parent | UUID of the containing document. |  | `parent_id` | page | M, P, C |
-| Document start | `true` when a new document, e.g. an issue, starts here. |  | `startsDocument.val` | page | M, P, C |
-| Image size | `width` and `height` of the image. |  | `imageDim` | page | M, P, C |
-| ALTO size | `width` and `height` in the ALTO. |  | `altoDim` | page | M, P, C |
+| **JSON only** | Fields not exported to MODS. | **not in MODS** | | | |
+| Batch | UUID of the batch. | not in MODS | `batch_id` | page | M, P, C |
+| Batch position | Position in the batch, counted from 0. | not in MODS | `batch_index` | page | M, P, C |
+| Parent | UUID of the containing document. | not in MODS | `parent_id` | page | M, P, C |
+| Document start | `true` when a new document, e.g. an issue, starts here. | not in MODS | `startsDocument.val` | page | M, P, C |
+| Image size | `width` and `height` of the image. | not in MODS | `imageDim` | page | M, P, C |
+| ALTO size | `width` and `height` in the ALTO. | not in MODS | `altoDim` | page | M, P, C |
 
 <!-- /pdf:appendix -->
 
@@ -417,7 +432,7 @@ value that names no source is still recorded as `extract` ([#52](https://github.
 value, such as an opening-page abstract and the same-language synopsis in the table of contents, are two events of
 one assertion. An opening-page title and a TOC title are different values instead, a primary and an alternative
 `titleInfo`, each with its own assertion. An internal part's `dateIssued` has no place in its MODS record, so its
-assertion has no `target` and the date is kept only in provenance. Fields marked “JSON only” in the tables stay in
+assertion has no `target` and the date is kept only in provenance. Fields marked “not in MODS” in the tables stay in
 JSON, and no event has an `eventDateTime`, because MetaKat keeps no time of reading; a record's `recordCreationDate`
 is its export time.
 
@@ -444,7 +459,7 @@ without `name@type`.
 The MODS records and their provenance are both exported from `metakat.json`, MetaKat's own format, so whatever a
 MODS record holds is kept there too. Each MODS value is a JSON value, and a provenance event's `id` is that value's
 `id`; the evidence comes from the JSON's page maps, and a MODS container comes from a JSON group. JSON keeps more:
-every reading of a field, not only the selected one, and the fields marked “JSON only” in the tables. Records are
+every reading of a field, not only the selected one, and the fields marked “not in MODS” in the tables. Records are
 listed in `elements` and linked by `parent_id`, not by their position in the list, and pages keep the scan order in
 `batch_index`.
 
