@@ -48,23 +48,24 @@ none, the default engine is used. The pipeline has four stages (see [What it rec
 extraction reads the TOC pages, destination finds the pages where chapters and articles open, and alignment links the
 two. Every engine runs stages 1 to 3; the chapter and article engines also run stage 4. Stages 1 and 2 and alignment
 work the same in every engine; the engines differ in the models of the other parts. The engines MetaKat ships, at the
-time of writing all at v1.9.0:
+time of writing at v1.9.0, except `chapter.vlm` at v1.11.0 and `article.vlm` at v1.10.0:
 
 | Engine | Documents | Bibliographic metadata | TOC extraction | TOC destination |
 |---|---|---|---|---|
 | `monograph` | Books | YOLO | - | - |
 | `monograph.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | - | - |
 | `chapter` | Books | YOLO | YOLO | YOLO |
-| `chapter.vlm` | Books | YOLO | Qwen | YOLO |
+| `chapter.vlm` | Books | Qwen | Qwen | Qwen |
 | `chapter.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | GPT-6 Luna | YOLO |
 | `periodical` | Periodicals | YOLO | - | - |
 | `periodical.openai.gpt-6-luna.medium` | Periodicals | GPT-6 Luna | - | - |
-| `article.vlm` | Periodicals | YOLO | Qwen | Qwen |
+| `article.vlm` | Periodicals | Qwen | Qwen | Qwen |
 
 - **YOLO**: MetaKat's detectors, trained for books or periodicals, finding the fields, entries and headings on a page;
   the text inside comes from the ALTO.
-- **Qwen**: MetaKat's fine-tuned vision-language models, run on MetaKat's own servers. They read a whole table of
-  contents, with its hierarchy, and in `article.vlm` find the opening pages of articles and reviews.
+- **Qwen**: MetaKat's fine-tuned vision-language models, run on MetaKat's own servers. They read title pages, a whole
+  table of contents with its hierarchy, and the opening pages of chapters, articles and reviews, and read more fields
+  than the detectors, such as name details, parallel titles and the statements that belong together.
 - **GPT-6 Luna**: OpenAI's general vision-language model, reached through OpenRouter with medium reasoning effort.
 
 The engines whose name contains `openai` send selected page images and their text to this external service. Requests

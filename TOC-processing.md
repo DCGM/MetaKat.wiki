@@ -117,12 +117,18 @@ output tokens, the engine splits the window in two and reads both halves in orde
 
 ## Destination: reading the opening pages
 
-Two engines read the pages the entries point to: one for books, one for periodicals.
+Three engines read the pages the entries point to: two for books, one for periodicals.
 
 ### Engine: YOLO + ALTO (`toc_destination_engine_yolo_alto`)
 
 A YOLO detector finds headings on the pages that are not TOC pages, and their text is read from the ALTO. Each
-heading is a candidate first page of a chapter. This is the destination engine for books.
+heading is a candidate first page of a chapter. `chapter` and `chapter.openai.gpt-6-luna.medium` use it.
+
+### Engine: chapter-opening VLM (`toc_destination_engine_vlm_chapter_opening`)
+
+A fine-tuned local Qwen3.5 model reads each non-TOC page of a book and proposes the chapter and section openings on
+it, each with its title, parallel titles, designation and part number. A proposal is anchored in the ALTO by its title,
+or by its designation or number when it has no title. `chapter.vlm` uses it.
 
 ### Engine: article-opening VLM (`toc_destination_engine_vlm_article_opening`)
 
@@ -178,7 +184,8 @@ The main options of the alignment engine:
 
 Two bind engines write the result:
 
-- **`toc_bind_engine_base`** writes `chapter` elements under each issue or leaf volume.
+- **`toc_bind_engine_base`** writes `chapter` elements under each issue or leaf volume. From the opening page it
+  also writes the part number and the parallel titles, when the destination engine read them.
 - **`toc_bind_engine_article`** writes `article` elements under periodical issues. It also writes everything read on
   the opening page: titles and parallel titles, agents with their affiliations, author ciphers, reviewed works,
   abstract, keywords and genre.
@@ -205,7 +212,7 @@ The released engines combine the stages as follows:
 | Engine | Extraction | Destination | Bind |
 |---|---|---|---|
 | `chapter` | `toc_extraction_engine_yolo_alto` | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
-| `chapter.vlm` | `toc_extraction_engine_vlm_windowed` (book model) | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
+| `chapter.vlm` | `toc_extraction_engine_vlm_windowed` (book model) | `toc_destination_engine_vlm_chapter_opening` | `toc_bind_engine_base` |
 | `chapter.openai.gpt-6-luna.medium` | `toc_extraction_engine_vlm_prompts` (`book` profile, GPT-6 Luna) | `toc_destination_engine_yolo_alto` | `toc_bind_engine_base` |
 | `article.vlm` | `toc_extraction_engine_vlm_windowed` (article model) | `toc_destination_engine_vlm_article_opening` | `toc_bind_engine_article` |
 

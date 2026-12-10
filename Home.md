@@ -106,7 +106,7 @@ reads, with their OCR text, to an OpenAI-compatible inference API, and then loca
 Behind this layer, the model can be either:
 
 - **a local model**, served by vLLM on the worker's own GPU, such as MetaKat's own models fine-tuned for reading
-  tables of contents and article openings. The pages never leave MetaKat's machines.
+  title pages, tables of contents and the opening pages of chapters and articles. The pages never leave MetaKat's machines.
 - **a model at an external provider**: a commercial model from OpenAI, Google or Anthropic, or an open model such as
   Qwen, Mistral or Llama hosted by a provider, a local Czech one among them. The provider receives only the pages
   that stage reads, never the whole batch.

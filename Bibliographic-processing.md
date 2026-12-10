@@ -68,6 +68,11 @@ span's first page, without a box.
 The model can run behind an API, such as OpenAI, OpenRouter or any compatible endpoint, or locally through vLLM
 with model files shipped in the engine. See [Shared components](Shared-components#vision-language-model-client).
 
+`biblio_core_engine_vlm_monograph` and `biblio_core_engine_vlm_periodical` give the same record from MetaKat's
+fine-tuned local Qwen3.5 models, which need no prompts. They read one page per request, its image and its OCR text,
+and merge the pages of a span afterwards, so each value is located among the ALTO words of its own page.
+`chapter.vlm` and `article.vlm` use them.
+
 ## Building the hierarchy
 
 Two bind engines exist, because a batch holds either monographs or one periodical, never both:

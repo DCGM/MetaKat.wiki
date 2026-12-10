@@ -106,8 +106,8 @@ rather than reported as zero.
 Large scans are scaled down before sending, keeping the aspect ratio. By default an image has at most 12 million
 pixels. An engine can instead scale a page so that its smallest text reaches a given height, measured in the ALTO.
 
-The fine-tuned local models used for tables of contents and article openings are scaled differently: body text to
-24 pixels high, exactly as in their training.
+MetaKat's fine-tuned local models, for title pages, tables of contents and chapter and article openings, are scaled
+differently: body text to 24 pixels high, exactly as in their training.
 
 ### Local models
 

@@ -25,14 +25,14 @@ runs, and may override settings of one:
 
 ```yaml
 name: chapter.vlm
-version: v1.9.0
+version: v1.11.0
 description: |
   ...shown to the users, in Czech and English...
 stages:
   page_number: page_number/metakat-page-number-yolo-v1.0.3
   page_type: page_type/metakat-page-type-v1.0.4
-  biblio: biblio/metakat-monograph-biblio-yolo-v5.0.0
-  toc: toc/metakat-chapter-toc-qwen-v1.0.0
+  biblio: biblio/metakat-monograph-biblio-qwen-v1.0.0
+  toc: toc/metakat-chapter-toc-qwen-v1.1.0
 ```
 
 **A released version never changes.** The lock file records every file of the version with its sha256, a test checks
@@ -93,9 +93,10 @@ under its own tag:
 | Page types | `page_type_core_engine_context` | [metakat-page-type](https://huggingface.co/BUT-FIT/metakat-page-type): the context classifier exported from [classification-with-context](https://github.com/DCGM/classification-with-context), with the DINOv2 image encoder and the mmBERT text encoder it was trained with. |
 | Page types | `page_type_core_engine_vit` | A Hugging Face ViT image classifier (`model_dir`) that classifies each page on its own. No released engine uses it. |
 | Bibliographic metadata | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical` | [metakat-monograph-biblio-yolo](https://huggingface.co/BUT-FIT/metakat-monograph-biblio-yolo), [metakat-periodical-biblio-yolo](https://huggingface.co/BUT-FIT/metakat-periodical-biblio-yolo): YOLO detectors of the fields on monograph or periodical title pages. |
+| Bibliographic metadata | `biblio_core_engine_vlm_monograph`, `biblio_core_engine_vlm_periodical` | [metakat-monograph-biblio-qwen](https://huggingface.co/BUT-FIT/metakat-monograph-biblio-qwen), [metakat-periodical-biblio-qwen](https://huggingface.co/BUT-FIT/metakat-periodical-biblio-qwen): fine-tuned local Qwen3.5 models reading monograph or periodical title pages. |
 | Bibliographic metadata | `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | A general vision-language model with bundled prompts, see [Vision-language models](#vision-language-models). |
 | TOC, books | `toc_core_engine_pipeline` with YOLO engines | [metakat-chapter-toc-yolo](https://huggingface.co/BUT-FIT/metakat-chapter-toc-yolo) reads the TOC pages, [metakat-chapter-title-page-yolo](https://huggingface.co/BUT-FIT/metakat-chapter-title-page-yolo) the chapter headings. |
-| TOC, books | `toc_extraction_engine_vlm_windowed` | [metakat-chapter-toc-qwen](https://huggingface.co/BUT-FIT/metakat-chapter-toc-qwen): a fine-tuned local Qwen3.5 model reading book TOCs. |
+| TOC, books | `toc_extraction_engine_vlm_windowed`, `toc_destination_engine_vlm_chapter_opening` | [metakat-chapter-toc-qwen](https://huggingface.co/BUT-FIT/metakat-chapter-toc-qwen) reads book TOCs, [metakat-chapter-title-page-qwen](https://huggingface.co/BUT-FIT/metakat-chapter-title-page-qwen) the chapter openings; both are fine-tuned local Qwen3.5 models. |
 | TOC, periodicals | `toc_extraction_engine_vlm_windowed`, `toc_destination_engine_vlm_article_opening` | [metakat-article-toc-qwen](https://huggingface.co/BUT-FIT/metakat-article-toc-qwen) reads article TOCs, [metakat-article-title-page-qwen](https://huggingface.co/BUT-FIT/metakat-article-title-page-qwen) the article and review openings. |
 | Shared OCR | `ocr` | [pero-ocr-eu-cz-print-newspapers](https://huggingface.co/BUT-FIT/pero-ocr-eu-cz-print-newspapers): the PERO OCR model the stages read text lines with, see [Shared components](Shared-components#line-ocr). |
 
@@ -139,18 +140,18 @@ With an API model, page images leave your infrastructure for the API provider; c
 
 An engine runs the stages its configuration contains, in the fixed order 1. page numbers, 2. page types and document
 boundaries, 3. bibliographic metadata, 4. table of contents; a stage left out is skipped. Engines that differ in their
-stages or models are separate engines. The registry defines these, all at v1.9.0:
+stages or models are separate engines. The registry defines these, each at its latest version:
 
-| Engine | Bibliographic metadata | TOC extraction | TOC destination | External service |
-|---|---|---|---|---|
-| `monograph` | metakat-monograph-biblio-yolo | - | - | no |
-| `monograph.openai.gpt-6-luna.medium` | GPT-6 Luna | - | - | yes |
-| `chapter` | metakat-monograph-biblio-yolo | metakat-chapter-toc-yolo | metakat-chapter-title-page-yolo | no |
-| `chapter.vlm` | metakat-monograph-biblio-yolo | metakat-chapter-toc-qwen | metakat-chapter-title-page-yolo | no |
-| `chapter.openai.gpt-6-luna.medium` | GPT-6 Luna | GPT-6 Luna | metakat-chapter-title-page-yolo | yes |
-| `periodical` | metakat-periodical-biblio-yolo | - | - | no |
-| `periodical.openai.gpt-6-luna.medium` | GPT-6 Luna | - | - | yes |
-| `article.vlm` | metakat-periodical-biblio-yolo | metakat-article-toc-qwen | metakat-article-title-page-qwen | no |
+| Engine | Version | Bibliographic metadata | TOC extraction | TOC destination | External service |
+|---|---|---|---|---|---|
+| `monograph` | v1.9.0 | metakat-monograph-biblio-yolo | - | - | no |
+| `monograph.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | - | - | yes |
+| `chapter` | v1.9.0 | metakat-monograph-biblio-yolo | metakat-chapter-toc-yolo | metakat-chapter-title-page-yolo | no |
+| `chapter.vlm` | v1.11.0 | metakat-monograph-biblio-qwen | metakat-chapter-toc-qwen | metakat-chapter-title-page-qwen | no |
+| `chapter.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | GPT-6 Luna | metakat-chapter-title-page-yolo | yes |
+| `periodical` | v1.9.0 | metakat-periodical-biblio-yolo | - | - | no |
+| `periodical.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | - | - | yes |
+| `article.vlm` | v1.10.0 | metakat-periodical-biblio-qwen | metakat-article-toc-qwen | metakat-article-title-page-qwen | no |
 
 All of them run stage 1, page numbers, with metakat-page-number-yolo and stage 2, page types and document boundaries,
 with metakat-page-type; alignment, the third part of stage 4, needs no model. GPT-6 Luna is reached through OpenRouter
