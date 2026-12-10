@@ -446,8 +446,9 @@ naming the catalogue record, for ProArc its `pid`. A title supplied by ProArc an
 ```
 
 A value a person supplied in the job's MetaKat JSON, naming the person or team as its
-[source](Preparing-input#metakat-json), has `action="annotate"` and a source with the role `annotator`; a supplied
-value that names no source is still recorded as `extract` ([#52](https://github.com/DCGM/MetaKat/issues/52)). Two readings of the same
+[source](Preparing-input#metakat-json), has `action="annotate"` and a source with the role `annotator`. A supplied annotated value that names no source is
+still recorded as `annotate`, without a source, and the worker's log counts such values; a supplied value that is
+neither annotated nor names a source, as in a MetaKat JSON written before sources existed, is recorded as `extract`. Two readings of the same
 value, such as an opening-page abstract and the same-language synopsis in the table of contents, are two events of
 one assertion. An opening-page title and a TOC title are different values instead, a primary and an alternative
 `titleInfo`, each with its own assertion. An internal part's `dateIssued` has no place in its MODS record, so its
@@ -584,7 +585,8 @@ as `1.0.0`, or `local` for any other run. `elements` contains all the records de
 `sources` maps a source id to who produced values: its `type` (`software`, `person`, `organization`, `hardware`), its
 `role` (`application` for a MetaKat run, with the `engine` it ran; `catalogue`, with the record's `identifier`;
 `annotator`), its `name`, and optionally its `version`. A value names its producer by that id in its `source`; a value
-without one has an unknown producer, as in a file written before sources existed. Values a run created name the run's
+without one has an unknown producer, as in a file written before sources existed, though an annotated one is still
+exported as annotated. Values a run created name the run's
 own source.
 
 The evidence fields are maps keyed by UUID strings:

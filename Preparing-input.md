@@ -176,11 +176,12 @@ and type of the first page:
 ```
 
 The source travels with the values into the result: the MODS provenance records them as annotated by that source
-(see [Sources and provenance](Exporters#sources-and-provenance)). A value without a source is still kept, but its
-provenance names no one and records it as read, like MetaKat's own values, so it cannot be told apart from them.
+(see [Sources and provenance](Exporters#sources-and-provenance)). An annotated value without a source is still
+recorded as annotated, by no one named, and the worker's log says how many such values a batch has, so that the
+annotator can be added.
 
 Only explicit `true` protects a value; a missing flag, `null` or `false` does not. The flag says that the value comes
-from outside and must be preserved; it does not by itself claim that a person checked it.
+from outside, was checked, and must be preserved.
 
 This protection applies to:
 
