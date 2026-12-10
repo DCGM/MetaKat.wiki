@@ -1,38 +1,142 @@
-How to run your own MetaKat service: the API that clients talk to, the workers that process the batches, and the
-engines the workers run. Clients only ever see the API; how to use it is in the [[User guide]].
-
-## The parts
-
-The service has these parts, and a batch passes between them as shown:
+How to run your own MetaKat service. Clients talk only to the MetaKat API, a deployment of
+[DocAPI](https://github.com/DCGM/DocAPI), which keeps the jobs in PostgreSQL and their files on a data volume and checks
+the API key of every request. Workers on GPU machines take the jobs one at a time, download the job's engine, a
+versioned pipeline configuration with its models, run MetaKat and upload the result. Workers make only outgoing
+requests, so they can run behind a firewall, and any number of them can serve one DocAPI:
 
 ![Deployment of the MetaKat service](images/deployment.svg)
 
-- **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
-  general API for batch document processing that other applications with similar needs can use as well. It stores
-  the jobs in PostgreSQL and their files on a data volume, authenticates every request by its API key, and hands
-  queued jobs to workers. It needs no GPU and runs as a Docker image.
-- **MetaKat Workers** do the processing. A worker polls DocAPI for a job, downloads its images, ALTO and metadata, runs
-  the MetaKat pipeline on them and uploads the result. Workers only make outgoing requests to DocAPI, so they can run
-  anywhere that reaches it, for example on GPU machines behind a firewall. Any number of workers can serve one DocAPI.
-- **Engines** are what a job runs. An engine is a named, versioned pipeline configuration registered in DocAPI,
-  together with a ZIP package of the model files it uses. A worker downloads an engine's package the first time a job
-  needs it and keeps it for later jobs.
-- **Vision-language models** are used by engines that read title pages or tables of contents with a VLM. The worker
-  reaches them through one OpenAI-compatible inference API: either a local model it serves with vLLM on its own GPU
-  while that stage runs, or external VLM servers, such as OpenRouter with Zero Data Retention or a local Czech provider,
-  which receive only the selected page images and their OCR text, with a key held on the worker. See
-  [Engines and models](Engines-and-models#vision-language-models) and
-  [Deploying the worker](Deploying-the-worker#vision-language-models).
-- **API keys** have one of four roles: `admin` manages keys and engines, `worker` is held by workers, `user` is given
-  to clients, and `readonly` can only read.
+The four steps below set up a working service with Docker: DocAPI on one machine, a worker on a machine with an NVIDIA
+GPU, and every engine MetaKat ships. They keep the defaults; the pages listed at the end describe the other choices.
+The examples use `https://metakat.example.org` for the address of the service.
 
-## Setting up a service
+## Starting DocAPI
 
-1. [[Deploying DocAPI]]: start DocAPI and PostgreSQL with Docker Compose and set the administrator key.
-2. [[DocAPI administration]]: create a `worker` key for your workers and `user` keys for your clients.
-3. [[Engines and models]]: put together an engine package with the models and register it as the default engine.
-4. [[Deploying the worker]]: start one or more Docker workers with the `worker` key.
-5. Send a test batch as described in [[Running jobs through DocAPI]].
+On the DocAPI machine, create a directory with this `compose.yml`, which runs DocAPI and its database and keeps their
+data under `/srv/docapi`:
 
-[[Installing MetaKat]] covers the Python installation on its own, also for running MetaKat locally without DocAPI and
-for development. [[Configuration reference]] describes the pipeline configuration an engine consists of.
+```yaml
+services:
+  doc-api:
+    image: ghcr.io/dcgm/doc-api:v1.5.0
+    ports: ["9999:9999"]
+    volumes: ["/srv/docapi/data:/app/doc_api_data"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@db:5432/doc_api
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+  db:
+    image: postgres:16
+    volumes: ["/srv/docapi/db:/var/lib/postgresql/data"]
+    environment:
+      POSTGRES_DB: doc_api
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d doc_api"]
+      interval: 5s
+      retries: 20
+    shm_size: 1g
+    restart: unless-stopped
+```
+
+Beside it, write the settings into `.env`, with a new administrator key and secrets, and start the service:
+
+```bash
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 16)
+KEY_PREFIX=metakat
+ADMIN_KEY=metakat.$(openssl rand -hex 4).$(openssl rand -hex 20)
+HMAC_SECRET=$(openssl rand -hex 32)
+APP_BASE_URL=https://metakat.example.org
+EOF
+chmod 600 .env
+docker compose up -d
+```
+
+DocAPI serves plain HTTP on port 9999; put it behind your HTTPS reverse proxy at `APP_BASE_URL`, since every request
+carries a key. The service then answers to the administrator key:
+
+```bash
+API=https://metakat.example.org
+ADMIN_KEY=$(sed -n 's/^ADMIN_KEY=//p' .env)
+curl -H "X-API-Key: $ADMIN_KEY" "$API/v1/me"
+```
+
+## Registering the engines
+
+The engines are built from the engine registry in the MetaKat repository, which downloads their models from Hugging
+Face and uploads each engine to DocAPI. Run it on any machine with Python 3.12 that reaches the service, from the
+release your workers will run (`vX.Y.Z`, see [[Worker releases]]):
+
+```bash
+git clone --branch vX.Y.Z https://github.com/DCGM/MetaKat.git && cd MetaKat
+python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[registry]"
+DOCAPI_API_KEY=$ADMIN_KEY python -m metakat.engine_registry build --all --upload --activate --cleanup \
+    --output-dir /tmp/metakat-engines --docapi-url "$API"
+```
+
+This registers the latest version of every engine and of the shared OCR, all active. A job that names no engine runs
+the default one, so make one engine the default:
+
+```bash
+curl -X PATCH "$API/v1/admin/engines/chapter/v1.9.0" -H "X-API-Key: $ADMIN_KEY" \
+     -H "Content-Type: application/json" -d '{"default": true}'
+```
+
+## Starting a worker
+
+The worker machine needs Linux, an NVIDIA GPU and Docker with the NVIDIA Container Toolkit, see
+[Host requirements](Deploying-the-worker#host-requirements). Each worker has a `worker` key of its own:
+
+```bash
+curl -s -X POST "$API/v1/admin/keys" -H "X-API-Key: $ADMIN_KEY" -H "Content-Type: application/json" \
+     -d '{"label": "worker-1", "role": "worker"}' | jq -r .data.secret > worker.key
+chmod 600 worker.key
+```
+
+On the worker machine, put the key, `compose.worker.yml` from the MetaKat checkout and a `worker.env` into one
+directory, and start the worker:
+
+```bash
+cp MetaKat/metakat/worker/docapi/docker/compose.worker.yml .
+mkdir -p data
+cat > worker.env <<EOF
+WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:vX.Y.Z-vllm
+API_URL=https://metakat.example.org
+WORKER_DATA_DIR=$PWD/data
+WORKER_KEY_PATH=$PWD/worker.key
+WORKER_UID=$(id -u)
+WORKER_GID=$(id -g)
+EOF
+docker compose --env-file worker.env -f compose.worker.yml up -d
+docker compose --env-file worker.env -f compose.worker.yml logs -f worker
+```
+
+The `-vllm` image runs every engine; the plain one, without the suffix, is smaller and runs only the engines without a
+local Qwen model. The engines whose name contains `openai` also need an OpenRouter key on the worker, see
+[Prepare the deployment](Deploying-the-worker#prepare-the-deployment). More workers are more such directories, each
+with a key of its own.
+
+## Trying it out
+
+Clients get `user` keys, made the same way:
+
+```bash
+curl -s -X POST "$API/v1/admin/keys" -H "X-API-Key: $ADMIN_KEY" -H "Content-Type: application/json" \
+     -d '{"label": "test-client", "role": "user"}' | jq -r .data.secret
+```
+
+With such a key, send a small batch as [[Running jobs through DocAPI]] describes. The worker's log shows it being
+processed, and the job ends `done` with its result ready to download.
+
+## Pages of this guide
+
+- [[Deploying DocAPI]]: all settings of the service, HTTPS, the job timeout, upgrades and the texts of its `/docs` page.
+- [[DocAPI administration]]: managing keys, engines and jobs through the API.
+- [[Engines and models]]: the engine registry, the released engines and the models they run.
+- [[Deploying the worker]]: host requirements, worker settings, vision-language models, updates and rollback.
+- [[Worker releases]]: the two worker images and how a release is made.
+- [[Installing MetaKat]]: the Python installation, also for running MetaKat without DocAPI and for development.
+- [[Configuration reference]]: the pipeline configuration an engine consists of.

@@ -10,55 +10,13 @@ them.
 
 ## Docker Compose
 
-Create a directory for the deployment with a `compose.yml`:
+The `compose.yml` in [Starting DocAPI](Deployment-guide#starting-docapi) is the reference setup cut down to what a
+MetaKat service needs. `/srv/docapi/data` receives everything DocAPI stores: uploaded images, ALTO and metadata files,
+results, artifacts, engine packages and the server log (`logs/server.log`, rotated daily). Size it for the batches you
+expect, and choose the host paths to suit your machine.
 
-```yaml
-services:
-  doc-api:
-    image: ghcr.io/dcgm/doc-api:v1.5.0
-    ports:
-      - "9999:9999"
-    volumes:
-      - /srv/docapi/data:/app/doc_api_data
-    env_file:
-      - .env
-    environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    networks: [ doc_api_network ]
-
-  db:
-    image: postgres:16
-    volumes:
-      - /srv/docapi/db:/var/lib/postgresql/data/
-    env_file:
-      - .env
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -q -d ${POSTGRES_DB:-postgres} -U ${POSTGRES_USER:-postgres}"]
-      timeout: 45s
-      interval: 5s
-      retries: 20
-    shm_size: 1g
-    restart: unless-stopped
-    networks: [ doc_api_network ]
-
-networks:
-  doc_api_network: {}
-```
-
-`/srv/docapi/data` receives everything DocAPI stores: uploaded images, ALTO and metadata files, results, artifacts,
-engine packages and the server log (`logs/server.log`, rotated daily). Size it for the batches you expect, and choose
-the host paths to suit your machine.
-
-Compose fills the `${POSTGRES_*}` values from `.env`, and builds the server's `DATABASE_URL` from them, pointing at the
-`db` service.
+Compose fills `${POSTGRES_PASSWORD}` from `.env` and builds the server's `DATABASE_URL` from it, pointing at the `db`
+service; the reference file also takes the database name and user from `POSTGRES_DB` and `POSTGRES_USER`.
 
 The reference `compose.yml` adds two optional pieces:
 
@@ -69,19 +27,16 @@ The reference `compose.yml` adds two optional pieces:
 
 ## The `.env` file
 
-All settings live in one `.env` beside `compose.yml`, which all services read. Build it from the three example files of
-the DocAPI repository:
-
-```bash
-cat .env_example .env_docs_example .env_docker_example > .env
-```
+All settings live in one `.env` beside `compose.yml`. [Starting DocAPI](Deployment-guide#starting-docapi) writes only
+the values that must be set, as every other setting has a default. The DocAPI repository has three example files, which
+joined, `cat .env_example .env_docs_example .env_docker_example > .env`, give a complete `.env`:
 
 - `.env_example` lists every server setting with its default.
 - `.env_docs_example` holds the texts and examples of the `/docs` page. Leave it out to keep DocAPI's generic texts, or
   use [the MetaKat texts](#documentation-texts-for-metakat) instead.
 - `.env_docker_example` holds the `POSTGRES_*` settings, which only Compose reads.
 
-Change at least these values:
+The settings a service sets first, of which the quick start sets the first five, are:
 
 | Variable | Set it to |
 |---|---|
@@ -94,13 +49,6 @@ Change at least these values:
 | `SERVER_NAME`, `CONTACT_TO_GET_NEW_KEY` | Your service name and a contact; both are returned to clients whose key is rejected. |
 | `JOB_TIMEOUT_SECONDS` | Longer than your longest batch takes to process, or 0; see [Job timeout](#job-timeout). |
 
-One way to generate a key and a secret:
-
-```bash
-echo "metakat.$(openssl rand -hex 4).$(openssl rand -hex 20)"   # ADMIN_KEY
-openssl rand -hex 32                                           # HMAC_SECRET
-```
-
 At startup DocAPI creates a key with the label `admin` from `ADMIN_KEY`, or updates the stored one when `ADMIN_KEY` has
 changed, so changing the variable and restarting is also how the administrator key is replaced. All other keys are
 created through the API, see [[DocAPI administration]].
@@ -110,20 +58,9 @@ its test suite and reloads on code changes.
 
 ## Starting and checking
 
-```bash
-docker compose up -d
-docker compose logs -f doc-api
-```
-
 On the first start DocAPI creates the database and its schema. An invalid setting, such as an unknown mail security
-mode or a setting renamed in a newer version, stops it with an error in the log. Then check that the service answers
-and accepts the administrator key:
-
-```bash
-curl -H "X-API-Key: $ADMIN_KEY" https://metakat.example.org/v1/me
-```
-
-The interactive API documentation is at `/docs`, e.g. <https://metakat.example.org/docs>.
+mode or a setting renamed in a newer version, stops it with an error in `docker compose logs doc-api`. The interactive
+API documentation is at `/docs`, e.g. <https://metakat.example.org/docs>.
 
 ## Job timeout
 
