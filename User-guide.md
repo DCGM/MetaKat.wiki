@@ -23,11 +23,12 @@ address when you request the key, or ask them to add it later (see
 A job is created, filled with files, processed, and its result downloaded:
 
 ```mermaid
+%%{init: {"flowchart": {"rankSpacing": 30, "padding": 12}}}%%
 flowchart LR
-    A[Create a job:<br/>list of images] --> B[Upload images,<br/>ALTO files,<br/>optional metadata]
-    B --> C[Job is queued<br/>automatically]
-    C --> D[Poll the job state]
-    D --> E[Download result.zip:<br/>MetaKat JSON + MODS]
+    A[Create a job:<br/>list of images] --> B[Upload images,<br/>ALTO, metadata]
+    B --> C[Queued<br/>automatically]
+    C --> D[Poll the<br/>job state]
+    D --> E[Download<br/>result.zip]
 ```
 
 1. **Create a job** with the list of page images of one batch, in order, and optionally the [engine](#engines) to run.
