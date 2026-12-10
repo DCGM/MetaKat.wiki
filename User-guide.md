@@ -75,16 +75,16 @@ engines process everything on MetaKat's own servers. The models of every engine 
 Which of them a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines
 available to you, with their descriptions.
 
-## Pages of this guide
-
-- [[Preparing input]]: what a batch is, image and ALTO requirements, and the optional metadata file.
-- [[Running jobs through DocAPI]]: the requests step by step, job states, the responses you are likely to meet, and a
-  ready-made command-line client.
-- [[Output formats]]: the result archive, hierarchy, field-by-field JSON/MODS mappings and JSON examples.
-
 ## Current limitations
 
 - Every page needs an ALTO file; MetaKat does not run OCR itself.
 - A batch holds one kind of document: books, the parts of one multipart work, or one periodical. Do not mix them.
 - Known values can be supplied for page numbers, page types, and titles, volumes and issues (see [[Preparing input]]);
   supplied chapters and articles are not taken into account yet.
+
+## Pages of this guide
+
+- [[Preparing input]]: what a batch is, image and ALTO requirements, and the optional metadata file.
+- [[Running jobs through DocAPI]]: the requests step by step, job states, the responses you are likely to meet, and a
+  ready-made command-line client.
+- [[Output formats]]: the result archive, hierarchy, field-by-field JSON/MODS mappings and JSON examples.
