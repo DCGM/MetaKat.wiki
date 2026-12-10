@@ -14,8 +14,6 @@ MetaKat returns its result as a ZIP archive of two parts:
 - [Reading MODS with the JSON hierarchy](#reading-mods-with-the-json-hierarchy)
   - [MODS export rules](#mods-export-rules)
   - [MetaKat provenance](#metakat-provenance)
-  - [Small MODS/provenance example](#small-modsprovenance-example)
-  - [Provenance versioning and availability](#provenance-versioning-and-availability)
 - [How JSON stores values](#how-json-stores-values)
   - [Page-number notation](#page-number-notation)
   - [JSON groups](#json-groups)
@@ -284,20 +282,13 @@ boundary are separate facts. A title page need not begin a new document, and a d
 
 ## Reading MODS with the JSON hierarchy
 
-Each MODS file describes **one element**. The hierarchy is in **`metakat.json`**, through each element's `id`,
-`type` and `parent_id`; the MODS records do not contain links to their parent records. The filename `mods/<id>.xml`
-and the record's `identifier[@type="uuid"]` use the same element ID as JSON.
-
-A supported way to consume the result is therefore:
-
-1. Read `elements[]` from JSON and reconstruct the hierarchy using `parent_id`.
-2. For each element, open `mods/<id>.xml` and read its metadata using standard MODS tools.
-3. Use the MODS provenance extension when confidence or evidence is needed.
-
-This lets an integration use **JSON for the hierarchy and MODS for the descriptive metadata**. JSON also retains
-information with no MODS equivalent, such as `startsDocument`, unparsed TOC page references and processing reports; read
-those JSON fields too when needed. Page records remain children of their document; chapter/article ranges say
-which pages belong to an internal part.
+Each MODS file describes one element. The hierarchy is in `metakat.json`, through each element's `id`, `type` and
+`parent_id`; the MODS records do not contain links to their parent records. The filename `mods/<id>.xml` and the
+record's `identifier[@type="uuid"]` use the same element ID as JSON. An integration therefore rebuilds the hierarchy
+from `elements[]` and `parent_id`, opens `mods/<id>.xml` for each element with standard MODS tools, and reads the
+provenance extension only when it needs confidence or evidence. JSON also retains information with no MODS
+equivalent, such as `startsDocument`, unparsed TOC page references and processing reports. Page records remain
+children of their document; chapter/article ranges say which pages belong to an internal part.
 
 ### MODS export rules
 
@@ -309,17 +300,17 @@ only when grouped with its start, and all page-range extents use `unit="pages"`.
 
 Three export details matter when comparing JSON with MODS:
 
-- **Opening-page and TOC titles:** a chapter/article's opening-page title is primary (`titleInfo` without `type`).
+- Opening-page and TOC titles: a chapter/article's opening-page title is primary (`titleInfo` without `type`).
   Its TOC title is also written in ordinary MODS, in a separate `titleInfo type="alternative"`, together with its
   associated TOC subtitle and part number. Each reading has its own provenance assertions and evidence. If no
   opening-page title exists, the TOC title is primary. Parallel-language titles retain `type="translated"`.
   This follows the [clarification in issue #10](https://github.com/DCGM/MetaKat/issues/10#issuecomment-6039699177).
   Other repeated fields keep their existing selection: opening-page agents take precedence by role, and a
   same-language TOC synopsis backs the opening-page abstract in provenance. JSON retains both readings.
-- **Publisher/printer statements:** when a phrase such as “nákladem vlastním” and the resolved name share a group,
+- Publisher/printer statements: when a phrase such as “nákladem vlastním” and the resolved name share a group,
   MODS writes the phrase as the publication/manufacture agent's name. The resolved name goes into a `note` beginning
   `Skutečný nakladatel:` or `Skutečný tiskař:`. Without a phrase, the name itself is exported as the agent.
-- **Names and classifications:** name roles use `role/roleTerm` with `type="code"` and `authority="marcrelator"`.
+- Names and classifications: name roles use `role/roleTerm` with `type="code"` and `authority="marcrelator"`.
   Main names can carry `name@type`, but the current series-editor export omits it. A parallel title uses
   `titleInfo@type="translated"`; a known language uses `lang` on supported containers.
 
@@ -348,11 +339,11 @@ Records with exported readings or classifications include:
 
 Here `mods` is `http://www.loc.gov/mods/v3`, and `mkp` is MetaKat's namespace
 `https://github.com/DCGM/MetaKat/ns/provenance/1.0`. Prefixes can vary; use the namespace URI to identify elements.
-The extension records **what was read, how confident the producer was, where the evidence is, and which software
-and engine produced it**. It is MetaKat's own format, organised around assertions and events; it is not a PREMIS
+The extension records what was read, how confident the producer was, where the evidence is, and which software
+and engine produced it. It is MetaKat's own format, organised around assertions and events; it is not a PREMIS
 record. Ordinary MODS readers can ignore the extension.
 
-**An `assertion` identifies the MODS value:**
+An `assertion` identifies the MODS value:
 
 - `target`: `#` followed by the `ID` of the MODS container holding the value.
 - `property`: the MODS property holding that value, such as `title`, `namePart`, or the `type` attribute of a genre.
@@ -361,11 +352,11 @@ record. Ordinary MODS readers can ignore the extension.
 
 An assertion can hold several `event` readings, for example an opening-page abstract and its same-language TOC
 reading. Primary and alternative titles instead have separate assertions targeting their own MODS containers. An internal
-part's `dateIssued` has no ordinary MODS destination: its assertion has **no `target`** and retains the date only
+part's `dateIssued` has no ordinary MODS destination: its assertion has no `target` and retains the date only
 in provenance. The extension does not automatically preserve every JSON field: values marked “JSON only” in the
 tables remain in JSON unless the table explicitly says provenance-only.
 
-**Each `event` describes one reading or classification:**
+Each `event` describes one reading or classification:
 
 - `id`: the extracted value's JSON UUID, or a generated identifier combining record ID, field and label for a
   classification. `selectedEvent` refers to this identifier.
@@ -387,18 +378,14 @@ tables remain in JSON unless the table explicitly says provenance-only.
   Any other source is one entry with its role: `catalogue`, with `identifier` naming the record the value was imported
   from (for ProArc, its `pid`), or `annotator`. A value with no known source has no `source`.
 
-**Supplied values.** Where a field has values marked `annotated`, such as those imported from a catalogue, only those
-are written to the ordinary MODS elements. What MetaKat read for the field stays in provenance, as further events of
-the assertion of the first annotated value.
-
-The current exporter writes the outcome and sources, but **does not write `eventDateTime`**: the value model has no
-reading timestamp. A MODS `recordCreationDate` is the record's export time, not the time the value was read.
-
-### Small MODS/provenance example
+Where a field has values marked `annotated`, such as those imported from a catalogue, only those are written to the
+ordinary MODS elements. What MetaKat read for the field stays in provenance, as further events of the assertion of
+the first annotated value. The exporter writes the outcome and sources but not `eventDateTime`, as the value model
+has no reading timestamp; a MODS `recordCreationDate` is the record's export time, not the time the value was read.
 
 This shortened record describes a title read on a page. `selectedEvent` identifies the reading used in
 `titleInfo/title`; the extension supplies its confidence, image region, ALTO block and software/engine identities.
-Other MODS fields are omitted here.
+Other MODS fields are omitted here:
 
 ```xml
 <mods:mods xmlns:mods="http://www.loc.gov/mods/v3"
@@ -434,11 +421,9 @@ The page in `evidence@page` matches a JSON page `id`; `TB_3` identifies a block 
 selected title, follow the assertion's `target` to `TITLE_INFO_1` and its `property="title"`, `index="1"` to the first
 `mods:title` there. Other readings, if present, are additional events in this same assertion.
 
-### Provenance versioning and availability
-
 The namespace identifies the major format version. A breaking change requires a new namespace; additive changes
 keep the namespace and increment `provenance@version`, so readers should tolerate unknown optional additions.
-The current namespace is **1.0** and the wrapper version **1.1**; 1.1 added the `import` and `annotate` actions, the
+The current namespace is 1.0 and the wrapper version 1.1; 1.1 added the `import` and `annotate` actions, the
 `catalogue` and `annotator` roles, `identifier` on a source, and leaving out `confidence`. The example's
 application/engine versions identify software, not the provenance format. The application version is the release of
 the worker image that ran, such as `1.0.0`, or `local` for any other run.
