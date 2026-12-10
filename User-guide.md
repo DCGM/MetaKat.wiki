@@ -22,6 +22,7 @@ address when you request the key, or ask them to add it later (see
 
 A job is created, filled with files, processed, and its result downloaded:
 
+<!-- pdf:place b -->
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 30, "padding": 12}}}%%
 flowchart LR
@@ -31,11 +32,13 @@ flowchart LR
     D --> E[Download<br/>result.zip]
 ```
 
-1. **Create a job** with the list of page images of one batch, in order, and optionally the [engine](#engines) to run.
-2. **Upload** every image, its ALTO file, and optionally one metadata file (ProArc record, known values). The job is
-   queued as soon as the last required file arrives; there is no separate start request.
-3. **Poll** the job until it is `done`.
-4. **Download** the result: a ZIP archive with the MetaKat JSON and the MODS records.
+1. **Create a job**, optionally naming the [engine](#engines) to run.
+2. **Upload images, ALTO, metadata**: every page image, its ALTO file, and optionally one metadata file (ProArc
+   record, known values).
+3. **Queued automatically**: the job is queued as soon as the last required file arrives; there is no separate start
+   request.
+4. **Poll the job state** until it is `done`.
+5. **Download result.zip**: a ZIP archive with the MetaKat JSON and the MODS records.
 
 ## Engines
 
