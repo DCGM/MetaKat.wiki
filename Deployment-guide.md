@@ -69,10 +69,11 @@ curl -H "X-API-Key: $ADMIN_KEY" "$API/v1/me"
 
 The engines are built from the engine registry in the MetaKat repository, which downloads their models from Hugging
 Face and uploads each engine to DocAPI. Run it on any machine with Python 3.12 that reaches the service, from the
-release your workers will run (`vX.Y.Z`, see [[Worker releases]]):
+release your workers will run. The examples use `v1.2.0`; take the newest release from [[Worker releases]] and the
+same one for the worker image below:
 
 ```bash
-git clone --branch vX.Y.Z https://github.com/DCGM/MetaKat.git && cd MetaKat
+git clone --branch v1.2.0 https://github.com/DCGM/MetaKat.git && cd MetaKat
 python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[registry]"
 DOCAPI_API_KEY=$ADMIN_KEY python -m metakat.engine_registry build --upload --activate --cleanup \
     --output-dir /tmp/metakat-engines --docapi-url "$API" \
@@ -115,7 +116,7 @@ directory, and start the worker:
 cp MetaKat/metakat/worker/docapi/docker/compose.worker.yml .
 mkdir -p data
 cat > worker.env <<EOF
-WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:vX.Y.Z
+WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:v1.2.0
 API_URL=https://metakat.example.org
 WORKER_DATA_DIR=$PWD/data
 WORKER_KEY_PATH=$PWD/worker.key
@@ -126,7 +127,7 @@ docker compose --env-file worker.env -f compose.worker.yml up -d
 docker compose --env-file worker.env -f compose.worker.yml logs -f worker
 ```
 
-The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `vX.Y.Z-vllm`,
+The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `v1.2.0-vllm`,
 which is about 9 GB larger. More workers are more such directories, each with a key of its own.
 
 ## Trying it out
