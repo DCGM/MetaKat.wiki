@@ -87,7 +87,7 @@ One multipart monograph is its `title` followed by its volumes:
 }
 ```
 
-One periodical is its `title`, its volumes, each followed by its issues, `unit`:
+One periodical is its `title`, then each of its volumes followed by its issues, `unit`; here two volumes, 2020 and 2021:
 
 ```json
 {
@@ -100,7 +100,11 @@ One periodical is its `title`, its volumes, each followed by its issues, `unit`:
     {"pid": "uuid:40e9d84c-b1a5-4f69-b88d-6fd2bb00ab5d", "model": "unit",
      "metadata": "MODS XML metadata for issue 1/2020"},
     {"pid": "uuid:fb1a2b5c-9c12-4c6a-98a7-9eacb775f0f2", "model": "unit",
-     "metadata": "MODS XML metadata for issue 2/2020"}
+     "metadata": "MODS XML metadata for issue 2/2020"},
+    {"pid": "uuid:fd23192b-14fd-4e8b-91bd-89e2490f2f96", "model": "volume",
+     "metadata": "MODS XML metadata for volume 2 (2021)"},
+    {"pid": "uuid:985659fd-9a7a-4c42-947d-2b931cb98989", "model": "unit",
+     "metadata": "MODS XML metadata for issue 1/2021"}
   ]
 }
 ```
