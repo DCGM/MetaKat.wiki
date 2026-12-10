@@ -100,8 +100,9 @@ the names for every engine:
 
 ## Starting a worker
 
-The worker machine needs Linux, an NVIDIA GPU and Docker with the NVIDIA Container Toolkit, see
-[Host requirements](Deploying-the-worker#host-requirements). Each worker has a `worker` key of its own:
+The worker machine needs Linux, an NVIDIA GPU and Docker with the NVIDIA Container Toolkit set up for CDI devices:
+`nvidia-ctk cdi list` must show `nvidia.com/gpu=0`, see [Host requirements](Deploying-the-worker#host-requirements).
+Each worker has a `worker` key of its own:
 
 ```bash
 curl -s -X POST "$API/v1/admin/keys" -H "X-API-Key: $ADMIN_KEY" -H "Content-Type: application/json" \
@@ -109,11 +110,12 @@ curl -s -X POST "$API/v1/admin/keys" -H "X-API-Key: $ADMIN_KEY" -H "Content-Type
 chmod 600 worker.key
 ```
 
-On the worker machine, put the key, `compose.worker.yml` from the MetaKat checkout and a `worker.env` into one
-directory, and start the worker:
+On the worker machine, put the key, `compose.worker.yml` of the release and a `worker.env` into one directory, and
+start the worker:
 
 ```bash
-cp MetaKat/metakat/worker/docapi/docker/compose.worker.yml .
+RELEASE=https://raw.githubusercontent.com/DCGM/MetaKat/v1.2.0
+curl -fLO $RELEASE/metakat/worker/docapi/docker/compose.worker.yml
 mkdir -p data
 cat > worker.env <<EOF
 WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:v1.2.0
@@ -127,7 +129,7 @@ docker compose --env-file worker.env -f compose.worker.yml up -d
 docker compose --env-file worker.env -f compose.worker.yml logs -f worker
 ```
 
-The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `v1.2.0-vllm`,
+The worker keeps its jobs, engine packages and logs in `data/` on the host, where you can watch them. The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `v1.2.0-vllm`,
 which is about 9 GB larger. More workers are more such directories, each with a key of its own.
 
 ## Trying it out
