@@ -27,9 +27,14 @@ batch/
 - **What is already known**, if anything: a ProArc record, values a person has checked, or both. MetaKat reads the pages
   either way, and keeps what you supply alongside what it reads.
 
-A batch may hold one document or many, such as a bound year of a journal with all its issues, or several volumes of a
-multipart work: MetaKat finds where each document begins. Keep the pages that belong together in one batch, so that
-MetaKat sees each document from its cover to its last page.
+A batch holds one of:
+
+- one or more single-volume monographs, unrelated to each other;
+- one multipart monograph with its volumes;
+- one periodical with its volumes and issues, such as a bound year of a journal.
+
+MetaKat finds where each document begins. Keep the pages that belong together in one batch, so that MetaKat sees each
+document from its cover to its last page.
 
 ## Images and ALTO
 
@@ -51,9 +56,10 @@ travel with the job in its [metadata file](Running-jobs-through-DocAPI#the-metad
 
 `packageInfo.json` is the ProArc record of the batch, as exported by [ProArc](https://github.com/proarc/proarc): the package
 `type` (`monograph` or `periodical`) and its `objects`, each with its `pid` (`uuid:…`), its `model` and its MODS
-record as an XML string in `metadata` (shortened in the examples, which are those of the API documentation).
+record as an XML string in `metadata` (shortened in the examples, which are those of the API documentation). The record describes the batch, so it
+takes one of the three forms a batch can have.
 
-A single monograph is one `volume`:
+Single-volume monographs are one `volume` each, here one:
 
 ```json
 {
@@ -65,7 +71,7 @@ A single monograph is one `volume`:
 }
 ```
 
-A multipart monograph is its `title` followed by its volumes:
+One multipart monograph is its `title` followed by its volumes:
 
 ```json
 {
@@ -81,7 +87,7 @@ A multipart monograph is its `title` followed by its volumes:
 }
 ```
 
-A periodical is its `title`, its volumes, and their issues, `unit`:
+One periodical is its `title`, its volumes, each followed by its issues, `unit`:
 
 ```json
 {
