@@ -81,29 +81,21 @@ curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/alto" -H "X-API-Key: $KEY" 
 # ... the same for every image ...
 ```
 
-**Upload Metadata JSON** takes the [metadata file](#the-metadata-file) as the JSON body, if the job was created with
-`"meta_json_required": true`:
-
-```bash
-curl -X PUT "$API/v1/jobs/$JOB/files/metadata" -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
-     --data-binary @meta.json
-```
-
-Uploading a file again replaces it, as long as the job is still `new`. When the last required file has arrived, the
-job moves to `queued` by itself.
-
 ### The metadata file
 
-The metadata file carries what the [batch directory](Preparing-input#the-batch-directory) holds beside its pages. It is
-a JSON object with up to three keys, each optional:
+Build the metadata file from the [batch directory](Preparing-input#the-batch-directory): put its `packageInfo.json`,
+the [ProArc record](Preparing-input#proarc-record), under the key `proarc_json`, and its `metakat.json`, the supplied
+[MetaKat JSON](Preparing-input#metakat-json), under `metakat_json`:
 
-| Key | Content |
-|---|---|
-| `proarc_json` | The batch's `packageInfo.json`, its [ProArc record](Preparing-input#proarc-record). |
-| `metakat_json` | The batch's `metakat.json`, its supplied [MetaKat JSON](Preparing-input#metakat-json). |
-| `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
+```bash
+jq -n --slurpfile p batch/packageInfo.json --slurpfile m batch/metakat.json \
+   '{proarc_json: $p[0], metakat_json: $m[0]}' > meta.json
+```
 
-The documentation's first example, *ProArc record: single monograph*, carries only a ProArc record:
+Leave out the key of a file the batch does not have, together with its `--slurpfile`.
+
+For a batch with only the ProArc record of a single monograph, `meta.json` looks like the documentation's first
+example, *ProArc record: single monograph*:
 
 ```json
 {
@@ -119,9 +111,21 @@ The documentation's first example, *ProArc record: single monograph*, carries on
 
 Its other examples show the records of a multipart monograph and of a periodical, and *MetaKat JSON: an annotated
 page and its source*, which supplies the page number and page type of the first image in `metakat_json`, with the
-department that checked them as their source. An absent key and a `null`
-one mean the same: nothing is supplied. Any other key makes the job fail. A file that is a plain ProArc record, with
-none of the three keys, is also accepted and read as `proarc_json`.
+department that checked them as their source. An absent key and a `null` one mean the same: nothing is supplied. A
+third key, `engine_config_override`, changes the engine's configuration for this job; it is meant for operators testing
+engine options, so leave it out unless you were told which option to change. Any other key makes the job fail. A file
+that is a plain ProArc record, with none of the three keys, is also accepted and read as `proarc_json`.
+
+**Upload Metadata JSON** then takes `meta.json` as the JSON body, if the job was created with
+`"meta_json_required": true`:
+
+```bash
+curl -X PUT "$API/v1/jobs/$JOB/files/metadata" -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     --data-binary @meta.json
+```
+
+Uploading a file again replaces it, as long as the job is still `new`. When the last required file has arrived, the
+job moves to `queued` by itself.
 
 ## Wait for the result
 
