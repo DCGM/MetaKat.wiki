@@ -39,6 +39,7 @@ MetaKat's own format before any engine runs. It is read in two steps:
    [MODS export](Exporters#mods-records). The element's `id` is the object's `pid`, and every value is `annotated`,
    without a confidence, with the catalogue as its [source](Exporters#sources-and-provenance).
 
+<!-- pdf:caption ProArc object types and the MetaKat elements they become -->
 | `type` | `model` | Element | Hierarchy |
 |---|---|---|---|
 | `monograph` | `volume`, no `title` in the package | volume | `monograph` |
@@ -59,6 +60,7 @@ subjects, locations and most notes are not read.
 
 Reading is best effort and never stops a batch:
 
+<!-- pdf:caption What happens to ProArc input MetaKat cannot use -->
 | Input | Outcome |
 |---|---|
 | The package is not a `monograph` or `periodical` package with a list of objects | The package is left out. |
