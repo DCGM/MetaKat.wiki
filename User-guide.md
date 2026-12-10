@@ -3,6 +3,24 @@ batches by hand, or a developer connecting MetaKat to another product. It treats
 how to send it, and what comes out are described here; how MetaKat arrives at its results is in the technical
 description.
 
+## Workflow at a glance
+
+A job is created, filled with files, processed, and its result downloaded:
+
+```mermaid
+flowchart LR
+    A[Create a job:<br/>list of images] --> B[Upload images,<br/>ALTO files,<br/>optional metadata]
+    B --> C[Job is queued<br/>automatically]
+    C --> D[Poll the job state]
+    D --> E[Download result.zip:<br/>MetaKat JSON + MODS]
+```
+
+1. **Create a job** with the list of page images of one batch, in order, and optionally the [engine](#engines) to run.
+2. **Upload** every image, its ALTO file, and optionally one metadata file (ProArc record, known values). The job is
+   queued as soon as the last required file arrives; there is no separate start request.
+3. **Poll** the job until it is `done`.
+4. **Download** the result: a ZIP archive with the MetaKat JSON and the MODS records.
+
 ## The service
 
 MetaKat runs as a web service, **MetaKatAPI**, an HTTP API built on [DocAPI](https://github.com/DCGM/DocAPI). One
@@ -38,22 +56,6 @@ engines process everything on MetaKat's own servers.
 
 Which of them a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines
 available to you, with their descriptions.
-
-## Workflow at a glance
-
-```mermaid
-flowchart LR
-    A[Create a job:<br/>list of images] --> B[Upload images,<br/>ALTO files,<br/>optional metadata]
-    B --> C[Job is queued<br/>automatically]
-    C --> D[Poll the job state]
-    D --> E[Download result.zip:<br/>MetaKat JSON + MODS]
-```
-
-1. **Create a job** with the list of page images of one batch, in order.
-2. **Upload** every image, its ALTO file, and optionally one metadata file (ProArc record, known values). The job is
-   queued as soon as the last required file arrives; there is no separate start request.
-3. **Poll** the job until it is `done`.
-4. **Download** the result: a ZIP archive with the MetaKat JSON and the MODS records.
 
 ## Pages of this guide
 
