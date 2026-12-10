@@ -100,7 +100,7 @@ a JSON object with up to three keys, each optional:
 | Key | Content |
 |---|---|
 | `proarc_json` | The batch's `packageInfo.json`, its [ProArc record](Preparing-input#proarc-record). |
-| `metakat_json` | The batch's `metakat.json`, its [known values](Preparing-input#known-values). |
+| `metakat_json` | The batch's `metakat.json`, its supplied [MetaKat JSON](Preparing-input#metakat-json). |
 | `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
 
 The documentation's first example, *ProArc record: single monograph*, carries only a ProArc record:

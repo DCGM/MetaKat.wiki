@@ -16,15 +16,15 @@ batch/
 ├── ...
 ├── 0412.jpg
 ├── 0412.xml
-├── packageInfo.json    optional: the ProArc catalogue record of the batch
-└── metakat.json        optional: values already known, such as checked page numbers
+├── packageInfo.json    optional supplied metadata: the ProArc record of the batch
+└── metakat.json        optional supplied metadata: a MetaKat JSON, e.g. annotated page numbers
 ```
 
 - **One image per page.** Name the images so that they sort in the reading order of the scan, as the numbers above
   do; MetaKat processes the pages in that order.
 - **One ALTO file per image**, under the image's name with `.xml`. MetaKat reads the text from it and does not run OCR.
   The images and ALTO files may also be kept apart, in `images/` and `alto/`.
-- **What is already known**, if anything: a ProArc record, values a person has checked, or both. MetaKat reads the pages
+- **Supplied metadata**, optional: the ProArc record of the batch, a MetaKat JSON with annotated values, or both. MetaKat reads the pages
   either way, and keeps what you supply alongside what it reads.
 
 A batch holds one of:
@@ -47,10 +47,10 @@ regions it detects on the image over the words of the ALTO, and it does not yet 
 ([MetaKat#48](https://github.com/DCGM/MetaKat/issues/48)): it only records a warning in the worker's log, and the
 regions then cover the wrong words, so page numbers, metadata and TOC entries are missed or read wrong.
 
-## What is already known (optional)
+## Supplied metadata (optional)
 
-MetaKat can start from a catalogue record, `packageInfo.json`, and from values already known, `metakat.json`. They
-travel with the job in its [metadata file](Running-jobs-through-DocAPI#the-metadata-file).
+Supplied metadata is what MetaKat starts from instead of the pages alone: a ProArc record, `packageInfo.json`, and a
+MetaKat JSON, `metakat.json`. Both travel with the job in its [metadata file](Running-jobs-through-DocAPI#the-metadata-file).
 
 ### ProArc record
 
@@ -124,10 +124,10 @@ record had been supplied, and the problem appears only in the worker's log. In p
 - Every `pid` must carry a valid UUID and appear once; otherwise the whole record is ignored.
 - An object whose MODS cannot be parsed keeps its place in the hierarchy but contributes no catalog values.
 
-### Known values
+### MetaKat JSON
 
-`metakat.json` holds values that are already known, typically checked by a person, in the format of the
-result (see [[Output formats]]). Its pages are matched to the images of the batch through
+`metakat.json` is a MetaKat JSON in the format of the result, holding values supplied from outside, typically
+annotated by a person (see [[Output formats]]). Its pages are matched to the images of the batch through
 `page_to_image_mapping`, which maps a page's `id` to its image name; each supplied page must carry the `batch_index` of
 its image in the batch order. Images without a supplied page get a new one.
 
