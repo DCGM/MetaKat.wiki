@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/README.md (DocAPI worker, Reading ProArc input) @ 377fe1b -->
+<!-- summarizes: metakat/README.md (DocAPI worker, Reading ProArc input) @ 8958b86 -->
 
 Besides the page images and their ALTO, a batch can come with metadata to start from: a MetaKat JSON with known
 values, a ProArc catalog record, or both. How users supply them is described in
@@ -30,25 +30,41 @@ local model.
 
 ## Reading ProArc input
 
-A ProArc record, from the worker's metadata file or from `--proarc-json`, is read by one parser,
-`parse_proarc_json`. It derives each catalog object's identity from its `pid` and parses the object's MODS into
-catalog fields such as titles, part numbers, names by role, publishers, places, dates and series.
+A ProArc package (`packageInfo.json`), from the worker's metadata file or from `--proarc-json`, is read into
+MetaKat's own format before any engine runs. It is read in two steps:
+
+1. The package is turned into MODS records (`metakat/io/mods/inputs/proarc.py`). Each record gets its element type,
+   hierarchy and parent from the package `type`, each object's `model`, and the order of the objects.
+2. Each MODS record is read into a title, volume or issue element (`metakat/io/mods/reader.py`), the reverse of the
+   [MODS export](Exporters#mods-records). The element's `id` is the object's `pid`, and every value is `annotated`,
+   without a confidence, with the catalogue as its [source](Exporters#sources-and-provenance).
+
+| `type` | `model` | Element | Hierarchy |
+|---|---|---|---|
+| `monograph` | `volume`, no `title` in the package | volume | `monograph` |
+| `monograph` | `title` | title | `multipart` |
+| `monograph` | `volume`, under a `title` | volume | `multipart` |
+| `periodical` | `title` | title | `periodical` |
+| `periodical` | `volume` | volume | `periodical` |
+| `periodical` | `unit` (an issue) | issue | - |
+
+The objects are taken to be in the order of the scan, and each goes under the nearest object before it one level up.
+A level that is supplied is taken to be complete. The [bibliographic stage](Bibliographic-processing#supplied-structure)
+keeps these elements and cuts the scan to fit them.
+
+Reading MODS keeps what a catalogue record means rather than how it is written: both MODS publisher forms are read,
+personal names are read as "Family, Given", `nonSort` is put back in front of the title, trailing ISBD punctuation is
+removed, and placeholders such as `[s.n.]` are skipped so that they do not outrank what MetaKat reads. Classification,
+subjects, locations and most notes are not read.
 
 Reading is best effort and never stops a batch:
 
 | Input | Outcome |
 |---|---|
-| An object's `pid` holds no valid UUID | The whole record is discarded, because a hierarchy with one object missing would be misleading. |
-| The record is not a valid ProArc document, or has no objects | The record is discarded. |
-| One object's MODS cannot be parsed | That object is kept with its identity but without catalog fields. |
+| The package is not a `monograph` or `periodical` package with a list of objects | The package is left out. |
+| A `pid` holds no valid UUID, or is listed twice | The package is left out. |
+| A `model` the package type does not have, such as ProArc's own `periodicalitem` | The package is left out. |
+| One object's MODS cannot be parsed | Its element is kept with its identity and no values. |
+| The MetaKat JSON already has an element with the same id | The MetaKat JSON's element is kept. |
 
-In every case processing continues, at worst without ProArc support. The record is currently used only by the
-[bibliographic stage](Bibliographic-processing#using-a-proarc-record), to choose between title-page readings of a
-single volume.
-
-The parser can also be run on its own, to check what MetaKat reads from a ProArc package:
-
-```bash
-python -m metakat.io_parsers.parser_proarc_json \
-  --package-info-file /data/packageInfo.json --output-file /data/proarc.json
-```
+A package that is left out is reported in the worker's log, and the batch runs as if none had been supplied.

@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/io_exporters/README.md, metakat/README.md (Interactive PDF metadata) @ 377fe1b -->
+<!-- summarizes: metakat/io/mods/README.md, metakat/README.md (Sources, Interactive PDF metadata) @ 8958b86 -->
 
 MetaKat's result is a `MetakatIO`, written as MetaKat JSON. Two exporters turn it into other forms:
 
@@ -7,18 +7,18 @@ MetaKat's result is a `MetakatIO`, written as MetaKat JSON. Two exporters turn i
 
 What the outputs contain is described for users in [Output formats](Output-formats). This page describes how they
 are produced. The full rules are in the
-[MODS export README](https://github.com/DCGM/MetaKat/blob/main/metakat/io_exporters/README.md) and the
+[MODS README](https://github.com/DCGM/MetaKat/blob/main/metakat/io/mods/README.md) and the
 [interactive PDF section](https://github.com/DCGM/MetaKat/blob/main/metakat/README.md#interactive-pdf-metadata) of
 the MetaKat README.
 
-## MODS export
+## MODS records
 
 The exporter writes one MODS 3.8 record per title, volume, issue, supplement, chapter, article and page, each to
 `<uuid>.xml`. It runs as part of the pipeline (the worker writes the records to `mods/` beside `metakat.json`), or
 on its own:
 
 ```bash
-python -m metakat.io_exporters.mods_exporter --metakat-json metakat.json --output-dir mods
+python -m metakat.io.mods.writer --metakat-json metakat.json --output-dir mods
 ```
 
 The records follow the NDK metadata profiles (DMF) for monographs and periodicals. Each MetaKat field is written to
@@ -33,15 +33,35 @@ element. The exporter never pairs values on its own. A value that is not in a gr
 `<titleInfo>`. The title from the table of contents is written as an alternative title. When only the TOC title
 exists, it is the primary one.
 
+**Supplied values first.** A value marked `annotated`, such as one imported from a catalogue, is authoritative. Where a
+field has annotated values, only those are written to MODS, and what MetaKat read for the field is kept in
+provenance. A field without an annotated value is written as read.
+
 **Provenance.** Each record carries a MetaKat extension, `<extension type="metakatProvenance">`. For every value
 written, it records:
 
-- the value as read and its confidence;
+- the value and its confidence, when its source gives one;
 - the page it was read on, its region on the page image, and the ALTO blocks, lines and words it came from;
-- the software that produced it: MetaKat and the engine that ran.
+- what the source did (`extract`, `classify`, `import` or `annotate`) and who the source is, see below.
 
-The extension is versioned, so a reader can tell which format it reads. `--no-provenance` writes plain MODS without
-it.
+The extension is versioned, so a reader can tell which format it reads; the current version is 1.1, which added
+imported and annotated values. `--no-provenance` writes plain MODS without it.
+
+## Sources and provenance
+
+Every value can name who produced it, in `source`: an entry of `MetakatIO.sources`. A source is a MetaKat run with the
+engine it ran, a catalogue such as ProArc, with the identifier of the record the value comes from, or a person who set
+or corrected the value. A run gives every value it creates its own source, and values supplied with the batch keep
+theirs, so a value read in an earlier run still names that run. The MODS provenance writes each value's source.
+
+The version of MetaKat in its outputs is the release of the worker image that ran, such as `1.0.0`; any other run,
+such as a local one, reports `local` (see [[Worker releases]]).
+
+## Reading MODS
+
+The same field tables also work in reverse: `metakat/io/mods/reader.py` reads catalogue MODS records into titles,
+volumes and issues, with every value annotated. It is how a ProArc package is read, see
+[Input parsing](Input-parsing#reading-proarc-input).
 
 ## Interactive PDF
 
@@ -49,7 +69,7 @@ The interactive PDF shows the scans with everything MetaKat found drawn over the
 with `--output-metakat-pdf`, by the worker when `STORE_METAKAT_PDF` is set, or afterwards from a finished result:
 
 ```bash
-python -m metakat.tools.create_interactive_pdf \
+python -m metakat.io.pdf.writer \
   --batch-dir /data/batch --metakat-json /data/result/metakat.json --output-metakat-pdf /data/result/metakat.pdf
 ```
 

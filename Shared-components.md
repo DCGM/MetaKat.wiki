@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/common/README.md, metakat/common/vlm/README.md @ 377fe1b -->
+<!-- summarizes: metakat/common/README.md, metakat/common/vlm/README.md @ 8958b86 -->
 
 Several pipeline stages share three components: common data models, a line OCR engine, and a client for
 vision-language models (VLMs). This page describes what they do and how they are configured. Their full
@@ -36,8 +36,9 @@ stage reads each detected number. They use a shared line OCR engine based on exp
 [PERO OCR](https://github.com/DCGM/pero-ocr) models (CTC or Transformer). It takes cropped text lines and returns
 their transcriptions.
 
-The OCR model is not part of each engine. It is published once in DocAPI as an engine named `ocr`, a ZIP with a
-`config.json` and the PERO model (including the CUDA checkpoint and/or `.cpu` variant). The worker fetches the most
+The OCR model is not part of each engine. It is published once in DocAPI as a private engine named `ocr`, built from
+the [engine registry](Engines-and-models#the-shared-ocr): a ZIP with a `config.json` and the PERO model, with both the
+CUDA checkpoint and its `.cpu` variant. The worker fetches the most
 recently uploaded active version, caches it, and chooses the matching checkpoint variant at load time according to
 MetaKat's resolved runtime device. Standalone runs pass the configuration with `--ocr-engine-config`. When no OCR
 model is available, stages fall back to the ALTO text.

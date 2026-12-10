@@ -21,14 +21,23 @@ obtain one for the public service, contact <ikohut@fit.vutbr.cz>. A key sees onl
 ## Engines
 
 An **engine** is a named, versioned configuration of the MetaKat pipeline. A job runs on one engine; when a job names
-none, the default engine is used. The engines available at the time of writing:
+none, the default engine is used. The engines MetaKat ships, at the time of writing all at v1.9.0:
 
-| Engine | Version | What it does |
+| Engine | Use for | What it extracts |
 |---|---|---|
-| `chapter` (default) | v1.6.0 | Page numbers, page types, bibliographic metadata, and chapter extraction and alignment |
-| `monograph` | v1.6.0 | Page numbers, page types and bibliographic metadata, without chapters |
+| `monograph` | Books, standalone or the parts of one multipart work | Page numbers, page types, separate books or parts, bibliographic details |
+| `chapter` | Books | As `monograph`, plus the table of contents linked to the chapter pages |
+| `chapter.vlm` | Books | As `chapter`, with a hierarchical table of contents read by a local fine-tuned VLM |
+| `periodical` | Periodicals | Page numbers, page types, separate issues, bibliographic details of issues, volumes and title |
+| `article.vlm` | Periodicals | As `periodical`, plus articles and reviews from the tables of contents and the article opening pages |
+| `*.openai.gpt-6-luna.medium` | As the engine named before the dot | Bibliographic details, and for `chapter` the table of contents, read by GPT-6 Luna through OpenRouter |
 
-The current list, with descriptions, is returned by `GET /v1/engines`.
+The engines whose name contains `openai` send selected page images and their text to an external AI service. Requests
+use zero data retention; do not send private data unless you have decided that this is sufficient for you. The other
+engines process everything on MetaKat's own servers.
+
+Which of them a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines
+available to you, with their descriptions.
 
 ## Workflow at a glance
 
@@ -56,5 +65,6 @@ flowchart LR
 ## Current limitations
 
 - Every page needs an ALTO file; MetaKat does not run OCR itself.
-- Chapters are extracted for books. Journal articles and reviews are not extracted yet.
-- Only page numbers and page types can be supplied as fixed, already-known values (see [[Preparing input]]).
+- A batch holds one kind of document: books, the parts of one multipart work, or one periodical. Do not mix them.
+- Known values can be supplied for page numbers, page types, and titles, volumes and issues (see [[Preparing input]]);
+  supplied chapters and articles are not taken into account yet.

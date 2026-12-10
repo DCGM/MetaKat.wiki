@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/README.md (overview, Pipeline components, Supplied annotations, Pipeline configuration, Installation, Tests) @ 377fe1b -->
+<!-- summarizes: metakat/README.md (overview, Pipeline components, Supplied annotations, Pipeline configuration, Installation, Tests) @ 8958b86 -->
 
 This section describes how MetaKat works inside: the pipeline, what each stage decides and which engines implement
 it. It is written for developers and for anyone who needs to know why a result came out as it did. How to install,
@@ -73,23 +73,35 @@ an engine by `name`, with the engine's options beside it:
     name: <bind-engine-name>
 ```
 
-Omitting a stage disables it. Giving only one of `core` and `bind` is an error. Configurations can be overridden by a
+Omitting a stage disables it. Anything the pipeline does not support is an error before any page is processed: an
+unknown stage or engine, only one of `core` and `bind`, or a setting the selected engine does not read (each engine
+lists the settings it accepts). Configurations can be overridden by a
 second file and by single assignments. All paths ending in `_path` or `_dir` are resolved centrally, against the
 configuration's directory or, in the worker, against the downloaded engine, which they may not leave. How operators
 write and override configurations is described in the [[Configuration reference]].
 
 The final configuration is logged before processing, with all secrets, such as API keys and passwords, redacted.
 
+The engines MetaKat ships are defined in the [engine registry](Engines-and-models#the-engine-registry), which pins
+every model by its Hugging Face tag and sha256 and builds the engine packages from them.
+
 ## Supplied values
 
-Every value in `MetakatIO` has a `text`, a `confidence` and an `id`, and may be marked `annotated: true`. An annotated
-value was supplied from outside, for example from a catalog or by a person, and must be kept. The page-number and
-page-type stages respect the flag: they keep annotated values and skip their analysis when every page is annotated.
-Other stages do not yet distinguish annotated values.
+Every value in `MetakatIO` has a `text`, a `confidence` and an `id`, may be marked `annotated: true`, and may name
+its `source`. An annotated value was supplied from outside, for example from a catalog or by a person, and must be
+kept. The source says who produced the value: a MetaKat run with its engine, a catalogue with the record the value
+was imported from, or a person (see [Sources and provenance](Exporters#sources-and-provenance)).
 
 ```json
 "pageNumber": { "text": "55 [58]", "confidence": 1.0, "annotated": true }
 ```
+
+- The page-number and page-type stages keep annotated values and skip their analysis when every page is annotated.
+- The bibliographic stage keeps supplied titles, volumes and issues with their identity, and cuts the scan to fit them
+  (see [Supplied structure](Bibliographic-processing#supplied-structure)). A ProArc package is read into such elements
+  before any engine runs (see [[Input parsing]]).
+- The TOC stage does not yet take supplied chapters and articles into account.
+- The MODS export writes a field's annotated values and keeps what MetaKat read for it in provenance.
 
 ## Development
 
@@ -117,6 +129,6 @@ workflow is described in the [MetaKat README](https://github.com/DCGM/MetaKat/bl
 | [[Bibliographic processing]] | Reading title pages and building monographs, multipart works and periodicals. |
 | [[TOC processing]] | Reading the table of contents and locating chapters and articles. |
 | [[Shared components]] | Common models, line OCR and the vision-language model client. |
-| [[Input parsing]] | The worker's metadata file and the reading of ProArc records. |
-| [[Exporters]] | MODS export with provenance, and the interactive PDF. |
+| [[Input parsing]] | The worker's metadata file and the reading of ProArc packages. |
+| [[Exporters]] | MODS export with provenance, value sources, and the interactive PDF. |
 | [[Article title page sampler]] | Collecting article title pages from digital libraries for the datasets. |

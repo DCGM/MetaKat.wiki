@@ -4,83 +4,111 @@ together and which models each part of the pipeline needs. How to register it is
 [DocAPI administration](DocAPI-administration#engines), and what the configuration can contain is in
 [[Configuration reference]].
 
-## The engine package
+## The engine registry
 
-A package is a directory with the configuration at its root and the files of every engine below it, one directory per
-pipeline stage, then per `core` or `bind` engine, then per model, named after the engine and the date of the model:
+Every engine MetaKat ships is defined in the
+[engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md), the `engines/` directory of the
+repository, and its package is built from there with the models published on Hugging Face. Nothing in a package is
+made by hand: an engine version is its entry in the registry, and the models it names at their tags.
 
 ```text
-engine_config.yaml
-engine_config.json
-page_number/core/page_number_core_engine_yolo.2026-02-28/best.pt
-page_type/core/page_type_core_engine_vit.2026-08-05/{config.json, model.safetensors, preprocessor_config.json}
-biblio/core/biblio_core_engine_yolo.2026-12-08/best.pt
-toc/core/toc_core_engine_pipeline/stages/toc_destination_engine_yolo_alto/best.pt
-toc/core/toc_core_engine_pipeline/stages/toc_extraction_engine_yolo_alto/best.pt
+engines/
+  models.yaml                      the models: Hugging Face repo, tag, files and their sha256
+  stages/<stage>/<name>.yaml       one stage's configuration, shared by the engines that use it
+  <engine>/<version>.yaml          one engine version: its description and its stages
+  <engine>/<version>.lock.json     what that version resolves to, written once
 ```
 
-Only the paths in the configuration matter to MetaKat; the layout is a convention that keeps the models of different
-stages and dates apart. Every path in the configuration is relative to the package root:
+A stage configuration refers to model files as `model:<repo name>@<tag>/<path>` rather than by a path; the build
+replaces each reference by the file's place in the package. An engine version picks a stage file for each stage it
+runs, and may override settings of one:
 
 ```yaml
-page_number:
-  core:
-    name: page_number_core_engine_yolo
-    model_path: page_number/core/page_number_core_engine_yolo.2026-02-28/best.pt
-    # ...
-  bind:
-    name: page_number_bind_engine_base
+name: chapter.vlm
+version: v1.9.0
+description: |
+  ...shown to the users, in Czech and English...
+stages:
+  page_number: page_number/metakat-page-number-yolo-v1.0.3
+  page_type: page_type/metakat-page-type-v1.0.4
+  biblio: biblio/metakat-monograph-biblio-yolo-v5.0.0
+  toc: toc/metakat-chapter-toc-qwen-v1.0.0
 ```
 
-The worker unpacks the package into its own directory and resolves the paths against it. A path leading outside the
-package, absolute or through a symbolic link, fails the job.
+**A released version never changes.** The lock file records every file of the version with its sha256, a test checks
+every version against its lock, and another checks its configuration against the pipeline the way a job would. A
+changed model, stage or description is a new version.
 
-The configuration travels to DocAPI as JSON, in the engine's `definition`; `engine_config.yaml` is only the readable
-copy kept with it. Convert and pack from inside the directory, so the files sit at the root of the ZIP:
+### Building and registering an engine
+
+The build needs the `registry` extra (`pip install -e ".[registry]"`). It downloads each model at its tag, checks every
+file's sha256, and writes the package; with `--upload` it also registers the version in DocAPI and uploads its ZIP:
 
 ```bash
-cd monograph-v1.9.0
-python -c 'import json, sys, yaml; json.dump(yaml.safe_load(open("engine_config.yaml")), sys.stdout, indent=2)' \
-    > engine_config.json
-zip -r -n .safetensors:.pt:.bin ../monograph-v1.9.0.zip .
+python -m metakat.engine_registry list
+DOCAPI_API_KEY=... python -m metakat.engine_registry build chapter.vlm --output-dir DIR \
+    --cache-dir HF_CACHE --link --upload --docapi-url https://... --cleanup
 ```
 
-The `-n .safetensors:.pt:.bin` flag stores already-incompressible model weights without wasting time on DEFLATE, which matters for multi-gigabyte local VLM engine packages (`chapter.vlm`, `article.vlm`).
+- An engine named without a version is built at its latest version; `--all` builds the latest version of every engine.
+- A version is created in DocAPI inactive and not default. Activating it, which deactivates the other versions of its
+  name, is the deployment's decision: pass `--activate`, or do it in [DocAPI administration](DocAPI-administration#engines).
+- Pipeline engines are created public, the shared OCR private.
+- A version DocAPI already has is skipped; one it has with a different definition stops the run.
+- Lost connections and server errors are retried; a run that fails part way can simply be run again, and does only
+  what is missing.
 
-Before registering the engine, run it locally on a test batch with the same configuration, see
-[Installing MetaKat](Installing-MetaKat#running-metakat-locally). A configuration error then shows at once rather than
+The management key is read from `DOCAPI_API_KEY` or `--docapi-api-key-file`, never from the command line.
+
+### Adding an engine version
+
+1. Add any new model to `models.yaml`, with its files and their sha256 at the tag on Hugging Face.
+2. Add a stage file for a stage that is new or changed; leave the existing ones as they are.
+3. Add `<engine>/<version>.yaml`.
+4. Run `python -m metakat.engine_registry lock <engine> <version>` and the tests, and commit both files.
+5. Build and upload it as above.
+
+### The package
+
+The build writes the package as a directory with the configuration at its root (`engine_config.json`, and
+`engine_config.yaml` as its readable copy) and the model files below it in `models/<repo name>/`. A model shared by
+several stages is in the package once. With `--zip` it is also packed as the ZIP the workers download, and
+`<engine>.<version>.build.json` records where every file came from.
+
+The worker unpacks the package into its own directory and resolves the paths of the configuration against it. A path
+leading outside the package, absolute or through a symbolic link, fails the job.
+
+To try a configuration before registering it, run it locally on a test batch, see
+[Installing MetaKat](Installing-MetaKat#running-metakat-locally): a configuration error then shows at once rather than
 as a failed job.
 
 ## Models
 
-Each engine reads its model files from the paths in its configuration.
+The trained MetaKat models are published on Hugging Face under [BUT-FIT](https://huggingface.co/BUT-FIT), each version
+under its own tag:
 
-<!-- pdf:skip -->
-- [ ] **TODO:** publish the trained MetaKat models and link each of them in the table below.
-<!-- /pdf:skip -->
-
-| Stage | Engine | Model files |
+| Stage | Engine | Model |
 |---|---|---|
-| Page numbers | `page_number_core_engine_yolo` | A YOLO detector (`.pt`) of printed page numbers. |
-| Page types | `page_type_core_engine_vit` | A Hugging Face ViT image classifier, as a directory (`model_dir`). Classifies each page on its own. |
-| Page types | `page_type_core_engine_context` | The context classifier exported from [classification-with-context](https://github.com/DCGM/classification-with-context) (`checkpoint_path`), and the two encoders it was trained with: the DINOv2 image encoder (`image_checkpoint_path`) and [mmBERT-base](https://huggingface.co/jhu-clsp/mmBERT-base) (`text_model_dir`). |
-| Bibliographic metadata | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical` | A YOLO detector of the bibliographic fields on monograph or periodical title pages. |
-| Bibliographic metadata | `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | A general vision-language model with bundled monograph or periodical prompts, either behind an API or local, see [Vision-language models](#vision-language-models). |
-| TOC (chapters & articles) | `toc_core_engine_pipeline` | Composes `extraction` (`toc_extraction_engine_yolo_alto` YOLO detector, `toc_extraction_engine_vlm_prompts` prompt-based VLM, or `toc_extraction_engine_vlm_windowed` fine-tuned local Qwen3.5 windowed VLM), `destination` (`toc_destination_engine_yolo_alto` YOLO detector for book chapters, or `toc_destination_engine_vlm_article_opening` fine-tuned local Qwen3.5 VLM for article/review openings), and `alignment` (`toc_alignment_engine_fuzzy`, no model). |
+| Page numbers | `page_number_core_engine_yolo` | [metakat-page-number-yolo](https://huggingface.co/BUT-FIT/metakat-page-number-yolo): a YOLO detector of printed page numbers. |
+| Page types | `page_type_core_engine_context` | [metakat-page-type](https://huggingface.co/BUT-FIT/metakat-page-type): the context classifier exported from [classification-with-context](https://github.com/DCGM/classification-with-context), with the DINOv2 image encoder and the mmBERT text encoder it was trained with. |
+| Page types | `page_type_core_engine_vit` | A Hugging Face ViT image classifier (`model_dir`) that classifies each page on its own. No released engine uses it. |
+| Bibliographic metadata | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical` | [metakat-monograph-biblio-yolo](https://huggingface.co/BUT-FIT/metakat-monograph-biblio-yolo), [metakat-periodical-biblio-yolo](https://huggingface.co/BUT-FIT/metakat-periodical-biblio-yolo): YOLO detectors of the fields on monograph or periodical title pages. |
+| Bibliographic metadata | `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | A general vision-language model with bundled prompts, see [Vision-language models](#vision-language-models). |
+| TOC, books | `toc_core_engine_pipeline` with YOLO engines | [metakat-chapter-toc-yolo](https://huggingface.co/BUT-FIT/metakat-chapter-toc-yolo) reads the TOC pages, [metakat-chapter-title-page-yolo](https://huggingface.co/BUT-FIT/metakat-chapter-title-page-yolo) the chapter headings. |
+| TOC, books | `toc_extraction_engine_vlm_windowed` | [metakat-chapter-toc-qwen](https://huggingface.co/BUT-FIT/metakat-chapter-toc-qwen): a fine-tuned local Qwen3.5 model reading book TOCs. |
+| TOC, periodicals | `toc_extraction_engine_vlm_windowed`, `toc_destination_engine_vlm_article_opening` | [metakat-article-toc-qwen](https://huggingface.co/BUT-FIT/metakat-article-toc-qwen) reads article TOCs, [metakat-article-title-page-qwen](https://huggingface.co/BUT-FIT/metakat-article-title-page-qwen) the article and review openings. |
+| Shared OCR | `ocr` | [pero-ocr-eu-cz-print-newspapers](https://huggingface.co/BUT-FIT/pero-ocr-eu-cz-print-newspapers): the PERO OCR model the stages read text lines with, see [Shared components](Shared-components#line-ocr). |
 
-The `bind` engines need no model files.
+The `bind` engines and `toc_alignment_engine_fuzzy` need no model files. The context page-type classifier works only
+with the exact encoders it was trained with; its repository holds all three, and its configuration can check the image
+encoder's sha256 before loading it.
 
-The context page-type classifier works only with the exact encoders it was trained with. mmBERT-base is public; download
-the revision it was trained with into the package:
+### The shared OCR
 
-```bash
-hf download jhu-clsp/mmBERT-base --revision c5955035435e2bf121cde7f3c8863ef52ff35d82 \
-    --local-dir page_type/core/mmbert
-```
-
-The image encoder is a DINOv2 ViT-B/14 with registers exported from LightlyTrain, the one the classifier was trained
-with, and belongs with the trained models; a public DINOv2 checkpoint is not a substitute. Setting its SHA-256 as
-`image_checkpoint_sha256` makes a wrong file rejected before it is loaded.
+The OCR is not part of a pipeline engine. DocAPI serves it to the workers as its own private engine, `ocr`, and a worker
+uses the most recently uploaded active version. It is registered in the registry under the name and tag of its model,
+with the OCR configuration in place of stages, and built and uploaded like any other engine. Its checkpoint comes twice,
+for the GPU and for the CPU, so one package runs on any worker.
 
 ### Vision-language models
 
@@ -90,8 +118,9 @@ with, and belongs with the trained models; a public DINOv2 checkpoint is not a s
   vLLM server. The configuration names the endpoint, the model, e.g. `qwen/qwen3-vl-235b-a22b-instruct`, and in
   `api_key_env` the environment variable holding the key. The key itself stays on the workers, see
   [Deploying the worker](Deploying-the-worker#vision-language-models), and never appears in the engine or the job.
-- **local**: the model's files go into the package like any other model, and the worker serves them with vLLM while the
-  stage runs. The worker machine needs vLLM installed and a GPU that can hold the model.
+- **local**: the model's files go into the package like any other model, configured under `vlm.vllm_server`, and the
+  worker serves them with vLLM while the stage runs. The worker machine needs vLLM installed and a GPU that can hold the
+  model.
 
 ```json
 {
@@ -106,9 +135,22 @@ with, and belongs with the trained models; a public DINOv2 checkpoint is not a s
 
 With an API model, page images leave your infrastructure for the API provider; choose the provider accordingly.
 
-## Choosing the stages
+## The released engines
 
 An engine runs the stages its configuration contains, in the fixed order page numbers, page types, bibliographic
-metadata, TOC; a stage left out is skipped. Engines differing only in their stages or models are therefore separate
-engines — for example `monograph` vs. `chapter` (YOLO TOC) vs. `chapter.vlm` (local fine-tuned TOC VLM), and
-`periodical` vs. `article.vlm` (local fine-tuned article TOC + opening-page VLMs).
+metadata, TOC; a stage left out is skipped. Engines that differ in their stages or models are separate engines. The
+registry defines these, all at v1.9.0:
+
+| Engine | Bibliographic metadata | TOC | External service |
+|---|---|---|---|
+| `monograph` | YOLO, books | - | no |
+| `periodical` | YOLO, periodicals | - | no |
+| `chapter` | YOLO, books | YOLO, book chapters | no |
+| `chapter.vlm` | YOLO, books | local fine-tuned VLM, book chapters | no |
+| `article.vlm` | YOLO, periodicals | local fine-tuned VLMs, articles and reviews | no |
+| `monograph.openai.gpt-6-luna.medium` | GPT-6 Luna via OpenRouter, books | - | yes |
+| `periodical.openai.gpt-6-luna.medium` | GPT-6 Luna via OpenRouter, periodicals | - | yes |
+| `chapter.openai.gpt-6-luna.medium` | GPT-6 Luna via OpenRouter, books | GPT-6 Luna reads the TOC, YOLO the chapter headings | yes |
+
+All of them read page numbers and page types with the models above. The engines marked as using an external service
+send selected page images and their text to it; their descriptions say so to the users.

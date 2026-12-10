@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/biblio/README.md @ 377fe1b -->
+<!-- summarizes: metakat/biblio/README.md @ 8958b86 -->
 
 Bibliographic processing reads the title pages of each document and builds the document hierarchy: the monographs,
 the parts of a multipart monograph and their common title, or the issues of a periodical with their volumes and the
@@ -13,7 +13,7 @@ options are in the [bibliographic README](https://github.com/DCGM/MetaKat/blob/m
 - [Engine: YOLO + ALTO](#engine-yolo--alto)
 - [Engine: vision-language model](#engine-vision-language-model)
 - [Building the hierarchy](#building-the-hierarchy)
-- [Using a ProArc record](#using-a-proarc-record)
+- [Supplied structure](#supplied-structure)
 - [Configuration](#configuration)
 - [Known limitations](#known-limitations)
 
@@ -103,15 +103,26 @@ The page-type stage's boundaries are kept. The only boundaries the binder adds a
 With `multipart_boundaries: binder`, the monograph binder instead decides the parts of a multipart work alone, from
 the title pages it reads.
 
-## Using a ProArc record
+## Supplied structure
 
-When the batch is one document and comes with a ProArc catalog record of exactly one volume, the record helps decide
-which group of neighbouring title pages describes the book. The group whose readings the record corroborates best,
-with the title first, is chosen and becomes the single volume, with the record's identifier.
+A batch may come with its titles, volumes and issues already known, read from a ProArc package (see
+[Input parsing](Input-parsing#reading-proarc-input)) or supplied in the MetaKat JSON. Both binders keep them:
 
-The record never supplies values. Every field written is a reading from the scan, with its own confidence and
-position, also when the record disagrees with it. How the record is read is described in
-[Input parsing](Input-parsing).
+- **Identity.** Every supplied element keeps its id, type, hierarchy and parent, and none is dropped. One that no page
+  could be given is returned without pages.
+- **Count.** A supplied level is taken to be complete. The binder cuts the scan into exactly as many units on that
+  level as were supplied, and gives them to the supplied elements in order. The cut uses the document starts the
+  page-type stage proposed, the title pages, and how well what is read on each unit names its supplied element; it
+  may join or split the binder's own documents. A document start a person annotated is always kept.
+- **Values.** What is read on a unit is added after the supplied element's own values. The supplied values are
+  annotated and the read ones are not, so the [MODS export](Exporters#mods-records) writes the supplied ones and keeps
+  the readings in provenance.
+- **Mismatch.** When nothing read on a unit resembles its supplied title, the binder warns that the supplied
+  structure may not describe this scan, and keeps the element all the same.
+
+With supplied volumes and no title, the monograph binder makes each volume a separate monograph; with a supplied
+title, the scan is one multipart work under it. The periodical binder cuts the issues it finds into the supplied
+volumes, and the scan into the supplied issues, each under its supplied volume.
 
 ## Configuration
 
@@ -135,6 +146,7 @@ thresholds to configure; their only option is the monograph binder's `multipart_
 - A batch mixing kinds, such as monographs with a multipart work, or two periodicals, is bound as one kind, and
   two works share one title.
 - A misclassified cover before a second issue or part may stay with the previous document.
-- Only a ProArc record with exactly one volume is used. Other records are ignored.
+- A supplied level is taken to be complete and in scan order
+  ([#36](https://github.com/DCGM/MetaKat/issues/36)).
 - The YOLO detectors read fewer fields than the VLM engines, and no released configuration maps detector labels to
   the periodical volume number and year.

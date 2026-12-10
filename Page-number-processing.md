@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/page_number/README.md @ 377fe1b -->
+<!-- summarizes: metakat/page_number/README.md @ 8958b86 -->
 
 Page-number processing reads the page number printed on each page and works out the pagination of every document in
 the batch, including pages that carry no number. It writes the result to `MetakatPage.pageNumber`. It is the first

@@ -1,7 +1,12 @@
-The MetaKat Python package and worker image use one version: `project.version` in `pyproject.toml`.
-The Git tag is `vMAJOR.MINOR.PATCH`, and must match that value exactly. The worker starts at the existing
-package version `0.1.0`. Engine versions such as `1.8.0` describe the separately distributed pipeline/model
-packages, not the worker. DocAPI is also released independently.
+**The release tag is the version.** A release is a Git tag `vMAJOR.MINOR.PATCH` on `main`, and the worker image built
+from it carries the version `MAJOR.MINOR.PATCH`. MetaKat records it in its outputs (the MetaKat JSON's `application`
+and the MODS provenance of the values the run produced), prints it with `--version`, and writes it into the job
+summary. Anything else, a local build or a run from a checkout, reports the version `local`. Outputs carry the version
+only, never a commit: a release version is exactly one tagged commit. The `version` in `pyproject.toml` is a
+placeholder pip needs; nothing reads it.
+
+Engine versions such as `v1.9.0` describe the separately distributed pipeline and model packages (see
+[[Engines and models]]), not the worker. DocAPI is also released independently.
 
 ## Version rules
 
@@ -16,21 +21,24 @@ Submodule commits and the container dependency lock are part of the release.
 
 ## CI and image publication
 
-[The worker workflow](https://github.com/DCGM/MetaKat/blob/main/.github/workflows/worker.yml) builds on pull requests
-and pushes to `main`. It installs the worker and both checked-out submodules as packages, checks dependencies,
-and runs the test suite inside the image without external network access, including MODS XML schema checks.
-It also starts the production image offline with a dummy key and checks clean shutdown on Docker stop.
-No API credentials, model downloads,
-SMTP or paid inference are needed. GitHub-hosted CI has no GPU; deployment GPU checks remain a separate step.
+[The release workflow](https://github.com/DCGM/MetaKat/blob/main/.github/workflows/worker.yml) runs only when a
+release tag is pushed; branches and pull requests build no image. It:
 
-Pushing a full release tag runs the same checks, then publishes `ghcr.io/dcgm/metakat-worker`. Publication requires
-the tagged commit to be on `main`, the tag to match the package version, and the tag to be the newest release.
-An existing full image tag is rejected. Ordinary branch and PR builds do not publish images.
+1. takes the version from the tag (`check_version.py`) and checks that the tagged commit is on `main` and the tag is
+   the newest release;
+2. builds the test image and runs the test suite inside it without external network access, including MODS XML
+   schema checks;
+3. builds the production image and checks it offline: `--version`, the CUDA build of PyTorch, startup with a dummy
+   key and clean shutdown on Docker stop;
+4. checks that the image's outputs record the release version (`check_outputs.py`);
+5. publishes `ghcr.io/dcgm/metakat-worker`, refusing a version that already exists.
 
-Published image tags are `v0.1.0` (exact release), `v0.1` (current minor), `v0` (current major), and `latest`.
+No API credentials, model downloads, SMTP or paid inference are needed. GitHub-hosted CI has no GPU; deployment GPU
+checks remain a separate step.
+
+Published image tags are `v1.0.0` (exact release), `v1.0` (current minor), `v1` (current major), and `latest`.
 Only image aliases move; Git release tags remain fixed. Production deployments should pin a full version or
-an image digest. OCI labels and `--version` identify the release and source commits; the worker's result
-provenance also records the MetaKat and DocAPI commits in containers.
+an image digest. OCI labels and `--version` identify the release and source commits.
 
 Before the first release, a repository administrator must allow GitHub Actions to write packages. After the first
 publication, check that the GHCR package is linked to DCGM/MetaKat and has the intended visibility. For a private
@@ -39,30 +47,30 @@ be pulled anonymously. Keep registry credentials out of the repository.
 
 ## Making a release
 
-1. Update `project.version` in `pyproject.toml` and the default `VERSION` build argument in `metakat/worker/docapi/docker/Dockerfile`.
-   Update the example image reference in `metakat/worker/docapi/docker/worker.env.example` and deployment instructions when appropriate.
+1. Update the example image reference in `metakat/worker/docapi/docker/worker.env.example` and the deployment
+   instructions when appropriate.
 2. If dependencies change, update `metakat/worker/docapi/docker/requirements.lock` and run the complete container tests. The
    lock is a manually reviewed selection of the newest working releases. It includes transitive dependencies for Linux x86-64
    and Python 3.12; it deliberately excludes the three local packages, which are installed from the checkout.
-3. Review and merge to `main`. Require the `worker` workflow job as a branch protection check in GitHub settings.
-4. From an up-to-date `main`, validate and tag the release:
+3. Review and merge to `main`. Since branches are not built in CI, run the container tests locally before merging (see
+   below).
+4. From an up-to-date `main`, tag the release and push the tag:
 
 ```bash
-VERSION=$(python3 metakat/worker/docapi/docker/check_version.py)
-git tag -a "v$VERSION" -m "Release MetaKat worker $VERSION"
-git push origin "v$VERSION"
+git tag -a v1.0.0 -m "Release MetaKat worker 1.0.0"
+git push origin v1.0.0
 ```
 
 5. Check the release workflow, record the published image digest, and write release notes. Validate GPU access,
    queue polling and a representative small job on the target deployment before a wider rollout.
 
-The initial `v0.1.0` image is planned until that tag is pushed and the workflow succeeds. Creating Docker and CI
-files does not publish an image or change the live worker.
+The first planned image is `v1.0.0`; it exists only after that tag is pushed and the workflow succeeds.
 
 ## Testing and updating dependencies
 
 ```bash
 docker build --target test -f metakat/worker/docapi/docker/Dockerfile -t metakat-worker:test .
+# a local build reports the version "local"
 docker run --rm --network none metakat-worker:test
 docker run --rm --network none metakat-worker:test --version
 ```
@@ -73,7 +81,8 @@ Docker runtime; image builds and CI install that exact selection without refresh
 package requirements is only a starting point: passing version constraints does not establish runtime compatibility. The checked-out submodules may add their own compatibility
 constraints (for example, the aligner currently requires the OR-Tools 9.14 series).
 
-Transformers has a justified compatibility bound, `>=4.57.6,<5.1`. Our mmBERT padding fix calls
+Transformers has a justified compatibility bound, `>=4.49.0,<5.1`. 4.49.0 adds `Dinov2WithRegistersConfig`, which the
+page-type image encoder needs. Our mmBERT padding fix calls
 `ModernBertModel._update_attention_mask`, which is removed in 5.1; DINO's attention checkpoint names also
 change in 5.18. Tiny-model regression tests cover strict DINO checkpoint loading and the ModernBERT padded
 forward pass. The 2026-12-04 lock selects 5.0.0. Supporting later Transformers requires adapting the

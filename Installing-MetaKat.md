@@ -37,8 +37,9 @@ source .venv/bin/activate
 | `inference` | PyTorch, transformers, Ultralytics, OR-Tools, text-geometry-aligner | Running the pipeline. |
 | `vlm` | `inference` and an OpenAI-compatible client, JSON Schema, Jinja2 | Engines that read pages with a vision-language model. |
 | `worker` | `inference`, `vis`, `vlm` and the DocAPI worker library | The DocAPI worker. |
+| `registry` | huggingface_hub, requests | Building engine packages from the [engine registry](Engines-and-models#the-engine-registry) and uploading them to DocAPI. |
 | `dev` | pytest, pytest-cov | The test suite. |
-| `all` | `worker` and `dev` | Development. |
+| `all` | `worker`, `registry` and `dev` | Development. |
 
 `inference`, `vlm`, `worker` and `all` need the two submodules installed first; the base package and `vis` do not:
 
@@ -66,12 +67,13 @@ separate environment, since it pins its own PyTorch, and point the worker to it 
 ## Running MetaKat locally
 
 Without DocAPI, `metakat.process_batch` processes one batch directory with an engine configuration, the same
-configuration a DocAPI engine carries, see [[Engines and models]]:
+configuration a DocAPI engine carries. A released engine's package, with its configuration and models, is built from the
+engine registry, see [[Engines and models]]:
 
 ```bash
 python -m metakat.process_batch \
     --batch-dir /data/batch \
-    --engine-config /engines/monograph-v1.7.0/engine_config.yaml \
+    --engine-config /engines/monograph.v1.9.0/engine_config.yaml \
     --output-metakat-json /data/result/metakat.json \
     --output-mods-dir /data/result/mods
 ```
@@ -85,13 +87,14 @@ configuration are resolved against the configuration file's directory.
 | `--metakat-json`, `--proarc-json` | Known metadata to start from, as described in [[Preparing input]]. |
 | `--engine-config-override`, `--set PATH VALUE` | Change the configuration for this run, see [[Configuration reference]]. |
 | `--engine-name`, `--engine-version` | The engine name and version to record in the output. |
+| `--device` | The device the models run on: `auto` (the default), `cpu`, `cuda` or `cuda:<index>`; see [Deploying the worker](Deploying-the-worker#device-selection). |
 | `--output-metakat-pdf` | Also write the interactive PDF, a developer aid for checking the results against the pages. `--pdf-downscale` makes it smaller. |
 | `--output-mods-overview` | Also write all MODS records into one text file. |
 
 The interactive PDF of an already processed batch can also be rendered later, with only the `vis` extra:
 
 ```bash
-python -m metakat.tools.create_interactive_pdf \
+python -m metakat.io.pdf.writer \
     --batch-dir /data/batch \
     --metakat-json /data/result/metakat.json \
     --output-metakat-pdf /data/result/metakat.pdf

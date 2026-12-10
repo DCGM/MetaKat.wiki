@@ -75,17 +75,8 @@ already describe it, completely or in part: a record from a library catalog, an 
 them as guidance. The supplied values are marked as known and kept as they are, and MetaKat fills in whatever is
 missing.
 
-<!-- pdf:skip -->
-- [ ] **TODO:** loading MODS into MetaKat's own format with the values marked as known is not implemented yet. MODS
-  is currently accepted only inside a ProArc `packageInfo.json` and is compared with what MetaKat reads on the title
-  pages; only page numbers and page types are kept exactly as supplied. Update this section once the MODS reader is
-  done.
-<!-- /pdf:skip -->
-<!-- pdf:only
-Loading MODS records into MetaKat's own format, with their values marked as known, is not yet supported. MODS is
-currently accepted only inside a ProArc `packageInfo.json` and compared with what MetaKat reads on the title pages;
-only page numbers and page types are kept exactly as supplied.
--->
+MODS records are currently accepted inside a ProArc `packageInfo.json`. Titles, volumes and issues supplied there or in
+MetaKat JSON keep their identifiers and their place in the hierarchy, and MetaKat divides the batch to fit them.
 
 ## How MetaKat is used
 

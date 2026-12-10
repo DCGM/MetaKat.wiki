@@ -65,15 +65,29 @@ record as an XML string in `metadata`.
 }
 ```
 
-MetaKat compares what it reads on the title pages with the catalog record. A record describing exactly one volume is
-taken as certain about the structure: the batch is then treated as that one volume.
+The record is taken as known: each object becomes a title, volume or issue in the result, with the object's `pid` as
+its `id`, so that you can match the result back to your records, and with the catalog values marked as known.
+
+- **Structure.** List the objects in the order of the scan; each belongs under the nearest object before it one level
+  up. A level you supply is taken as complete: if the package holds three volumes, MetaKat divides the batch into
+  exactly three volumes, in order, and gives each its pages.
+- **Values.** The catalog values are kept, and what MetaKat reads on the title pages is added after them. The MODS
+  records of the result carry the catalog values; what MetaKat read is kept in their provenance (see
+  [[Output formats]]). When nothing MetaKat reads resembles a supplied title, it warns in the worker's log that the
+  record may describe another scan, and keeps the record all the same.
+
+| `type` | `model` | Becomes |
+|---|---|---|
+| `monograph` | `volume` | a monograph; with a `title` before it, a part of that multipart monograph |
+| `monograph` | `title` | the title of a multipart monograph |
+| `periodical` | `title`, `volume`, `unit` | the periodical's title, its volumes, and its issues |
 
 The record is read on a best-effort basis: a record that cannot be read never stops a job. The job then runs as if no
 record had been supplied, and the problem appears only in the worker's log. In particular:
 
-- `model` must be `title`, `volume` or `unit`. A record using other model names (such as `monograph`,
-  `periodicalvolume`, `periodicalitem`) is currently ignored as a whole.
-- Every `pid` must carry a valid UUID; one invalid `pid` makes the whole record ignored.
+- `model` must be one of those above for the package `type`. A record using ProArc's other model names (such as
+  `periodicalitem`), or a `unit` in a monograph package, is ignored as a whole.
+- Every `pid` must carry a valid UUID and appear once; otherwise the whole record is ignored.
 - An object whose MODS cannot be parsed keeps its place in the hierarchy but contributes no catalog values.
 
 ### Known values
@@ -100,6 +114,11 @@ A value marked `"annotated": true` is kept exactly as supplied, whatever its con
 Only explicit `true` protects a value; a missing flag, `null` or `false` does not. The flag says that the value comes
 from outside and must be preserved; it does not by itself claim that a person checked it.
 
-At present this protection is applied to **page numbers and page types** only. When every page of the batch has an
-annotated value, MetaKat skips its own recognition for that field; otherwise it recognizes the rest and keeps the
-annotated values. Supplying values of other fields is accepted, but they are not yet guaranteed to survive processing.
+This protection applies to:
+
+- **page numbers and page types**: when every page of the batch has an annotated value, MetaKat skips its own
+  recognition for that field; otherwise it recognizes the rest and keeps the annotated values;
+- **titles, volumes and issues**: supplied elements of these types are kept with their `id` and place in the hierarchy,
+  exactly as a [ProArc record](#proarc-record) is, and MetaKat adds what it reads to them.
+
+Chapters and articles supplied in the MetaKat JSON are not taken into account yet.

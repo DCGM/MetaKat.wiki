@@ -1,4 +1,4 @@
-<!-- summarizes: metakat/toc/README.md @ 377fe1b -->
+<!-- summarizes: metakat/toc/README.md @ 8958b86 -->
 
 TOC processing finds the internal parts of each document - the chapters of a book, the articles and reviews of a
 periodical issue - by reading its table of contents (TOC) and locating each entry on the pages it points to. It is
@@ -112,6 +112,9 @@ far, so that headings and numbering carry across windows and pages. Images are s
 24 pixels high, as during training. The entries are then located in the ALTO and assembled into one TOC in the same
 way as for the prompt-based engine.
 
+The model is configured under `vlm.vllm_server`. A reply must be complete: when a dense window still runs out of
+output tokens, the engine splits the window in two and reads both halves in order, carrying the context across.
+
 ## Stage 2: reading the destination pages
 
 ### Engine: YOLO + ALTO (`toc_destination_engine_yolo_alto`)
@@ -123,7 +126,7 @@ heading is a candidate first page of a chapter. This is the destination engine f
 
 A fine-tuned local Qwen3.5 model reads each non-TOC page of a periodical issue and proposes the article and review
 openings on it. Each proposal carries the title, subtitle, agents, author ciphers, reviewed works and genre printed
-there. One page may hold several openings.
+there. One page may hold several openings. Like the windowed engine, it is configured under `vlm.vllm_server`.
 
 ## Stage 3: aligning entries to pages
 

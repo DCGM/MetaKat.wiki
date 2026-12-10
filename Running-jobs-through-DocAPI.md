@@ -165,3 +165,19 @@ python -m doc_client.dummy_client \
 - Each image's ALTO file is the file of the same name with the extension `.xml` in `--alto-dir`.
 - `--meta-file` and `--engine-name` are optional.
 - Without `--result-dir`, the client only submits the job and does not wait for it.
+
+### With MetaKat installed
+
+MetaKat has its own client, `submit_job`, which takes a batch directory as it is:
+
+```bash
+export DOCAPI_URL=https://metakat.smart.lib.cas.cz
+python -m metakat.worker.docapi.submit_job BATCH_DIR --engine monograph \
+  --api-key-file ~/.config/metakat/docapi_key --result-dir RESULT_DIR
+```
+
+- The batch holds the page images and their ALTO files, side by side or in `images/` and `alto/`.
+- A `metakat.json` and a ProArc `packageInfo.json` in the batch directory are sent with the job as its metadata file,
+  together with the file `--engine-config-override` names. You do not write the metadata file yourself.
+- The key comes from `--api-key-file` or `DOCAPI_API_KEY`, never from the command line.
+- Without `--engine`, the server's default engine runs. Without `--result-dir`, the job is only submitted.

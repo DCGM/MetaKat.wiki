@@ -12,7 +12,7 @@ The worker image is `ghcr.io/dcgm/metakat-worker`, built from this repository's 
 It contains Python 3.12, PyTorch 2.13 with CUDA 12.9, the inference libraries and the pinned DocAPI and
 text-geometry-aligner submodules. Engine ZIPs are downloaded from DocAPI when needed. The image does not
 contain engines, job data or credentials. Worker releases and engine versions are independent; see
-[[Worker releases]]. The first planned image release is `v0.1.0`; a local build can be used before it is published.
+[[Worker releases]]. The first planned image release is `v1.0.0`; a local build can be used before it is published.
 
 ### Host requirements
 
@@ -141,11 +141,13 @@ the container against the same working directories at the same time.
 From a recursive checkout at the intended release commit:
 
 ```bash
-VERSION=$(python3 metakat/worker/docapi/docker/check_version.py)
 docker build --target worker -f metakat/worker/docapi/docker/Dockerfile -t metakat-worker:local \
-  --build-arg VERSION="$VERSION" --build-arg COMMIT_SHA="$(git rev-parse HEAD)" \
+  --build-arg COMMIT_SHA="$(git rev-parse HEAD)" \
   --build-arg DOCAPI_COMMIT="$(git rev-parse HEAD:libs/DocAPI)" .
 ```
+
+A local build reports the version `local` in its outputs; only the release workflow builds an image with a release
+version.
 
 Set `WORKER_IMAGE=metakat-worker:local` and omit `pull` when using this local build. Model files and credentials
 are excluded from the build context. Never add keys through build arguments, Dockerfile instructions or layers.
@@ -158,36 +160,20 @@ installation the worker would accept jobs it cannot process.
 
 ## Running
 
-`metakat/worker/docapi/run_worker.sh` is the reference start script. It reads the worker key from
-`.docapi_worker_key` beside it, so the key never appears in a tracked file:
+The worker image, with `compose.worker.yml`, is the supported way to run a worker; it keeps the key in a secret file.
+Outside the image, put the worker key in a file readable only by you, and start the worker in the environment
+MetaKat is installed in:
 
 ```bash
-cd metakat/worker/docapi
 printf '%s' 'metakat.<kid>.<secret>' > .docapi_worker_key
 chmod 600 .docapi_worker_key
-```
-
-A missing or unreadable key file stops the script before the worker starts. The script sets no `PYTHONPATH`: MetaKat
-and its two submodules must be installed into the environment it activates.
-
-The rest of the script exports the settings of one particular machine. Copy it and set your own directories and the
-Python environment to activate, then start it:
-
-```bash
-./run_worker.sh
-```
-
-The same without the script:
-
-```bash
-source /path/to/venv/bin/activate
 WORKER_KEY_FILE=.docapi_worker_key API_URL=https://metakat.example.org BASE_DIR=/data/metakat_worker \
     python -m metakat.worker.docapi.metakat_worker
 ```
 
 The worker runs until it is stopped. To keep it running across logouts and reboots, start it from a service manager,
-e.g. a systemd unit running `run_worker.sh` with `Restart=always`. When several workers share a GPU, each runs its
-stages one after another and frees the GPU memory between them, but two workers still need room for two models at once.
+e.g. a systemd unit with `Restart=always`. When several workers share a GPU, each runs its stages one after another
+and frees the GPU memory between them, but two workers still need room for two models at once.
 
 ## Settings
 
@@ -282,8 +268,8 @@ An engine that reads pages with a vision-language model (see
 [Engines and models](Engines-and-models#vision-language-models)) needs a little more from the worker:
 
 - **API keys.** An engine names the environment variable holding its key with `api_key_env`, so the key is set on the
-  worker and never travels with the engine or the job. `run_worker.sh` exports `OPENROUTER_API_KEY` from
-  `.openrouter_api_key` beside it when that file exists.
+  worker and never travels with the engine or the job. The worker image reads `OPENROUTER_API_KEY` from the file
+  `OPENROUTER_API_KEY_FILE` names, see [Prepare the deployment](#prepare-the-deployment).
 - **Local models.** vLLM is installed in an environment of its own, since it pins its own torch. These variables tell
   the worker how to run it:
 

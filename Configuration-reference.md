@@ -12,7 +12,7 @@ engine's options sit beside it:
 page_number:
   core:
     name: page_number_core_engine_yolo
-    model_path: page_number/core/page_number_core_engine_yolo.2026-02-28/best.pt
+    model_path: models/metakat-page-number-yolo/model.pt
     yolo_confidence_threshold: 0.25
   bind:
     name: page_number_bind_engine_base
@@ -27,8 +27,11 @@ toc:
   bind: { name: toc_bind_engine_base } # or toc_bind_engine_article
 ```
 
-The stages always run in this order, whatever the order in the file. A stage left out is skipped; a stage with only
-one of `core` and `bind` is an error.
+The stages always run in this order, whatever the order in the file. A stage left out is skipped.
+
+Anything the pipeline does not support is an error, raised before any page is processed: an unknown stage, a key beside
+`core` and `bind`, a stage with only one of them, an unknown engine `name`, and a setting the selected engine does not
+read. A misspelt or outdated setting is therefore never silently ignored with the engine running on its default.
 
 | Stage | `core` engines | `bind` engine | Options |
 |---|---|---|---|
@@ -37,7 +40,8 @@ one of `core` and `bind` is an error.
 | `biblio` | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical`, `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | `biblio_bind_engine_monograph`, `biblio_bind_engine_periodical` | [[Bibliographic processing]] |
 | `toc` | `toc_core_engine_pipeline`, with stages `extraction` (`toc_extraction_engine_yolo_alto`, `toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`), `destination` (`toc_destination_engine_yolo_alto`, `toc_destination_engine_vlm_article_opening`) and `alignment` (`toc_alignment_engine_fuzzy`) | `toc_bind_engine_base`, `toc_bind_engine_article` | [[TOC processing]] |
 
-The options of each engine are described with the engine, on the page linked above, in the
+Released engines take their configuration from the [engine registry](Engines-and-models#the-engine-registry). The
+options of each engine are described with the engine, on the page linked above, in the
 [[Technical description]]. The options of the vision-language model client shared by the VLM engines are described in
 [Shared components](Shared-components#configuration).
 
@@ -85,7 +89,7 @@ A client can change the engine's configuration for one job with `engine_config_o
 
 The override is merged as above, then the paths are resolved against the engine package; `--set` has no counterpart
 here. Two limits keep a job from reaching beyond its engine: paths must stay inside the package, and an override may not
-set up a local vision-language model (a `local` key anywhere), because that would start a process on the worker. It may
+set up a local vision-language model (a `vllm_server` key anywhere), because that would start a process on the worker. It may
 choose another API model. Either violation fails the job before any page is read.
 
 Overrides are meant for operators trying engine options. A result produced with an override is still recorded under the

@@ -339,7 +339,7 @@ Records with exported readings or classifications include:
 
 ```xml
 <mods:extension type="metakatProvenance">
-  <mkp:provenance version="1.0">…</mkp:provenance>
+  <mkp:provenance version="1.1">…</mkp:provenance>
 </mods:extension>
 ```
 
@@ -366,10 +366,12 @@ tables remain in JSON unless the table explicitly says provenance-only.
 
 - `id`: the extracted value's JSON UUID, or a generated identifier combining record ID, field and label for a
   classification. `selectedEvent` refers to this identifier.
-- `action`: `extract` for text readings, `classify` for classifier labels. `field`: the originating MetaKat field,
-  such as `title`, `titleTocPage`, `pageType` or `side`.
+- `action`: what the value's source did: `extract` for a text reading and `classify` for a classifier label by a
+  MetaKat run, `import` for a value imported from a catalogue, `annotate` for a value set by a person. `field`: the
+  originating MetaKat field, such as `title`, `titleTocPage`, `pageType` or `side`.
 - `observedValue`: the reading, with `lang` when known; it can differ from another reading of the same assertion.
-- `confidence`: a number from 0 to 1, intended for review/ranking rather than a calibrated probability.
+- `confidence`: a number from 0 to 1, intended for review/ranking rather than a calibrated probability. Absent when
+  the source gives none, as a catalogue does.
 - `evidence`, when available: `page` is the page UUID as `urn:uuid:…`. Optional `xywh` is the image region as
   `pixel:x,y,width,height`, measured from the top-left corner of the page image. Coordinates are whole pixels;
   fractional boxes are expanded to the smallest enclosing integer-pixel rectangle. A classification can identify
@@ -377,8 +379,14 @@ tables remain in JSON unless the table explicitly says provenance-only.
 - `evidence/altoRef`, when available: one reference per source OCR element, with `element` (`TextBlock`, `TextLine`,
   `String`) and `id` (its exact ALTO `ID`). Blocks precede lines, then words; each level is in reading order. IDs are
   local to the named page's ALTO file. The JSON page-to-file maps locate the corresponding image and OCR files.
-- `source`: one entry for the application (`type="software"`, `role="application"`, `name`, `version`), and one for
-  the engine when known (`role="engine"`, `name`, optional `version`). These identify the run's software and engine.
+- `source`: who produced the value. A MetaKat run is two entries: the application (`type="software"`,
+  `role="application"`, `name`, `version`) and the engine when known (`role="engine"`, `name`, optional `version`).
+  Any other source is one entry with its role: `catalogue`, with `identifier` naming the record the value was imported
+  from (for ProArc, its `pid`), or `annotator`. A value with no known source has no `source`.
+
+**Supplied values.** Where a field has values marked `annotated`, such as those imported from a catalogue, only those
+are written to the ordinary MODS elements. What MetaKat read for the field stays in provenance, as further events of
+the assertion of the first annotated value.
 
 The current exporter writes the outcome and sources, but **does not write `eventDateTime`**: the value model has no
 reading timestamp. A MODS `recordCreationDate` is the record's export time, not the time the value was read.
@@ -397,7 +405,7 @@ Other MODS fields are omitted here.
     <mods:title>Kytice</mods:title>
   </mods:titleInfo>
   <mods:extension type="metakatProvenance">
-    <mkp:provenance version="1.0">
+    <mkp:provenance version="1.1">
       <mkp:assertion target="#TITLE_INFO_1" property="title" index="1"
                      selectedEvent="c1a2b3c4-d5e6-4f70-8a9b-1c2d3e4f5a6b">
         <mkp:event id="c1a2b3c4-d5e6-4f70-8a9b-1c2d3e4f5a6b"
@@ -411,7 +419,7 @@ Other MODS fields are omitted here.
           <mkp:source type="software" role="application"
                       name="MetaKat" version="1.0.0" />
           <mkp:source type="software" role="engine"
-                      name="chapter" version="v1.7.0" />
+                      name="chapter" version="v1.9.0" />
         </mkp:event>
       </mkp:assertion>
     </mkp:provenance>
@@ -427,8 +435,10 @@ selected title, follow the assertion's `target` to `TITLE_INFO_1` and its `prope
 
 The namespace identifies the major format version. A breaking change requires a new namespace; additive changes
 keep the namespace and increment `provenance@version`, so readers should tolerate unknown optional additions.
-The current namespace and wrapper version are both **1.0**. The example's application/engine versions identify
-software, not the provenance format; the current application version is a placeholder `1.0.0`.
+The current namespace is **1.0** and the wrapper version **1.1**; 1.1 added the `import` and `annotate` actions, the
+`catalogue` and `annotator` roles, `identifier` on a source, and leaving out `confidence`. The example's
+application/engine versions identify software, not the provenance format. The application version is the release of
+the worker image that ran, such as `1.0.0`, or `local` for any other run.
 
 The result normally includes provenance for exported readings and classifications. A record with neither has no
 extension. Standalone MODS export can disable it with `--no-provenance`. The extension stays inside valid MODS 3.8;
@@ -490,8 +500,8 @@ The title text is at `elements[n].title[0].text`, its parallel-title status at
 Confidence is useful for ranking/review, not a calibrated probability. `lang` describes the language of a particular
 reading; `language` describes the document itself. Languages use ISO 639-2/B codes such as `cze`, `ger` and `eng`.
 
-Only explicit `annotated: true` protects externally supplied page numbers, page types and document starts (see
-[[Preparing input]]). Missing, `null` or `false` does not. The flag marks an externally authoritative value,
+Only explicit `annotated: true` protects externally supplied page numbers, page types, document starts, and the
+values of supplied titles, volumes and issues (see [[Preparing input]]). Missing, `null` or `false` does not. The flag marks an externally authoritative value,
 not necessarily one verified by a person. An unavailable document-start decision is `null`; the first page is not
 inherently forced to null.
 
@@ -532,9 +542,16 @@ precision; it is not required for a valid record. A copyright date, for example,
 
 ## Batch and processing information
 
-At the top of `metakat.json`, `batch_id` identifies the scan batch, `application` identifies the software, and
-`engine` identifies the chosen engine when known. Both identity objects have `name` and `version`;
-`engine` and its `version` can be `null`. `elements` contains all the records described above.
+At the top of `metakat.json`, `batch_id` identifies the scan batch, `application` identifies the MetaKat that wrote
+the file, and `engine` identifies the chosen engine when known. Both identity objects have `name` and `version`;
+`engine` and its `version` can be `null`. The application version is the release of the worker image that ran, such
+as `1.0.0`, or `local` for any other run. `elements` contains all the records described above.
+
+`sources` maps a source id to who produced values: its `type` (`software`, `person`, `organization`, `hardware`), its
+`role` (`application` for a MetaKat run, with the `engine` it ran; `catalogue`, with the record's `identifier`;
+`annotator`), its `name`, and optionally its `version`. A value names its producer by that id in its `source`; a value
+without one has an unknown producer, as in a file written before sources existed. Values a run created name the run's
+own source.
 
 The evidence fields are maps keyed by UUID strings:
 
@@ -598,7 +615,7 @@ are omitted to keep the example focused. The software/engine versions are illust
   },
   "engine": {
     "name": "chapter",
-    "version": "v1.7.0"
+    "version": "v1.9.0"
   },
   "elements": [
     {
