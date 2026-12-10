@@ -16,7 +16,7 @@ Every request needs an **API key**, sent in the `X-API-Key` header; a key sees o
 the public instance are requested at <ikohut@fit.vutbr.cz>. The service can also e-mail you a report when each of
 your jobs finishes. The reports go to an address stored with your key, which only the operators can set: give the
 address when you request the key, or ask them to add it later (see
-[DocAPI administration](DocAPI-administration#keys)).
+[Deploying DocAPI](Deploying-DocAPI#keys)).
 
 ## Workflow at a glance
 
@@ -75,8 +75,8 @@ and the GPT-6 Luna chapter and article engines at v1.10.0:
 The engines whose name contains `openai` send selected page images and their text to this external service. Requests
 use zero data retention; do not send private data unless you have decided that this is sufficient for you. The other
 engines process everything on MetaKat's own servers. The GPT-6 Luna chapter and article engines read the opening
-pages there too, with Qwen, so only title pages and TOC pages leave. The models of every engine are listed in
-[Engines and models](Engines-and-models#the-released-engines).
+pages there too, with Qwen, so only title pages and TOC pages leave. The models are listed in
+[Engines and models](Engines-and-models#models).
 
 Which of them a service offers, and which is its default, is up to its operators. `GET /v1/engines` returns the engines
 available to you, with their descriptions.

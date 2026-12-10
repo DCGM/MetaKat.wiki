@@ -28,7 +28,7 @@ Portable engine archives omit `device` so the MetaKat process controls all in-pr
 optional `device` key remains available in stage configs (and legacy `yolo_device` in YOLO configs) for tailored
 per-model setups. Local vLLM servers (including fine-tuned VLM models) run in a separate subprocess and never set a
 device in engine configs; they use `VLLM_CUDA_VISIBLE_DEVICES` (or inherited `CUDA_VISIBLE_DEVICES`). See
-[Deploying the worker](Deploying-the-worker#device-selection) for deployment details.
+[Settings reference](Settings-reference#worker) for deployment details.
 
 ## Line OCR
 
@@ -38,7 +38,7 @@ stage reads each detected number. They use a shared line OCR engine based on exp
 their transcriptions.
 
 The OCR model is not part of each engine. It is published once in DocAPI as a private engine named `ocr`, built from
-the [engine registry](Engines-and-models#the-shared-ocr): a ZIP with a `config.json` and the PERO model, with both the
+the [engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md): a ZIP with a `config.json` and the PERO model, with both the
 CUDA checkpoint and its `.cpu` variant. The worker fetches the most
 recently uploaded active version, caches it, and chooses the matching checkpoint variant at load time according to
 MetaKat's resolved runtime device. Standalone runs pass the configuration with `--ocr-engine-config`. When no OCR

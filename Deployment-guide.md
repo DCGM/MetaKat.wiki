@@ -69,8 +69,8 @@ curl -H "X-API-Key: $ADMIN_KEY" "$API/v1/me"
 
 The engines are built from the engine registry in the MetaKat repository, which downloads their models from Hugging
 Face and uploads each engine to DocAPI. Run it on any machine with Python 3.12 that reaches the service, from the
-release your workers will run. The examples use `v1.2.0`; take the newest release from [[Worker releases]] and the
-same one for the worker image below:
+release your workers will run. The examples use `v1.2.0`; take the newest of the
+[releases](https://github.com/DCGM/MetaKat/tags) and the same one for the worker image below:
 
 ```bash
 git clone --branch v1.2.0 https://github.com/DCGM/MetaKat.git && cd MetaKat
@@ -96,12 +96,12 @@ the names for every engine:
   takes longer and can run into the timeouts and upload limits of your reverse proxy, and the worker needs the `-vllm`
   image;
 - the engines whose name contains `openai` call GPT-6 Luna through OpenRouter, so every worker needs an OpenRouter key,
-  see [Prepare the deployment](Deploying-the-worker#prepare-the-deployment).
+  see [API keys](Deploying-the-worker#api-keys).
 
 ## Starting a worker
 
 The worker machine needs Linux, an NVIDIA GPU and Docker with the NVIDIA Container Toolkit set up for CDI devices:
-`nvidia-ctk cdi list` must show `nvidia.com/gpu=0`, see [Host requirements](Deploying-the-worker#host-requirements).
+`nvidia-ctk cdi list` must show `nvidia.com/gpu=0`, see [Images](Deploying-the-worker#images).
 Each worker has a `worker` key of its own:
 
 ```bash
@@ -146,10 +146,7 @@ processed, and the job ends `done` with its result ready to download.
 
 ## Pages of this guide
 
-- [[Deploying DocAPI]]: all settings of the service, HTTPS, the job timeout, upgrades and the texts of its `/docs` page.
-- [[DocAPI administration]]: managing keys, engines and jobs through the API.
-- [[Engines and models]]: the engine registry, the released engines and the models they run.
-- [[Deploying the worker]]: host requirements, worker settings, vision-language models, updates and rollback.
-- [[Worker releases]]: the two worker images and how a release is made.
-- [[Installing MetaKat]]: the Python installation, also for running MetaKat without DocAPI and for development.
-- [[Configuration reference]]: the pipeline configuration an engine consists of.
+- [[Deploying DocAPI]]: data and backups, keys, engines, the job timeout and upgrades.
+- [[Deploying the worker]]: the two images, API keys, more workers, updates and the files a job leaves behind.
+- [[Engines and models]]: the released engines, what each needs, and their models.
+- [[Settings reference]]: the settings of DocAPI and of the worker.

@@ -7,12 +7,11 @@
 
 **[[Deployment guide]]**
 - [[Deploying DocAPI]]
-- [[DocAPI administration]]
 - [[Deploying the worker]]
-- [[Worker releases]]
 - [[Engines and models]]
+- [[Settings reference]]
+- [[Worker releases]]
 - [[Installing MetaKat]]
-- [[Configuration reference]]
 
 **[[Technical description]]**
 - [[Page number processing]]
@@ -22,6 +21,7 @@
 - [[Shared components]]
 - [[Input parsing]]
 - [[Exporters]]
+- [[Configuration reference]]
 - [[Article title page sampler]]
 
 **[[Datasets]]**

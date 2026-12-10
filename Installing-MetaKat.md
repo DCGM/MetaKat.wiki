@@ -39,7 +39,7 @@ The libraries are grouped into extras, so that each use installs only what it ne
 | `inference` | PyTorch, transformers, Ultralytics, OR-Tools, text-geometry-aligner | Running the pipeline. |
 | `vlm` | `inference` and an OpenAI-compatible client, JSON Schema, Jinja2 | Engines that read pages with a vision-language model. |
 | `worker` | `inference`, `vis`, `vlm` and the DocAPI worker library | The DocAPI worker. |
-| `registry` | huggingface_hub, requests | Building engine packages from the [engine registry](Engines-and-models#the-engine-registry) and uploading them to DocAPI. |
+| `registry` | huggingface_hub, requests | Building engine packages from the [engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md) and uploading them to DocAPI. |
 | `flash` | flash-attn | Optional: faster attention for the page-type text encoder on CUDA. It compiles against the installed PyTorch and CUDA; without it the results are the same to rounding. |
 | `dev` | pytest, pytest-cov, lxml | The test suite. |
 | `all` | `worker`, `registry` and `dev` | Development. |
@@ -90,7 +90,7 @@ configuration are resolved against the configuration file's directory. Other opt
 | `--metakat-json`, `--proarc-json` | Known metadata to start from, as described in [[Preparing input]]. |
 | `--engine-config-override`, `--set PATH VALUE` | Change the configuration for this run, see [[Configuration reference]]. |
 | `--engine-name`, `--engine-version` | The engine name and version to record in the output. |
-| `--device` | The device the models run on: `auto` (the default), `cpu`, `cuda` or `cuda:<index>`; see [Deploying the worker](Deploying-the-worker#device-selection). |
+| `--device` | The device the models run on: `auto` (the default), `cpu`, `cuda` or `cuda:<index>`; see [Settings reference](Settings-reference#worker). |
 | `--output-metakat-pdf` | Also write the interactive PDF, a developer aid for checking the results against the pages. `--pdf-downscale` makes it smaller. |
 | `--output-mods-overview` | Also write all MODS records into one text file. |
 

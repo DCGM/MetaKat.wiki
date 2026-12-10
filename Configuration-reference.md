@@ -42,7 +42,7 @@ The engines each stage offers, and their options:
 | `biblio` | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical`, `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | `biblio_bind_engine_monograph`, `biblio_bind_engine_periodical` | [[Bibliographic processing]] |
 | `toc` | `toc_core_engine_pipeline`, with stages `extraction` (`toc_extraction_engine_yolo_alto`, `toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`), `destination` (`toc_destination_engine_yolo_alto`, `toc_destination_engine_vlm_article_opening`) and `alignment` (`toc_alignment_engine_fuzzy`) | `toc_bind_engine_base`, `toc_bind_engine_article` | [[TOC processing]] |
 
-Released engines take their configuration from the [engine registry](Engines-and-models#the-engine-registry). The
+Released engines take their configuration from the [engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md). The
 options of each engine are described with the engine, on the page linked above, in the
 [[Technical description]]. The options of the vision-language model client shared by the VLM engines are described in
 [Shared components](Shared-components#configuration).
@@ -96,7 +96,7 @@ choose another API model. Either violation fails the job before any page is read
 
 Overrides are meant for operators trying engine options. A result produced with an override is still recorded under the
 engine's name and version, so register a lasting change as a new engine version instead, see
-[DocAPI administration](DocAPI-administration#engines).
+[Deploying DocAPI](Deploying-DocAPI#engines).
 
 ## Logging of the configuration
 
