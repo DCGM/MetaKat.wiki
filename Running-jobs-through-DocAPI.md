@@ -94,6 +94,8 @@ curl -X PATCH "$API/v1/jobs/$JOB" -H "X-API-Key: $KEY" -H "Content-Type: applica
 
 ## Job states
 
+A job passes through these states:
+
 ```mermaid
 stateDiagram-v2
     [*] --> new: job created
@@ -112,6 +114,8 @@ stateDiagram-v2
     cancelled --> [*]
 ```
 
+What each state means, and whether it is final:
+
 | State | Meaning | Final |
 |---|---|---|
 | `new` | Created, waiting for its files. | no |
@@ -126,6 +130,8 @@ A job that stays in `processing` longer than a time limit set by the operators, 
 stopped, is also put back into the queue, and counts as an attempt. `error` is therefore not a reason to give up on a job: wait for `done` or `failed`.
 
 ## Responses you are likely to meet
+
+The answers you will meet most often, and what they mean:
 
 | When | Status and `code` | What it means |
 |---|---|---|

@@ -12,9 +12,11 @@ next to the code, in the [MetaKat repository](https://github.com/DCGM/MetaKat), 
 MetaKat turns an ordered scan batch into documents with structured metadata and their internal parts. A batch can
 hold several documents. The pipeline first finds their boundaries, then describes each document and its parts, and
 connects the documents into a higher-level hierarchy, such as the shared title of a multipart monograph, or the volumes
-and title of a periodical.
+and title of a periodical. It does so in four stages:
 
 ![Processing of a batch in the MetaKat Worker](images/pipeline.svg)
+
+Each stage is set up under its own key in the configuration and decides one thing:
 
 | Stage | Configuration key | Decides |
 |---|---|---|
@@ -42,7 +44,7 @@ Every stage is a pair of engines:
 
 The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
 results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
-memory, so that the next stage, or a local VLM server, finds the GPU free.
+memory, so that the next stage, or a local VLM server, finds the GPU free. The engines of each stage:
 
 | Stage | Core engines | Bind engines |
 |---|---|---|
@@ -113,6 +115,8 @@ Tests that need a model runtime, the PDF exporter or the worker need the corresp
 workflow is described in the [MetaKat README](https://github.com/DCGM/MetaKat/blob/main/metakat/README.md#tests).
 
 ## Pages of this section
+
+The pages that follow describe:
 
 | Page | Content |
 |---|---|

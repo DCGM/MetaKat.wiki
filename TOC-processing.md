@@ -46,7 +46,7 @@ engine, which writes its result into `MetakatIO` and decides nothing of its own.
 ## Extraction, destination and alignment
 
 The core engine, `toc_core_engine_pipeline`, is composed of three parts. Each one can be replaced by another
-implementation, such as a different model or algorithm, without changing the other two.
+implementation, such as a different model or algorithm, without changing the other two. How they pass their results on:
 
 ```mermaid
 flowchart LR
@@ -227,6 +227,8 @@ engine uses them. The local VLM engines need a worker with vLLM; see
 ```
 
 ## When a TOC is not resolved
+
+What MetaKat does when a TOC cannot be read or linked to its pages:
 
 | Situation | Result |
 |---|---|

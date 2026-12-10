@@ -12,6 +12,8 @@ ADMIN_KEY=...   # the ADMIN_KEY from .env
 
 ## Keys
 
+Keys are created and managed with these endpoints:
+
 | Endpoint | Does |
 |---|---|
 | `POST /v1/admin/keys` | Create a key with a `label` and a `role`: `user`, `worker`, `readonly` or `admin`, and optionally an `email` for job reports. |
@@ -47,7 +49,7 @@ The reports are sent only when the service has an outgoing mail server, `EXTERNA
 ## Engines
 
 An engine is a `name` and a `version`, a pipeline configuration in `definition`, and a ZIP package of the model files the
-configuration points to. How to put the configuration and the package together is in [[Engines and models]].
+configuration points to. How to put the configuration and the package together is in [[Engines and models]]. Engines are managed with these endpoints:
 
 | Endpoint | Does |
 |---|---|
@@ -86,6 +88,8 @@ again before their next job with that engine.
 
 ## Jobs
 
+An administrator can reach every job, whoever created it, with these endpoints:
+
 | Endpoint | Does |
 |---|---|
 | `PATCH /v1/admin/jobs/{job_id}` | Force a job's `state`, `progress`, `previous_attempts` and other fields, e.g. to send a `failed` job back to `queued`. Only for repairs: it bypasses the normal state rules. |
@@ -96,7 +100,7 @@ again before their next job with that engine.
 
 Workers use these through the [DocAPI worker library](https://github.com/DCGM/DocAPI/tree/main/doc_worker), which the
 MetaKat worker is built on; they matter only if you write a worker of your own. All need a `worker` key, and all but the
-first only for a job currently leased to that key.
+first only for a job currently leased to that key. They are:
 
 | Endpoint | Does |
 |---|---|

@@ -30,6 +30,8 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
+The libraries are grouped into extras, so that each use installs only what it needs:
+
 | Extra | Adds | For |
 |---|---|---|
 | *(none)* | pydantic, PyYAML, Pillow, natsort | Reading and writing MetaKat JSON. |
@@ -81,7 +83,7 @@ python -m metakat.process_batch \
 
 The batch directory holds the page images with their ALTO files beside them, under the same name with `.xml`
 (`0001.jpg` and `0001.xml`). The pages are taken in the natural order of the file names. Relative paths in the
-configuration are resolved against the configuration file's directory.
+configuration are resolved against the configuration file's directory. Other options of `process_batch`:
 
 | Option | Purpose |
 |---|---|

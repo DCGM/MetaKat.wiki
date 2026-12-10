@@ -3,6 +3,8 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 
 ## The parts
 
+The service has these parts, and a batch passes between them as shown:
+
 ![Deployment of the MetaKat service](images/deployment.svg)
 
 - **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a

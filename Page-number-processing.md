@@ -104,7 +104,8 @@ numbered columns, printing errors written as `55 [58]`, and inserts that belong 
 
 ## Two passes around the page-type stage
 
-The pipeline runs page numbering twice: `page_number → page_type → page_number`.
+The pipeline runs page numbering twice, `page_number → page_type → page_number`, and the second pass knows what the
+first did not:
 
 | Pass | Knows | Produces |
 |---|---|---|

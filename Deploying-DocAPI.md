@@ -172,6 +172,8 @@ The remaining variables in `.env_example` have working defaults and are describe
 
 ### API documentation page
 
+These variables decide what the service's `/docs` page shows:
+
 | Variables | Purpose |
 |---|---|
 | `SHOW_SECTIONS` | Which endpoint groups `/docs` lists, from `User, Worker, Admin, Monitor`. A public service may show only `User`; the hidden endpoints still work. |

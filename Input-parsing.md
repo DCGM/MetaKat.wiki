@@ -39,6 +39,8 @@ MetaKat's own format before any engine runs. It is read in two steps:
    [MODS export](Exporters#mods-records). The element's `id` is the object's `pid`, and every value is `annotated`,
    without a confidence, with the catalogue as its [source](Exporters#sources-and-provenance).
 
+The object types and the elements they become:
+
 <!-- pdf:caption ProArc object types and the MetaKat elements they become -->
 | `type` | `model` | Element | Hierarchy |
 |---|---|---|---|

@@ -192,7 +192,7 @@ worker reads DocAPI's worker settings, documented in DocAPI's
 [`doc_worker/.env_example`](https://github.com/DCGM/DocAPI/blob/main/doc_worker/.env_example), and adds MetaKat's own.
 DocAPI's include the worker's mail: `MAIL_*`, the daily `ALIVE_MAIL_*` report and the `OUTAGE_*` mail when DocAPI cannot
 be reached, and `WORKER_IDENTITY`, the name in the mail subjects. An invalid value, or mail that is only half set up,
-stops the worker at startup.
+stops the worker at startup. The worker's own settings:
 
 | Variable | Option | Default | Meaning |
 |---|---|---|---|
@@ -225,7 +225,7 @@ about that combination at startup.
 ## Device selection
 
 Execution devices belong to the worker (or standalone `process_batch` process) rather than to engine archives, so the
-same engine packages can run on CPU-only or multi-GPU hosts.
+same engine packages can run on CPU-only or multi-GPU hosts. The devices of each group of engines are set by:
 
 | Engine group | Runtime control | Optional per-engine config key |
 |---|---|---|

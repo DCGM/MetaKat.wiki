@@ -5,7 +5,7 @@ the pages a table of contents points to.
 ## Datasets in preparation
 
 Each page below describes what the dataset is about and what a sample holds; how to annotate it is in the linked
-annotation guide, where there is one.
+annotation guide, where there is one. The datasets being prepared:
 
 | Dataset | One sample | Used by | Annotation guide |
 |---|---|---|---|
@@ -18,6 +18,8 @@ annotation guide, where there is one.
 | [[Dataset - Book chapters]] | A page on which a chapter or section of a book begins, with its headings | Table of contents and chapters | [[DL - knihy - kapitoly - VLM]] |
 
 ## Published datasets
+
+The datasets published so far:
 
 | Dataset | Contents | Where |
 |---|---|---|

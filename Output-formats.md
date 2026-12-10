@@ -37,6 +37,8 @@ volumes. These are two alternative scan-batch arrangements.
 The **`chapter` engine (C)** includes the monograph processing and extends each book volume with its chapters,
 using its TOC and chapter-opening pages.
 
+The records of books, and the engine that creates each:
+
 ```mermaid
 flowchart TB
     subgraph M["monograph engine (M): document hierarchy"]
@@ -69,6 +71,8 @@ It creates a shared `title`, the volumes, and their individual issues. The botto
 
 The **`article.vlm` engine (A)** includes the periodical processing and extends each issue with its articles
 and reviews (`article` elements), using its article TOC and article opening-page VLMs.
+
+The records of periodicals, and the engine that creates each:
 
 ```mermaid
 flowchart TB
@@ -126,7 +130,7 @@ All optional fields can be `null`.
 These records describe the work and its publication. A periodical's shared title and ISSN belong to `title`, its
 volume number and year to `volume`, and its issue number and date to `issue`. A book's bibliographic description
 belongs to `volume`; a multipart `title` holds the description shared across volumes. A publishing series is
-recorded in the `series…` fields, separately from that parent hierarchy.
+recorded in the `series…` fields, separately from that parent hierarchy. Their fields:
 
 | JSON field | Used by | MODS | Meaning | Engines |
 |---|---|---|---|---|
@@ -191,7 +195,7 @@ recorded in the `series…` fields, separately from that parent hierarchy.
 An internal part can be read in two places: its own opening page and the TOC entry pointing to it. Unsuffixed text
 fields hold readings from the **opening page**; fields ending in **`TocPage`** hold readings from the **TOC**. JSON
 keeps both so provenance is always preserved; MODS prefers opening-page values where both exist and falls back to TOC
-values otherwise.
+values otherwise. The fields of an internal part:
 
 | JSON field | Used by | MODS | Meaning | Engines |
 |---|---|---|---|---|
@@ -263,7 +267,7 @@ values otherwise.
 ## Pages
 
 There is one page record per input image. Its printed page number, position in the scan, page type and document
-boundary are separate facts. A title page need not begin a new document, and a document can begin without one.
+boundary are separate facts. A title page need not begin a new document, and a document can begin without one. The fields of a page:
 
 | JSON field | Used by | MODS | Meaning | Engines |
 |---|---|---|---|---|

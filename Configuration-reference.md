@@ -33,6 +33,8 @@ Anything the pipeline does not support is an error, raised before any page is pr
 `core` and `bind`, a stage with only one of them, an unknown engine `name`, and a setting the selected engine does not
 read. A misspelt or outdated setting is therefore never silently ignored with the engine running on its default.
 
+The engines each stage offers, and their options:
+
 | Stage | `core` engines | `bind` engine | Options |
 |---|---|---|---|
 | `page_number` | `page_number_core_engine_yolo` | `page_number_bind_engine_base` | [[Page number processing]] |

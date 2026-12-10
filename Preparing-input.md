@@ -35,6 +35,14 @@ regions then cover the wrong words, so page numbers, metadata and TOC entries ar
 One JSON file per batch can carry information MetaKat should start from. It is an object with up to three keys, each
 optional:
 
+| Key | Content |
+|---|---|
+| `proarc_json` | A ProArc catalog record of the batch, see [ProArc record](#proarc-record). |
+| `metakat_json` | A MetaKat JSON with values already known, see [Known values](#known-values). |
+| `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
+
+For example:
+
 ```json
 {
   "proarc_json": { "type": "monograph", "objects": [ ... ] },
@@ -42,12 +50,6 @@ optional:
   "engine_config_override": null
 }
 ```
-
-| Key | Content |
-|---|---|
-| `proarc_json` | A ProArc catalog record of the batch, see [ProArc record](#proarc-record). |
-| `metakat_json` | A MetaKat JSON with values already known, see [Known values](#known-values). |
-| `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
 
 An absent key and a `null` one mean the same: nothing is supplied. Any other key makes the job fail. A file that is a
 plain ProArc record, with none of the three keys, is also accepted and read as `proarc_json`.
@@ -79,6 +81,8 @@ its `id`, so that you can match the result back to your records, and with the ca
   records of the result carry the catalog values; what MetaKat read is kept in their provenance (see
   [[Output formats]]). When nothing MetaKat reads resembles a supplied title, it warns in the worker's log that the
   record may describe another scan, and keeps the record all the same.
+
+The `type` and `model` of an object decide what it becomes:
 
 | `type` | `model` | Becomes |
 |---|---|---|

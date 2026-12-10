@@ -80,7 +80,7 @@ Chapters and articles that are already known are not used yet. How to send eithe
 
 MetaKat runs as a web service. A client application, or a script, sends the batch to the MetaKat API,
 waits until processing finishes, and downloads the result. Using it requires an API key. The service and
-its API documentation are at <https://metakat.smart.lib.cas.cz/docs>.
+its API documentation are at <https://metakat.smart.lib.cas.cz/docs>. Its parts, and how a batch passes between them:
 
 ![Deployment of the MetaKat service](images/deployment.svg)
 
