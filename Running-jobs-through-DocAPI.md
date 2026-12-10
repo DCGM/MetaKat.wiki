@@ -1,9 +1,7 @@
-How to run a job against the MetaKat API, request by request. The complete API reference, with every parameter and
-response, is the interactive documentation at <https://metakat.smart.lib.cas.cz/docs>; this page shows the path you
-will normally take and the states and responses you will normally meet. For what to put in the files, see
-[[Preparing input]].
-
-## Requests step by step
+How to run a job against the MetaKat API, request by request. The steps follow the interactive documentation at
+<https://metakat.smart.lib.cas.cz/docs>: each names its endpoint as the documentation does, and the examples are the
+ones offered there, so each request can also be tried from that page. What goes into the files is in
+[[Preparing input]]; to send a prepared batch directory in one command, use a [ready-made client](#ready-made-clients).
 
 The examples use `curl` and two shell variables:
 
@@ -16,22 +14,26 @@ Every response is a JSON envelope: `status` (the HTTP status), `code` (a machine
 `JOB_CREATED`), `detail` (a human-readable message) and, where there is something to return, `data`. Only the result
 download returns a ZIP file instead.
 
-**1. Check the key** (optional). Returns the key's label and role.
+## Create the job
+
+**Who am I?** (`GET /v1/me`, optional) checks the key and returns its label and role:
 
 ```bash
 curl -H "X-API-Key: $KEY" "$API/v1/me"
 ```
 
-**2. Choose an engine** (optional). Without one, the job runs on the default engine.
+**Get Engines** (`GET /v1/engines`, optional) lists the engines you can choose from. Without a choice, the job runs on
+the default engine:
 
 ```bash
 curl -H "X-API-Key: $KEY" "$API/v1/engines"
 ```
 
-**3. Create the job.** List every image with a unique `name` and its position in the batch, `order`. Set
-`alto_required` to `true`: MetaKat needs ALTO for every page. Set `meta_json_required` to `true` only if you will upload
-a metadata file; a metadata file is refused by a job created without it. `engine_name`, and optionally
-`engine_version`, select the engine.
+**Create Job** (`POST /v1/jobs`) lists every image of the batch with a unique `name`, including its extension, and
+its position in the batch, `order`: the pages are processed in this order, not in the order of the file names.
+`alto_required` must be `true`, as MetaKat needs ALTO for every page. `meta_json_required` is `true` only if you will
+upload a [metadata file](#the-metadata-file); a job created without it refuses one. `engine_name`, and optionally
+`engine_version`, select the engine. The documentation's default example, *Book with chapters*:
 
 ```bash
 curl -X POST "$API/v1/jobs" -H "X-API-Key: $KEY" -H "Content-Type: application/json" -d '{
@@ -46,20 +48,43 @@ curl -X POST "$API/v1/jobs" -H "X-API-Key: $KEY" -H "Content-Type: application/j
 }'
 ```
 
-The new job's ID is `data.id` in the response; the job is in state `new`.
+Its two other examples differ only in the body. *Images and ALTO only* sets `"meta_json_required": false` and names no
+engine. *Image and ALTO supplied by URL* gives each image an `image_url` and an `alto_url`, from which the worker
+downloads the files itself; they are then not uploaded:
+
+```json
+{
+  "images": [
+    {"name": "0001.jpg", "order": 0,
+     "image_url": "https://files.example.org/0001.jpg", "alto_url": "https://files.example.org/0001.xml"}
+  ],
+  "alto_required": true
+}
+```
+
+The new job's ID is `data.id` in the response; the job is in state `new`:
 
 ```bash
 JOB=<data.id from the response>
 ```
 
-**4. Upload the files.** Each image and its ALTO file are uploaded under the image's name, as a multipart form field
-`file`. The [metadata file](#the-metadata-file) is sent as the JSON body.
+## Upload the files
+
+**Upload IMAGE** and **Upload ALTO XML** take each image and its ALTO file under the image's name, as a multipart form
+field `file`:
 
 ```bash
-curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/image" -H "X-API-Key: $KEY" -F "file=@batch/0001.jpg"
-curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/alto"  -H "X-API-Key: $KEY" -F "file=@batch/0001.xml"
+curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/image" -H "X-API-Key: $KEY" \
+     -F "file=@batch/0001.jpg"
+curl -X PUT "$API/v1/jobs/$JOB/images/0001.jpg/files/alto" -H "X-API-Key: $KEY" \
+     -F "file=@batch/0001.xml"
 # ... the same for every image ...
+```
 
+**Upload Metadata JSON** takes the [metadata file](#the-metadata-file) as the JSON body, if the job was created with
+`"meta_json_required": true`:
+
+```bash
 curl -X PUT "$API/v1/jobs/$JOB/files/metadata" -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
      --data-binary @meta.json
 ```
@@ -67,7 +92,40 @@ curl -X PUT "$API/v1/jobs/$JOB/files/metadata" -H "X-API-Key: $KEY" -H "Content-
 Uploading a file again replaces it, as long as the job is still `new`. When the last required file has arrived, the
 job moves to `queued` by itself.
 
-**5. Wait for the result.** Poll the job every few seconds or minutes, depending on the batch size:
+### The metadata file
+
+The metadata file carries what the [batch directory](Preparing-input#the-batch-directory) holds beside its pages. It is
+a JSON object with up to three keys, each optional:
+
+| Key | Content |
+|---|---|
+| `proarc_json` | The batch's `packageInfo.json`, its [ProArc record](Preparing-input#proarc-record). |
+| `metakat_json` | The batch's `metakat.json`, its [known values](Preparing-input#known-values). |
+| `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
+
+The documentation's first example, *ProArc record: single monograph*, carries only a ProArc record:
+
+```json
+{
+  "proarc_json": {
+    "type": "monograph",
+    "objects": [
+      {"pid": "uuid:11d0ac33-40c3-4c69-9423-37b5e7ff5c6a", "model": "volume",
+       "metadata": "MODS XML metadata for single-volume monograph"}
+    ]
+  }
+}
+```
+
+Its other examples show the records of a multipart monograph and of a periodical, and *Known values: an annotated
+page*, which supplies the page number and page type of the first image in `metakat_json`. An absent key and a `null`
+one mean the same: nothing is supplied. Any other key makes the job fail. A file that is a plain ProArc record, with
+none of the three keys, is also accepted and read as `proarc_json`.
+
+## Wait for the result
+
+**Get Job** (`GET /v1/jobs/{job_id}`) returns the job. Poll it every few seconds or minutes, depending on the batch
+size:
 
 ```bash
 curl -H "X-API-Key: $KEY" "$API/v1/jobs/$JOB"
@@ -76,46 +134,22 @@ curl -H "X-API-Key: $KEY" "$API/v1/jobs/$JOB"
 `data.state` is the [job state](#job-states). MetaKat does not report intermediate progress: `data.progress` is 0
 until the job is finished and 1 afterwards. When a job fails, `data.log_user` carries a short message.
 
-**6. Download the result** once the state is `done`:
+**Download Result** (`GET /v1/jobs/{job_id}/result`) returns the result, a ZIP archive described in
+[[Output formats]], once the state is `done`:
 
 ```bash
 curl -H "X-API-Key: $KEY" -o result.zip "$API/v1/jobs/$JOB/result"
 ```
 
-The archive is described in [[Output formats]].
-
-**Cancelling.** A job that is not finished yet (`new`, `queued`, `processing` or `error`) can be cancelled:
+**Update Job** (`PATCH /v1/jobs/{job_id}`) cancels a job that is not finished yet (`new`, `queued`, `processing` or
+`error`):
 
 ```bash
-curl -X PATCH "$API/v1/jobs/$JOB" -H "X-API-Key: $KEY" -H "Content-Type: application/json" -d '{"state": "cancelled"}'
+curl -X PATCH "$API/v1/jobs/$JOB" -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"state": "cancelled"}'
 ```
 
-`GET /v1/jobs` lists your jobs and can filter them by state, engine and date.
-
-## The metadata file
-
-A job takes one metadata file, built from what the [batch directory](Preparing-input#the-batch-directory) holds beside
-its pages. It is a JSON object with up to three keys, each optional:
-
-| Key | Content |
-|---|---|
-| `proarc_json` | The batch's `packageInfo.json`, its [ProArc record](Preparing-input#proarc-record). |
-| `metakat_json` | The batch's `metakat.json`, its [known values](Preparing-input#known-values). |
-| `engine_config_override` | Changes to the engine's configuration for this job. Meant for operators testing engine options; leave it out unless you were told which option to change. |
-
-For example:
-
-```json
-{
-  "proarc_json": { "type": "monograph", "objects": [ ... ] },
-  "metakat_json": { "batch_id": "...", "elements": [ ... ] },
-  "engine_config_override": null
-}
-```
-
-An absent key and a `null` one mean the same: nothing is supplied. Any other key makes the job fail. A file that is a
-plain ProArc record, with none of the three keys, is also accepted and read as `proarc_json`. `submit_job`
-([below](#with-metakat-installed)) builds the file itself.
+**Get Jobs** (`GET /v1/jobs`) lists your jobs and can filter them by state, engine and date.
 
 ## Job states
 
@@ -174,10 +208,30 @@ The answers you will meet most often, and what they mean:
 A job can be `done` and still have used less input than you sent: an unreadable ProArc record, for example, is skipped
 rather than failing the job (see [[Preparing input]]).
 
-## A ready-made client
+## Ready-made clients
 
-The DocAPI repository includes a command-line client that runs the whole sequence: it creates the job, uploads every
-image with its ALTO file and the metadata file, waits, and downloads and unpacks the result.
+Two command-line clients run the whole sequence: they create the job, upload every image with its ALTO file and the
+metadata file, wait, and download and unpack the result.
+
+### With MetaKat installed
+
+MetaKat's submission script, `submit_job`, takes a [batch directory](Preparing-input#the-batch-directory) as it is:
+
+```bash
+export DOCAPI_URL=https://metakat.smart.lib.cas.cz
+python -m metakat.worker.docapi.submit_job batch/ --engine monograph \
+  --api-key-file ~/.config/metakat/docapi_key --result-dir result/
+```
+
+- The batch holds the page images and their ALTO files, side by side or in `images/` and `alto/`.
+- A `metakat.json` and a ProArc `packageInfo.json` in the batch directory are sent with the job as its metadata file,
+  together with the file `--engine-config-override` names. You do not write the metadata file yourself.
+- The key comes from `--api-key-file` or `DOCAPI_API_KEY`, never from the command line.
+- Without `--engine`, the server's default engine runs. Without `--result-dir`, the job is only submitted.
+
+### Without MetaKat
+
+The DocAPI repository has a client of its own, which needs only DocAPI installed and the metadata file written by hand:
 
 ```bash
 pip install "doc-api[client] @ git+https://github.com/DCGM/DocAPI.git"
@@ -198,18 +252,3 @@ python -m doc_client.dummy_client \
   optional.
 - Without `--result-dir`, the client only submits the job and does not wait for it.
 
-### With MetaKat installed
-
-MetaKat has its own client, `submit_job`, which takes a batch directory as it is:
-
-```bash
-export DOCAPI_URL=https://metakat.smart.lib.cas.cz
-python -m metakat.worker.docapi.submit_job BATCH_DIR --engine monograph \
-  --api-key-file ~/.config/metakat/docapi_key --result-dir RESULT_DIR
-```
-
-- The batch holds the page images and their ALTO files, side by side or in `images/` and `alto/`.
-- A `metakat.json` and a ProArc `packageInfo.json` in the batch directory are sent with the job as its metadata file,
-  together with the file `--engine-config-override` names. You do not write the metadata file yourself.
-- The key comes from `--api-key-file` or `DOCAPI_API_KEY`, never from the command line.
-- Without `--engine`, the server's default engine runs. Without `--result-dir`, the job is only submitted.
