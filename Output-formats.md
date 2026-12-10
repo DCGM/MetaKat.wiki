@@ -298,23 +298,23 @@ Values that belong to one statement share a container: one imprint becomes one `
 associations come from JSON `groups`; ungrouped values receive separate containers. A page-range end is exported
 only when grouped with its start, and all page-range extents use `unit="pages"`.
 
-Three export details matter when comparing JSON with MODS:
+Three conventions decide what a MODS reader finds in the records:
 
 - Opening-page and TOC titles: a chapter/article's opening-page title is primary (`titleInfo` without `type`).
   Its TOC title is also written in ordinary MODS, in a separate `titleInfo type="alternative"`, together with its
   associated TOC subtitle and part number. Each reading has its own provenance assertions and evidence. If no
   opening-page title exists, the TOC title is primary. Parallel-language titles retain `type="translated"`.
   This follows the [clarification in issue #10](https://github.com/DCGM/MetaKat/issues/10#issuecomment-6039699177).
-  Other repeated fields keep their existing selection: opening-page agents take precedence by role, and a
-  same-language TOC synopsis backs the opening-page abstract in provenance. JSON retains both readings.
+  For other repeated fields, opening-page agents take precedence by role, and a same-language TOC synopsis backs
+  the opening-page abstract in provenance.
 - Publisher/printer statements: when a phrase such as “nákladem vlastním” and the resolved name share a group,
   MODS writes the phrase as the publication/manufacture agent's name. The resolved name goes into a `note` beginning
   `Skutečný nakladatel:` or `Skutečný tiskař:`. Without a phrase, the name itself is exported as the agent.
 - Names and classifications: name roles use `role/roleTerm` with `type="code"` and `authority="marcrelator"`.
-  Main names can carry `name@type`, but the current series-editor export omits it. A parallel title uses
+  Main names can carry `name@type`; series editors are written without it. A parallel title uses
   `titleInfo@type="translated"`; a known language uses `lang` on supported containers.
 
-For example, both title readings are present without interpreting the provenance extension:
+For example, a chapter with both title readings gives these titles, readable without the provenance extension:
 
 ```xml
 <mods:mods xmlns:mods="http://www.loc.gov/mods/v3" version="3.8">
