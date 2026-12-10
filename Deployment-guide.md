@@ -3,25 +3,7 @@ engines the workers run. Clients only ever see the API; how to use it is in the 
 
 ## The parts
 
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 150, "nodeSpacing": 20, "rankSpacing": 35}}}%%
-flowchart LR
-    Client[MetaCheck and other clients] <-->|jobs, pages, results| API
-    Admin[Administrator] <-->|API keys, engines| API
-    subgraph Server[Local API server]
-        API[MetaKat API on DocAPI] <--> DB[(PostgreSQL)]
-        API <--> Files[(Data volume: job files, results, engines)]
-    end
-    subgraph GPU[Local GPU servers]
-        Worker[MetaKat Workers, any number] <-.->|optional: VLM| Inference[Inference API, OpenAI-compatible]
-        Inference <-.->|local| Local[Local VLM, vLLM]
-    end
-    API <-->|jobs, files, engines, results| Worker
-    subgraph Ext[External VLM servers]
-        Providers[Model providers: OpenAI, Google, Anthropic; Qwen, Mistral, Llama; a local Czech provider]
-    end
-    Inference <-.->|external| Providers
-```
+![Deployment of the MetaKat service](images/deployment.svg)
 
 - **The MetaKat API** is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
   general API for batch document processing that other applications with similar needs can use as well. It stores

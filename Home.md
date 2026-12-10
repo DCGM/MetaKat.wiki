@@ -28,14 +28,7 @@ scan, and tell values read directly from the page from those MetaKat inferred.
 
 MetaKat works in stages. Each stage builds on the results of the one before it:
 
-```mermaid
-flowchart LR
-    Batch[Ordered page images + OCR] --> Numbers[Page numbers]
-    Numbers --> Types[Page types and document boundaries]
-    Types --> Biblio[Bibliographic metadata]
-    Biblio --> TOC[Table of contents and internal parts]
-    TOC --> Out[Described documents]
-```
+![Processing of a batch in the MetaKat Worker](images/pipeline.svg)
 
 1. **Page numbers.** MetaKat reads the page number printed on each page and works out the pagination of
    the whole document, including pages that carry no number. These get numbers in the NDK notation a
@@ -84,25 +77,7 @@ MetaKat runs as a web service. A client application, or a script, sends the batc
 waits until processing finishes, and downloads the result. Using it requires an API key. The service and
 its API documentation are at <https://metakat.smart.lib.cas.cz/docs>.
 
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 150, "nodeSpacing": 20, "rankSpacing": 35}}}%%
-flowchart LR
-    Client[MetaCheck and other clients] <-->|jobs, pages, results| API
-    Admin[Administrator] <-->|API keys, engines| API
-    subgraph Server[Local API server]
-        API[MetaKat API on DocAPI] <--> DB[(PostgreSQL)]
-        API <--> Files[(Data volume: job files, results, engines)]
-    end
-    subgraph GPU[Local GPU servers]
-        Worker[MetaKat Workers, any number] <-.->|optional: VLM| Inference[Inference API, OpenAI-compatible]
-        Inference <-.->|local| Local[Local VLM, vLLM]
-    end
-    API <-->|jobs, files, engines, results| Worker
-    subgraph Ext[External VLM servers]
-        Providers[Model providers: OpenAI, Google, Anthropic; Qwen, Mistral, Llama; a local Czech provider]
-    end
-    Inference <-.->|external| Providers
-```
+![Deployment of the MetaKat service](images/deployment.svg)
 
 The MetaKat API is a deployment of [DocAPI](https://github.com/DCGM/DocAPI), which is developed separately as a
 general API for batch document processing, so other applications that need it can use it as well. Behind the API,

@@ -14,15 +14,7 @@ hold several documents. The pipeline first finds their boundaries, then describe
 connects the documents into a higher-level hierarchy, such as the shared title of a multipart monograph, or the volumes
 and title of a periodical.
 
-```mermaid
-flowchart LR
-    Batch[Ordered scan batch] --> Numbers[Page numbers]
-    Numbers --> Types[Page types and document boundaries]
-    Types --> Final[Page numbers, final pass]
-    Final --> Biblio[Bibliographic metadata and hierarchy]
-    Biblio --> TOC[TOC: chapters and articles]
-    TOC --> Result[MetakatIO]
-```
+![Processing of a batch in the MetaKat Worker](images/pipeline.svg)
 
 | Stage | Configuration key | Decides |
 |---|---|---|
