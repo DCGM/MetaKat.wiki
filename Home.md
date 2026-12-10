@@ -47,9 +47,9 @@ MetaKat works in stages. Each stage builds on the results of the one before it:
    number and name, authors and other contributors with their roles, publisher, place and date of
    publication, edition, series, and for periodicals the volume and issue numbering. It then assembles the
    hierarchy: a periodical title with its volumes and issues, or a multipart work with its parts.
-4. **Table of contents and internal parts.** MetaKat reads the table of contents, finds the page each entry points
-   to, and checks the entry against the heading or opening page printed there. The result is the document's
-   chapter or article/review structure with page ranges and opening-page metadata.
+4. **Table of contents.** MetaKat reads the entries of the table of contents (extraction), finds the pages where
+   chapters, articles and reviews open (destination), and links each entry to its opening page (alignment). The
+   result is the document's chapter or article/review structure with page ranges and opening-page metadata.
 
 ## What you get back
 

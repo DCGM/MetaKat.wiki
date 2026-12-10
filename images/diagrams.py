@@ -177,11 +177,11 @@ def deployment(path, lang="en"):
 PIPELINE = {
     "en": dict(std="standard", vlm="standard or VLM",
                batch=[("Batch", "b"), "page images, OCR (ALTO),", "optional metadata"],
-               pagenum="1. Page numbers", types="2. Page types and document borders",
+               pagenum="1. Page numbers", types="2. Page types and document boundaries",
                doc="For each separated document", l_doc=["single books, volumes, periodical issues"],
-               biblio=[("3. Bibliographic", "b"), ("metadata", "b")], toc="4. Contents, chapters and articles",
-               tocpages="Table of contents pages", targets="Target pages",
-               assembly=[("Contents assembly", "b"), "aligned with the TOC entries,", "or from target pages only"],
+               biblio=[("3. Bibliographic", "b"), ("metadata", "b")], toc="4. Table of contents",
+               tocpages="Extraction: TOC pages", targets="Destination: opening pages",
+               assembly=[("Alignment", "b"), "TOC entries linked to opening", "pages, or opening pages only"],
                output="Output: MetaKat JSON and MODS records following NDK"),
 }
 
@@ -202,7 +202,7 @@ def pipeline(path, lang="en"):
     s.arrow([(935, 116), (935, 150), (175, 150), (175, y2 - 46)], label=t["l_doc"], at=(555, 142))
     s.box(40, y2 - 46, 270, 92, t["biblio"] + [vlm], size=15, kind="f3")
     s.group(332, 230, 828, 204, t["toc"], "f4", stage=True)
-    # TOC pages and target pages are read independently and both feed the contents assembly;
+    # extraction (TOC pages) and destination (opening pages) are read independently and both feed alignment;
     # a document need not have TOC pages (dashed)
     s.box(390, y2 - 68, 300, 62, [t["tocpages"], vlm], size=15, dashed=True, kind="f4t")
     s.box(390, y2 + 6, 300, 62, [t["targets"], vlm], size=15, kind="f4c")

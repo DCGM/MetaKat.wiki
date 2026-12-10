@@ -43,13 +43,14 @@ flowchart LR
 ## Engines
 
 An **engine** is a named, versioned configuration of the MetaKat pipeline. A job runs on one engine; when a job names
-none, the default engine is used. Every engine finds the page numbers, the page types, the separate books or issues in
-the batch and their bibliographic details from the title pages. The chapter and article engines also read the table of
-contents and link each entry to the page where it starts. All engines read page numbers and page types with the same
-models; they differ in what reads the title pages and the table of contents. The engines MetaKat ships, at the time of
-writing all at v1.9.0:
+none, the default engine is used. The pipeline has four stages (see [What it recognizes](Home#what-it-recognizes)):
+1. page numbers, 2. page types and document boundaries, 3. bibliographic metadata and 4. table of contents, whose
+extraction reads the TOC pages, destination finds the pages where chapters and articles open, and alignment links the
+two. Every engine runs stages 1 to 3; the chapter and article engines also run stage 4. Stages 1 and 2 and alignment
+work the same in every engine; the engines differ in the models of the other parts. The engines MetaKat ships, at the
+time of writing all at v1.9.0:
 
-| Engine | Documents | Title pages | Table of contents | Where entries start |
+| Engine | Documents | 3. Bibliographic metadata | 4. Extraction | 4. Destination |
 |---|---|---|---|---|
 | `monograph` | Books | YOLO | - | - |
 | `monograph.openai.gpt-6-luna.medium` | Books | GPT-6 Luna | - | - |

@@ -137,22 +137,23 @@ With an API model, page images leave your infrastructure for the API provider; c
 
 ## The released engines
 
-An engine runs the stages its configuration contains, in the fixed order page numbers, page types, bibliographic
-metadata, TOC; a stage left out is skipped. Engines that differ in their stages or models are separate engines. The
-registry defines these, all at v1.9.0:
+An engine runs the stages its configuration contains, in the fixed order 1. page numbers, 2. page types and document
+boundaries, 3. bibliographic metadata, 4. table of contents; a stage left out is skipped. Engines that differ in their
+stages or models are separate engines. The registry defines these, all at v1.9.0:
 
-| Engine | Bibliographic metadata | TOC | External service |
-|---|---|---|---|
-| `monograph` | YOLO, books | - | no |
-| `periodical` | YOLO, periodicals | - | no |
-| `chapter` | YOLO, books | YOLO, book chapters | no |
-| `chapter.vlm` | YOLO, books | local fine-tuned VLM, book chapters | no |
-| `article.vlm` | YOLO, periodicals | local fine-tuned VLMs, articles and reviews | no |
-| `monograph.openai.gpt-6-luna.medium` | GPT-6 Luna via OpenRouter, books | - | yes |
-| `periodical.openai.gpt-6-luna.medium` | GPT-6 Luna via OpenRouter, periodicals | - | yes |
-| `chapter.openai.gpt-6-luna.medium` | GPT-6 Luna via OpenRouter, books | GPT-6 Luna reads the TOC, YOLO the chapter headings | yes |
+| Engine | 3. Bibliographic metadata | 4. Extraction | 4. Destination | External service |
+|---|---|---|---|---|
+| `monograph` | metakat-monograph-biblio-yolo | - | - | no |
+| `monograph.openai.gpt-6-luna.medium` | GPT-6 Luna | - | - | yes |
+| `chapter` | metakat-monograph-biblio-yolo | metakat-chapter-toc-yolo | metakat-chapter-title-page-yolo | no |
+| `chapter.vlm` | metakat-monograph-biblio-yolo | metakat-chapter-toc-qwen | metakat-chapter-title-page-yolo | no |
+| `chapter.openai.gpt-6-luna.medium` | GPT-6 Luna | GPT-6 Luna | metakat-chapter-title-page-yolo | yes |
+| `periodical` | metakat-periodical-biblio-yolo | - | - | no |
+| `periodical.openai.gpt-6-luna.medium` | GPT-6 Luna | - | - | yes |
+| `article.vlm` | metakat-periodical-biblio-yolo | metakat-article-toc-qwen | metakat-article-title-page-qwen | no |
 
-All of them read page numbers and page types with the models above. The engines marked as using an external service
-send selected page images and their text to it; their descriptions say so to the users. `chapter.vlm` and
-`article.vlm` serve their models with vLLM on the worker, so they need a worker running the `-vllm` image, see
-[Deploying the worker](Deploying-the-worker#docker).
+All of them run stage 1, page numbers, with metakat-page-number-yolo and stage 2, page types and document boundaries,
+with metakat-page-type; alignment, the third part of stage 4, needs no model. GPT-6 Luna is reached through OpenRouter
+with medium reasoning effort. The engines marked as using an external service send selected page images and their text
+to it; their descriptions say so to the users. `chapter.vlm` and `article.vlm` serve their models with vLLM on the
+worker, so they need a worker running the `-vllm` image, see [Deploying the worker](Deploying-the-worker#docker).

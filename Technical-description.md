@@ -18,10 +18,10 @@ and title of a periodical.
 
 | Stage | Configuration key | Decides |
 |---|---|---|
-| [[Page number processing]] | `page_number` | The printed page number of every page, and NDK labels for unnumbered pages. |
-| [[Page type processing]] | `page_type` | The type and side of every page, and where each document starts. |
-| [[Bibliographic processing]] | `biblio` | What the title pages say, and how the documents form monographs, multipart works or periodical volumes and issues. |
-| [[TOC processing]] | `toc` | The chapters or articles of each document, from its table of contents, with their page ranges. |
+| 1. [Page numbers](Page-number-processing) | `page_number` | The printed page number of every page, and NDK labels for unnumbered pages. |
+| 2. [Page types and document boundaries](Page-type-processing) | `page_type` | The type and side of every page, and where each document starts. |
+| 3. [Bibliographic metadata](Bibliographic-processing) | `biblio` | What the title pages say, and how the documents form monographs, multipart works or periodical volumes and issues. |
+| 4. [Table of contents](TOC-processing) | `toc` | The chapters or articles of each document, from its table of contents, with their page ranges: extraction reads the entries, destination finds the opening pages, alignment links the two. |
 
 The page-number stage runs twice: before the page-type stage, to give it page numbers as evidence, and after it,
 when the document boundaries and page types are known.
@@ -49,7 +49,7 @@ memory, so that the next stage, or a local VLM server, finds the GPU free.
 | `page_number` | [`page_number_core_engine_yolo`](Page-number-processing#engine-yolo--alto-page_number_core_engine_yolo) | `page_number_bind_engine_base` |
 | `page_type` | [`page_type_core_engine_context`](Page-type-processing#engine-context-classification-page_type_core_engine_context), [`page_type_core_engine_vit`](Page-type-processing#engine-vit-page_type_core_engine_vit) | `page_type_bind_engine_base` |
 | `biblio` | [`biblio_core_engine_yolo_monograph`, `…_periodical`](Bibliographic-processing#engine-yolo--alto), [`biblio_core_engine_vlm_prompts_monograph`, `…_periodical`](Bibliographic-processing#engine-vision-language-model) | [`biblio_bind_engine_monograph`, `biblio_bind_engine_periodical`](Bibliographic-processing#building-the-hierarchy) |
-| `toc` | [`toc_core_engine_pipeline`](TOC-processing#the-three-stage-pipeline), composed of an extraction, a destination and an alignment engine | [`toc_bind_engine_base`, `toc_bind_engine_article`](TOC-processing#writing-the-result) |
+| `toc` | [`toc_core_engine_pipeline`](TOC-processing#extraction-destination-and-alignment), composed of an extraction, a destination and an alignment engine | [`toc_bind_engine_base`, `toc_bind_engine_article`](TOC-processing#writing-the-result) |
 
 ## Configuration
 

@@ -8,10 +8,10 @@ This page explains how the stage works and what decides its results. The data mo
 engine options are in the [TOC README](https://github.com/DCGM/MetaKat/blob/main/metakat/toc/README.md).
 
 - [What the stage does](#what-the-stage-does)
-- [The three-stage pipeline](#the-three-stage-pipeline)
-- [Stage 1: reading the TOC](#stage-1-reading-the-toc)
-- [Stage 2: reading the destination pages](#stage-2-reading-the-destination-pages)
-- [Stage 3: aligning entries to pages](#stage-3-aligning-entries-to-pages)
+- [Extraction, destination and alignment](#extraction-destination-and-alignment)
+- [Extraction: reading the TOC](#extraction-reading-the-toc)
+- [Destination: reading the opening pages](#destination-reading-the-opening-pages)
+- [Alignment: linking entries to pages](#alignment-linking-entries-to-pages)
 - [Writing the result](#writing-the-result)
 - [Configurations](#configurations)
 - [When a TOC is not resolved](#when-a-toc-is-not-resolved)
@@ -43,37 +43,37 @@ TOC readings and opening-page readings are always kept apart. Fields read in the
 Like the other stages, TOC processing is split into a **core** engine, which analyses the pages, and a **bind**
 engine, which writes its result into `MetakatIO` and decides nothing of its own.
 
-## The three-stage pipeline
+## Extraction, destination and alignment
 
-The core engine, `toc_core_engine_pipeline`, is composed of three stages. Each one can be replaced by another
+The core engine, `toc_core_engine_pipeline`, is composed of three parts. Each one can be replaced by another
 implementation, such as a different model or algorithm, without changing the other two.
 
 ```mermaid
 flowchart LR
-    T[TOC pages] --> E[1. Extraction<br/>read the TOC entries]
-    N[Other pages] --> D[2. Destination<br/>read headings and openings]
-    E --> A[3. Alignment<br/>match entries to pages]
+    T[TOC pages] --> E[Extraction<br/>read the TOC entries]
+    N[Other pages] --> D[Destination<br/>read headings and openings]
+    E --> A[Alignment<br/>link entries to pages]
     D --> A
     P[Physical page numbers] --> A
     A --> R[Chapters / articles<br/>with page ranges]
 ```
 
-1. **Extraction** reads the TOC pages together and returns one hierarchical TOC, even when it spans several pages.
-2. **Destination** reads the remaining pages of the document and proposes where parts may begin: chapter headings
-   in books, article and review openings in periodicals.
-3. **Alignment** connects each TOC entry to its first page, using the printed page numbers, the headings found by
-   stage 2, or both, and determines where each part ends.
+- **Extraction** reads the TOC pages together and returns one hierarchical TOC, even when it spans several pages.
+- **Destination** reads the remaining pages of the document and proposes where parts may begin: chapter headings
+  in books, article and review openings in periodicals.
+- **Alignment** links each TOC entry to its first page, using the printed page numbers, the headings found by
+  destination, or both, and determines where each part ends.
 
 The pipeline around them:
 
 - uses the longest consecutive run of `tableOfContents` pages as the TOC. A document without any is left without
   internal parts;
-- skips stages 2 and 3 when extraction finds no entries;
+- skips destination and alignment when extraction finds no entries;
 - ignores destination evidence found on the TOC pages themselves;
 - finally removes entries that have no title, reviewed work or designation anywhere (for example, a page number
   read without its text). Their children move up a level.
 
-## Stage 1: reading the TOC
+## Extraction: reading the TOC
 
 Three extraction engines are available.
 
@@ -115,7 +115,7 @@ way as for the prompt-based engine.
 The model is configured under `vlm.vllm_server`. A reply must be complete: when a dense window still runs out of
 output tokens, the engine splits the window in two and reads both halves in order, carrying the context across.
 
-## Stage 2: reading the destination pages
+## Destination: reading the opening pages
 
 Two engines read the pages the entries point to: one for books, one for periodicals.
 
@@ -130,16 +130,16 @@ A fine-tuned local Qwen3.5 model reads each non-TOC page of a periodical issue a
 openings on it. Each proposal carries the title, subtitle, agents, author ciphers, reviewed works and genre printed
 there. One page may hold several openings. Like the windowed engine, it is configured under `vlm.vllm_server`.
 
-## Stage 3: aligning entries to pages
+## Alignment: linking entries to pages
 
 Alignment is the core decision of the stage, made by the fuzzy alignment engine (`toc_alignment_engine_fuzzy`). It
 combines two independent kinds of evidence, and works with either one alone:
 
 - **Page numbers.** The page reference printed in the TOC (for a range or list, its first page) is compared with
   the physical page numbers read by the page-number stage. Arabic and Roman numerals are distinguished.
-- **Titles.** The TOC title is compared with the headings and openings found by stage 2, using a fuzzy similarity
+- **Titles.** The TOC title is compared with the headings and openings found by destination, using a fuzzy similarity
   that ignores case, accents and punctuation. A heading may contain more than its TOC entry (`1. ÚVOD` matches
-  `Úvod`), but a short or stray heading cannot match a long entry. When stage 2 reads them, reviewed works,
+  `Úvod`), but a short or stray heading cannot match a long entry. When destination reads them, reviewed works,
   subtitles, agents and author ciphers are compared too.
 
 The alignment proceeds in two steps:
