@@ -296,8 +296,7 @@ Every value MetaKat writes into a MODS record was read from a page, chosen by a 
 set by a person. The provenance extension says, for each such value, where it came from: the page and the image
 region it was read from, how confident MetaKat was, and which software produced it. It sits in one `mods:extension`
 at the end of the record, so a reader that does not need it skips it. The format is MetaKat's own, not a PREMIS
-record, in the namespace `https://github.com/DCGM/MetaKat/ns/provenance/1.0`, written with the prefix `mkp` here;
-prefixes can vary, so match elements by the namespace URI. A record with no such value has no extension, and
+record, in the namespace `https://github.com/DCGM/MetaKat/ns/provenance/1.0`, written with the prefix `mkp` here. A record with no such value has no extension, and
 standalone MODS export leaves it out with `--no-provenance`. A chapter whose title MetaKat read on its opening page
 gives this record, with its other MODS fields left out:
 
