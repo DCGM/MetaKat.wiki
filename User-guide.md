@@ -5,13 +5,17 @@ description.
 
 ## The service
 
-MetaKat runs as a web service behind an HTTP API, **MetaKatAPI**, built on [DocAPI](https://github.com/DCGM/DocAPI),
-at <https://metakat.smart.lib.cas.cz>. Its interactive documentation, <https://metakat.smart.lib.cas.cz/docs>, lists
-every endpoint, request and response, and is the authoritative reference for the API itself. This guide covers what
-is specific to MetaKat: the content of the files you send and receive, and the steps and states you meet in practice.
+MetaKat runs as a web service, **MetaKatAPI**, an HTTP API built on [DocAPI](https://github.com/DCGM/DocAPI). One
+public instance is currently available, at <https://metakat.smart.lib.cas.cz>. Its interactive Swagger documentation,
+at [`/docs`](https://metakat.smart.lib.cas.cz/docs), lists every endpoint with its requests and responses and lets you
+try them out; it is the authoritative reference for the API itself. A monitor page, at
+[`/monitor`](https://metakat.smart.lib.cas.cz/monitor), shows the progress of your jobs and the activity of the
+service once you sign in with your API key. The service can also e-mail you a report when each of your jobs finishes.
 
-Every request needs an **API key**, sent in the `X-API-Key` header. Keys are issued by the operators of the service;
-to obtain one for the public service, contact <ikohut@fit.vutbr.cz>. A key sees only the jobs created with it.
+Every request needs an **API key**, sent in the `X-API-Key` header; a key sees only the jobs created with it. Keys for
+the public instance are requested at <ikohut@fit.vutbr.cz>; give an e-mail address with the request if you want the
+job reports. This guide covers what is specific to MetaKat: the content of the files you send and receive, and the
+steps and states you meet in practice.
 
 ## Engines
 
