@@ -101,32 +101,34 @@ The engines of each stage:
 
 ## How the stages decide
 
-**Detection on the ALTO.** The base of reading the pages is a set of YOLO detectors, one trained for each task: page
-numbers, the fields of title pages, the entries of a table of contents and chapter headings. The text of a detected region comes from the
-page's ALTO, or, for page numbers, from a shared PERO OCR line reader that reads the region in the scan. Every value
-therefore keeps the page, the bounding box and the ALTO words it was read from, with a confidence.
+Every stage takes its values from what is printed on the pages and keeps where it read them: the page, the bounding
+box and the ALTO words, with a confidence. Most of the reading is done by YOLO detectors, one trained for each task,
+whose regions take their text from the page's ALTO. The bibliographic and TOC stages can read the pages with a
+vision-language model instead: through an API with prompts developed for each kind of page, as the `openai` engines do
+with GPT-6 Luna, or with MetaKat's fine-tuned Qwen3.5 models running locally, as the `.vlm` engines do. A model answers
+with text, which MetaKat locates among the ALTO words, so that its values keep the same evidence.
 
-**Vision-language models.** The bibliographic and TOC stages can read the pages with a vision-language model instead:
-through an API with prompts developed for each kind of page, as the `openai` engines do with GPT-6 Luna, or with
-MetaKat's fine-tuned Qwen3.5 models running locally, as the `.vlm` engines do. They read more than a detector, such as
-names with their roles, parallel titles, reviewed works and which values belong together. A model answers with text,
-which MetaKat locates among the ALTO words, so that its values keep the same evidence.
+**Page numbers.** A YOLO detector finds the printed number on each page, and a shared PERO OCR line reader reads it
+from the scan. No page is judged alone: the numbers of a document are checked as a sequence, which corrects misread
+numbers, recovers missed ones and gives unnumbered pages their labels under the NDK rules.
 
-**Pages in context.** No page is judged alone. Page numbers read on single pages are checked against the whole
-document, whose sequence corrects misread numbers, recovers missed ones and gives unnumbered pages their labels under
-the NDK rules. Page types, sides and document starts are predicted by a model that reads the whole batch as a
-sequence of pages, each described by its image, its OCR text, its layout and its page number: a page between a title
-page and a table of contents is not a cover.
+**Page types and document boundaries.** A model reads the whole batch as a sequence of pages, each described by its
+image, its OCR text, its layout and its page number, and predicts the type and side of every page and where each
+document starts. Each page is thus judged in its context: a page between a title page and a table of contents is not
+a cover.
 
-**Hierarchy from the title pages.** The bibliographic stage reads each run of title pages as one record and decides
-from the records how the documents bind together: into monographs and the parts of a multipart monograph, or into a
-periodical's issues, volumes and title.
+**Bibliographic metadata.** The stage reads each run of title pages as one record. A YOLO detector finds fields such
+as the title, author, publisher, place and date, or the volume and issue number; a vision-language model reads more,
+such as names with their roles, parallel titles and which values belong together. From the records, the stage decides
+how the documents bind together: into monographs and the parts of a multipart monograph, or into a periodical's
+issues, volumes and title.
 
-**TOC alignment.** The TOC stage reads the table of contents and, separately, the headings or article openings on the
-other pages, and then links each entry to its first page. Entries whose printed page reference matches exactly one
-page number are anchors, which fix the offset between the printed and the physical numbering. A constraint solver
-resolves the other entries together, in TOC order, using each heading once and preferring an exact page-number
-match to a title match. An entry without a consistent page is left without one rather than guessed.
+**Table of contents.** The stage reads the entries of the table of contents and, separately, the chapter headings or
+article openings on the other pages, with YOLO detectors or with a vision-language model, which also reads bylines,
+parallel titles and reviewed works. It then links each entry to its first page. Entries whose printed page reference
+matches exactly one page number are anchors, which fix the offset between the printed and the physical numbering. A
+constraint solver resolves the other entries together, in TOC order, using each heading once and preferring an exact
+page-number match to a title match. An entry without a consistent page is left without one rather than guessed.
 
 ## Supplied values
 
