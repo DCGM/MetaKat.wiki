@@ -47,13 +47,14 @@ in groups:
 
 ## Worker
 
-The worker reads its settings from `worker.env`, which Compose passes into the container. A changed setting takes
-effect after `docker compose --env-file worker.env -f compose.worker.yml up -d`. Paths in the settings are paths inside
-the container, where the data directory is `/data`. The settings, in groups:
+The worker reads its settings from `.env`, which Compose passes into the container. A changed setting takes effect
+after `docker compose up -d`. Paths in the settings are paths inside the container, where the data directory is
+`/data`. The settings, in groups:
 
 | Setting | Default | Meaning |
 |---|---|---|
 | **Deployment** | | The image, DocAPI, the data, the key and the GPU. |
+| `WORKER_ENV_FILE` | `worker.env` | The file whose settings Compose passes into the container; `.env` when the settings are kept there. |
 | `WORKER_IMAGE` | none | The worker image: `ghcr.io/dcgm/metakat-worker:<release>`, or `<release>-vllm` for the engines with a local Qwen model. |
 | `API_URL` | `https://metakat.smart.lib.cas.cz` | The address of DocAPI, as the container reaches it. |
 | `WORKER_DATA_DIR` | none | The data directory on the host. |

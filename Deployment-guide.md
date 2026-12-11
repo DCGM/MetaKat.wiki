@@ -109,14 +109,16 @@ curl -s -X POST "$API/v1/admin/keys" -H "X-API-Key: $ADMIN_KEY" -H "Content-Type
 chmod 600 worker.key
 ```
 
-On the worker machine, put the key, `compose.worker.yml` of the release and a `worker.env` into one directory, and
-start the worker:
+On the worker machine, put the key, the release's `compose.worker.yml` saved as `compose.yml` and a `.env` with the
+settings into one directory, and start the worker. `WORKER_ENV_FILE` tells Compose to pass the settings from `.env`
+into the container as well:
 
 ```bash
 RELEASE=https://raw.githubusercontent.com/DCGM/MetaKat/v1.3.1
-curl -fLO $RELEASE/metakat/worker/docapi/docker/compose.worker.yml
+curl -fL -o compose.yml $RELEASE/metakat/worker/docapi/docker/compose.worker.yml
 mkdir -p data
-cat > worker.env <<EOF
+cat > .env <<EOF
+WORKER_ENV_FILE=.env
 WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:v1.3.1
 API_URL=https://metakat.example.org
 WORKER_DATA_DIR=$PWD/data
@@ -124,8 +126,8 @@ WORKER_KEY_PATH=$PWD/worker.key
 WORKER_UID=$(id -u)
 WORKER_GID=$(id -g)
 EOF
-docker compose --env-file worker.env -f compose.worker.yml up -d
-docker compose --env-file worker.env -f compose.worker.yml logs -f worker
+docker compose up -d
+docker compose logs -f worker
 ```
 
 The worker keeps its jobs, the models it downloads and its logs in `data/` on the host, where you can watch them. The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `v1.3.1-vllm`,

@@ -24,7 +24,7 @@ newest release; pin the full release, so that a worker changes only when you upd
 
 The engines whose name contains `openai` call GPT-6 Luna through OpenRouter, with the OpenRouter key of the worker.
 Put the key into `secrets/openrouter.key` in the worker's data directory, readable only by the worker's account, and
-add to `worker.env`:
+add to `.env`:
 
 ```bash
 OPENROUTER_API_KEY_FILE=/data/secrets/openrouter.key
@@ -36,8 +36,8 @@ The key stays on the worker; it never travels with the engine or the job.
 
 `API_URL` is the address of DocAPI as seen from inside the container, where `localhost` is the container itself. When
 DocAPI runs on the same machine and listens only on its loopback, as when you try the service out, set
-`API_URL=http://127.0.0.1:9999` and let the worker use the host's network with a second Compose file,
-`compose.local-api.yml`:
+`API_URL=http://127.0.0.1:9999` and let the worker use the host's network with a `compose.override.yml` beside
+`compose.yml`, which Compose reads with it:
 
 ```yaml
 services:
@@ -45,24 +45,22 @@ services:
     network_mode: host
 ```
 
-Add `-f compose.local-api.yml` after `-f compose.worker.yml` to every `docker compose` command.
-
 ## More workers
 
 Each worker processes one batch at a time, so more workers process more batches at once. Each gets a directory of its
-own with its `worker.env`, a data directory and a key, and a Compose project name of its own, `docker compose -p
-worker-2 ...`, when several run on one machine. `GPU_ID` gives each its GPU. Two workers can share a GPU when it holds
+own with its `compose.yml`, `.env`, data directory and key; on one machine the directories need different names, since
+Compose names the project after the directory. `GPU_ID` gives each its GPU. Two workers can share a GPU when it holds
 both of their models; with the `-vllm` image, lower `VLLM_GPU_MEMORY_UTILIZATION` from its default, which takes 85 %
 of the GPU.
 
 ## Updating
 
-Wait until the worker is idle, since stopping it interrupts its job. Then set `WORKER_IMAGE` in `worker.env` to the
+Wait until the worker is idle, since stopping it interrupts its job. Then set `WORKER_IMAGE` in `.env` to the
 new release and run:
 
 ```bash
-docker compose --env-file worker.env -f compose.worker.yml pull
-docker compose --env-file worker.env -f compose.worker.yml up -d
+docker compose pull
+docker compose up -d
 ```
 
 Going back is the same with the previous release. The data directory stays as it is, and the engines are updated in
