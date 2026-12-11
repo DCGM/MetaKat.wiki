@@ -23,13 +23,13 @@ datasets MetaKat is trained and evaluated on, with their annotation instructions
 
 ## Purpose and approach
 
-Scanning produces long, ordered runs of page images, usually with OCR text in ALTO XML beside them.
+Scanning produces long, ordered runs of page images, usually with their OCR text beside them.
 Turning such a run into catalog records is mostly manual work: someone has to page through the scans,
 mark where each volume or issue starts, assign page numbers and page types, copy the title, authors,
 publisher and dates from the title page, and transcribe the table of contents.
 
 MetaKat does this first pass automatically, so that a cataloguer checks and corrects a proposal against the scan
-instead of typing it. You give it a **batch**: the page images of one scanning run, in order, with their ALTO files. A
+instead of typing it. You give it a **batch**: the page images of one scanning run, in order, with their OCR text. A
 batch may contain several documents, for example a bound year of a journal holding many issues, or several volumes of
 a multipart work. MetaKat:
 
