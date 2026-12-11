@@ -87,11 +87,12 @@ MetaKat is the outcome of research in the project, which designed its processing
   the page's OCR words, so its values keep the same evidence as those read by the detectors.
 
 <!-- pdf:only
-MetaKat is written in Python 3.12, which connects the parts: the data model of the result, the pipeline, its engines
+MetaKat is written in Python 3.12, which connects its parts: the data model of the result, the pipeline, its engines
 and the worker. Established libraries do the generic work, such as PyTorch for the neural networks, Ultralytics for
-the detectors, OR-Tools for constraint solving and vLLM for serving the models; the methods, the trained models and
-the datasets above are MetaKat's own. MetaKat is a standalone system that works with existing ones, such as ProArc
-and DocAPI, through their interfaces.
+the detectors, OR-Tools for constraint solving and vLLM for serving the models, while the methods, the trained models
+and the datasets above are MetaKat's own. MetaKat is therefore not an information system assembled from known
+methods, nor added functions or an adaptation of an existing application: it is a standalone system that works with
+existing ones, such as ProArc and DocAPI, only through their interfaces.
 -->
 
 ## What it recognizes
