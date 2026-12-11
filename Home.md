@@ -1,7 +1,6 @@
 MetaKat reads digitized books and periodicals and describes them: it finds where each document begins and
 ends, what every page is, what is printed on the title pages, and how the table of contents maps onto the
-pages. Its output is structured, catalog-ready metadata, so that people describing a scanned collection
-can check and correct a proposal instead of typing everything by hand.
+pages. Its output is structured, catalog-ready metadata.
 
 <!-- pdf:skip -->
 MetaKat is an output of the project Smart digiline – machine learning for digitization of printed heritage
@@ -37,9 +36,12 @@ or, for a value supplied with the batch, the catalogue record or the person it c
 
 ## What is new in MetaKat
 
-No other tool currently automates this first pass over a scanning run for Czech libraries. MetaKat writes its result as
-MODS records under the NDK rules, the form in which Czech libraries record their digitized documents, so it plugs into
-their existing digitization workflow. Its most distinctive parts are:
+In practice, MetaKat turns describing a scanned collection from typing into checking. A cataloguer receives a
+proposal for the whole scanning run, already divided into documents, with page numbers, page types, bibliographic
+records and tables of contents, and corrects it against the scan. No other tool currently automates this first pass
+for Czech libraries. MetaKat writes MODS records under the NDK rules, the form in which Czech libraries record their
+digitized documents, and it can start from the ProArc record of the scan, so it plugs into their existing
+digitization workflow. Its solution rests on:
 
 - **Models tailored to Czech library collections.** The detectors, the page-type model and the fine-tuned
   vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
