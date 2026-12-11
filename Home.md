@@ -12,6 +12,38 @@ Software MetaKat je výstupem projektu Smart digilinka – strojové učení pro
 <https://smart.lib.cas.cz/>.
 <!-- /pdf:skip -->
 
+MetaKat is openly available without registration. Its source code is at <https://github.com/DCGM/MetaKat>, its
+worker runs from the published container images `ghcr.io/dcgm/metakat-worker`, and its models are downloaded from
+Hugging Face, so any institution can run its own MetaKat service, as the [[Deployment guide]] describes. The project's
+service, with its API documentation, is at <https://metakat.smart.lib.cas.cz/docs>.
+
+MetaKat's own code is under the [MIT License](https://github.com/DCGM/MetaKat/blob/main/LICENSE). The worker images
+also contain [Ultralytics](https://github.com/ultralytics/ultralytics), which runs the YOLO detectors, and
+[PyMuPDF](https://github.com/pymupdf/PyMuPDF), which writes the interactive PDF, both under the GNU Affero General
+Public License v3. The images as a whole are therefore distributed under AGPL-3.0, and their complete source is the
+MetaKat repository with the packages pinned in `metakat/worker/docapi/docker/requirements*.lock`. This does not affect
+MetaKat's outputs, nor programs that use MetaKat through its API. The models are each under the license on their
+model card: the YOLO detectors under AGPL-3.0, the fine-tuned Qwen models under Apache-2.0 and the PERO OCR model
+under BSD-3-Clause.
+
+<!-- pdf:only
+This document is MetaKat's user manual and its technical documentation. The rest of this introduction describes the
+purpose of MetaKat and the research its solution rests on, and the following chapters are organized by what you want
+to do:
+
+- The **[User guide](User-guide)** is for anyone sending batches to MetaKat or integrating it into another product:
+  what to send, how to send it, what comes back.
+- The **[Deployment guide](Deployment-guide)** is for administrators running their own MetaKat service: the
+  architecture of the service and how to install, configure and update it.
+- The **[Technical description](Technical-description)** is for readers who want to know how MetaKat is implemented:
+  the pipeline, its engines and how its stages decide.
+- The **appendix** lists the fields of the output, the released engines with their models, and the settings of DocAPI
+  and the worker.
+
+The online documentation, which also describes each stage of the pipeline with its engines, the datasets MetaKat is
+trained and evaluated on and their annotation instructions, is at <https://github.com/DCGM/MetaKat/wiki>.
+-->
+
 ## What MetaKat is
 
 Digitization produces long, ordered runs of page images, usually with OCR text in ALTO XML beside them.
@@ -142,22 +174,9 @@ The engine decides which model each stage uses, and every engine's description s
 external provider. Engines without a VLM, and engines with local models only, keep the whole batch on MetaKat's own
 machines.
 
-## License
-
-MetaKat's own code is under the [MIT License](https://github.com/DCGM/MetaKat/blob/main/LICENSE). The models are
-published on Hugging Face, each under the license on its model card: the YOLO detectors under AGPL-3.0, the fine-tuned
-Qwen models under Apache-2.0 and the PERO OCR model under BSD-3-Clause.
-
-The worker images, `ghcr.io/dcgm/metakat-worker`, also contain third-party packages under their own licenses. Two of
-them are under the GNU Affero General Public License v3: [Ultralytics](https://github.com/ultralytics/ultralytics),
-which runs the YOLO detectors, and [PyMuPDF](https://github.com/pymupdf/PyMuPDF), which writes the interactive PDF.
-The images as a whole are therefore distributed under AGPL-3.0, and their complete source is the MetaKat repository
-with the packages pinned in `metakat/worker/docapi/docker/requirements*.lock`. This does not affect MetaKat's outputs,
-nor programs that use MetaKat through its API.
-
+<!-- pdf:skip -->
 ## Where to read next
 
-<!-- pdf:skip -->
 The rest of this wiki is organized by what you want to do:
 
 | Section | For whom |
@@ -169,19 +188,3 @@ The rest of this wiki is organized by what you want to do:
 | **[[Publications]]** | Papers connected to the project. |
 | **[[Annotation instructions]]** | Annotators working on the MetaKat datasets in Label Studio. |
 <!-- /pdf:skip -->
-<!-- pdf:only
-The rest of this manual is organized by what you want to do:
-
-- The **[User guide](User-guide)** is for anyone sending batches to MetaKat or integrating it into another product:
-  what to send, how to send it, what comes back.
-- The **[Deployment guide](Deployment-guide)** is for administrators running their own MetaKat service.
-- The **[Technical description](Technical-description)** is for readers who want to know how the pipeline works
-  inside and how its stages decide.
-- The **appendix** lists the fields of the output, the released engines with their models, and the settings of DocAPI
-  and the worker.
-
-The online documentation, which also describes each stage of the pipeline with its engines, the datasets MetaKat is
-trained and evaluated on and their annotation instructions, is at <https://github.com/DCGM/MetaKat/wiki>.
--->
-
-The source code is at <https://github.com/DCGM/MetaKat>.
