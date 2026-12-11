@@ -80,11 +80,11 @@ curl -H "X-API-Key: $ADMIN_KEY" "$API/v1/me"
 
 The engines come from the engine registry in the MetaKat repository, which registers each engine in DocAPI with
 references to its models on Hugging Face; the workers download the models themselves. Run it on any machine with Python 3.12 or newer that
-reaches the service, from the release your workers will run. The examples use `v1.3.1`; take the newest of the
+reaches the service, from the release your workers will run. The examples use `v1.4.0`; take the newest of the
 [releases](https://github.com/DCGM/MetaKat/tags) and the same one for the worker image below:
 
 ```bash
-git clone --branch v1.3.1 https://github.com/DCGM/MetaKat.git && cd MetaKat
+git clone --branch v1.4.0 https://github.com/DCGM/MetaKat.git && cd MetaKat
 python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[registry]"
 DOCAPI_API_KEY=$ADMIN_KEY python -m metakat.engine_registry build --upload --activate --cleanup \
     --output-dir /tmp/metakat-engines --docapi-url "$API" \
@@ -121,16 +121,15 @@ chmod 600 worker.key
 ```
 
 On the worker machine, put the key, the release's `compose.worker.yml` saved as `compose.yml` and a `.env` with the
-settings into one directory, and start the worker. `WORKER_ENV_FILE` tells Compose to pass the settings from `.env`
-into the container as well:
+settings into one directory, and start the worker. Compose reads `.env` both for its own settings and to pass the
+worker's into the container:
 
 ```bash
-RELEASE=https://raw.githubusercontent.com/DCGM/MetaKat/v1.3.1
+RELEASE=https://raw.githubusercontent.com/DCGM/MetaKat/v1.4.0
 curl -fL -o compose.yml $RELEASE/metakat/worker/docapi/docker/compose.worker.yml
 mkdir -p data
 cat > .env <<EOF
-WORKER_ENV_FILE=.env
-WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:v1.3.1
+WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:v1.4.0
 API_URL=https://metakat.example.org
 WORKER_DATA_DIR=$PWD/data
 WORKER_KEY_PATH=$PWD/worker.key
@@ -144,7 +143,7 @@ docker compose logs -f worker
 The worker keeps its jobs, the models it downloads and its logs in `data/` on the host, where you can watch them. Its
 log warns about unauthenticated requests to Hugging Face, which is harmless for the public models of the released
 engines; an `HF_TOKEN` in `.env` silences it and raises Hugging Face's rate limits. The plain image runs the engines
-registered above; for the `.vlm` engines use the `-vllm` image, `v1.3.1-vllm`, which takes 28 GB on disk against
+registered above; for the `.vlm` engines use the `-vllm` image, `v1.4.0-vllm`, which takes 28 GB on disk against
 14 GB. More workers are more such directories, each with a key of its own.
 
 ## Trying it out

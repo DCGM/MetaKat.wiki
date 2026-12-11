@@ -3,7 +3,7 @@ only the few in the [quick start](Deployment-guide) and changes the others when 
 here, such as connection pools, mail rate limits and subject templates, secret masking and the texts of error
 messages, are listed with their defaults and descriptions in DocAPI's
 [`.env_example`](https://github.com/DCGM/DocAPI/blob/v1.7.0/doc_api/.env_example) and the worker's
-[`worker.env.example`](https://github.com/DCGM/MetaKat/blob/v1.3.1/metakat/worker/docapi/docker/worker.env.example).
+[`.env.example`](https://github.com/DCGM/MetaKat/blob/v1.4.0/metakat/worker/docapi/docker/.env.example).
 
 ## DocAPI
 
@@ -54,7 +54,7 @@ after `docker compose up -d`. Paths in the settings are paths inside the contain
 | Setting | Default | Meaning |
 |---|---|---|
 | **Deployment** | | The image, DocAPI, the data, the key and the GPU. |
-| `WORKER_ENV_FILE` | `worker.env` | The file whose settings Compose passes into the container; `.env` when the settings are kept there. |
+| `WORKER_ENV_FILE` | `.env` | The file whose settings Compose passes into the container. |
 | `WORKER_IMAGE` | none | The worker image: `ghcr.io/dcgm/metakat-worker:<release>`, or `<release>-vllm` for the engines with a local Qwen model. |
 | `API_URL` | `https://metakat.smart.lib.cas.cz` | The address of DocAPI, as the container reaches it. |
 | `WORKER_DATA_DIR` | none | The data directory on the host. |
