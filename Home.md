@@ -1,6 +1,6 @@
 In the digitization of books and periodicals, MetaKat reads their scans and describes them: it finds where each
-document begins and ends, what every page is, what is printed on the title pages, and how the table of contents maps
-onto the pages. Its output is structured, catalog-ready metadata.
+document begins and ends, what every page is, the documents' bibliographic metadata, and how the table of contents
+maps onto the pages. Its output is structured, catalog-ready metadata.
 
 <!-- pdf:skip -->
 MetaKat is an output of the project Smart digiline – machine learning for digitization of printed heritage
