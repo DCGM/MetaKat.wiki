@@ -30,12 +30,12 @@ This document is MetaKat's user manual and its technical documentation. The rest
 purpose of MetaKat and the research its solution rests on, and the following chapters are organized by what you want
 to do:
 
+- The **[Technical description](Technical-description)** is for readers who want to know how MetaKat is implemented:
+  the pipeline, its engines and how its stages decide.
 - The **[User guide](User-guide)** is for anyone sending batches to MetaKat or integrating it into another product:
   what to send, how to send it, what comes back.
 - The **[Deployment guide](Deployment-guide)** is for administrators running their own MetaKat service: the
   architecture of the service and how to install, configure and update it.
-- The **[Technical description](Technical-description)** is for readers who want to know how MetaKat is implemented:
-  the pipeline, its engines and how its stages decide.
 - The **appendix** lists the fields of the output, the released engines with their models, and the settings of DocAPI
   and the worker.
 
