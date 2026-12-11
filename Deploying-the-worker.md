@@ -1,4 +1,4 @@
-A worker takes one job at a time from DocAPI, downloads the job's engine when it does not have it yet, runs MetaKat
+A worker takes one job at a time from DocAPI, downloads the job's engine and its models when it does not have them yet, runs MetaKat
 and uploads the result. The [quick start](Deployment-guide#starting-a-worker) starts one with Docker; this page covers
 the choices around it. Its settings are listed in [Settings reference](Settings-reference#worker).
 
@@ -17,7 +17,7 @@ with [CDI support](https://docs.nvidia.com/datacenter/cloud-native/container-too
 `nvidia-ctk cdi list` shows the GPU. CUDA and everything else are inside the image. The `-vllm` image needs a driver
 that supports CUDA 13.0.
 
-Besides the full release, such as `v1.2.0`, each image is also tagged `v1.2`, `v1` and `latest`, which move to the
+Besides the full release, such as `v1.3.1`, each image is also tagged `v1.3`, `v1` and `latest`, which move to the
 newest release; pin the full release, so that a worker changes only when you update it.
 
 ## API keys
@@ -80,6 +80,7 @@ The worker keeps each job in a directory of its own in `jobs/` of its data direc
 | `worker.log` | The log of the job. |
 
 When a job fails, its client sees only a short message; the cause is in the job's `worker.log` and in `logs/worker.log`
-of the data directory. Beside `jobs/`, `engines/` holds the unpacked engine packages, several GB each. With
-`CLEANUP_JOB_DIR=true` the worker deletes the directory of each job it finished, and with `CLEANUP_OLD_ENGINES=true`
-the previous package of an engine that changed.
+of the data directory. Beside `jobs/`, `huggingface/` holds the models downloaded from Hugging Face, each once
+however many engines use it, and `engines/` the engines that come from DocAPI with their files; a Qwen model takes
+several GB. With `CLEANUP_JOB_DIR=true` the worker deletes the directory of each job
+it finished.

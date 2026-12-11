@@ -1,8 +1,8 @@
 How to run your own MetaKat service. Clients talk only to the MetaKat API, a deployment of
 [DocAPI](https://github.com/DCGM/DocAPI), which keeps the jobs in PostgreSQL and their files on a data volume and checks
 the API key of every request. Workers on GPU machines take the jobs one at a time, download the job's engine, a
-versioned pipeline configuration with its models, run MetaKat and upload the result. Workers ask DocAPI for jobs rather than
-DocAPI sending them, so a worker machine only needs to reach the DocAPI URL over HTTPS. It needs no public address or
+versioned pipeline configuration, and its models, run MetaKat and upload the result. Workers ask DocAPI for jobs rather than
+DocAPI sending them, so a worker machine only needs to reach the DocAPI URL over HTTPS, and Hugging Face for the models of the released engines. It needs no public address or
 open port and can sit on an internal network. Any number of workers can serve one DocAPI:
 
 ![Deployment of the MetaKat service](images/deployment.svg)
@@ -19,7 +19,7 @@ data under `/srv/docapi`:
 ```yaml
 services:
   doc-api:
-    image: ghcr.io/dcgm/doc-api:v1.6.0
+    image: ghcr.io/dcgm/doc-api:v1.7.0
     ports: ["9999:9999"]
     volumes: ["/srv/docapi/data:/app/doc_api_data"]
     env_file: .env
@@ -67,13 +67,13 @@ curl -H "X-API-Key: $ADMIN_KEY" "$API/v1/me"
 
 ## Registering the engines
 
-The engines are built from the engine registry in the MetaKat repository, which downloads their models from Hugging
-Face and uploads each engine to DocAPI. Run it on any machine with Python 3.12 that reaches the service, from the
-release your workers will run. The examples use `v1.2.0`; take the newest of the
+The engines come from the engine registry in the MetaKat repository, which registers each engine in DocAPI with
+references to its models on Hugging Face; the workers download the models themselves. Run it on any machine with Python 3.12 that reaches the service, from the
+release your workers will run. The examples use `v1.3.1`; take the newest of the
 [releases](https://github.com/DCGM/MetaKat/tags) and the same one for the worker image below:
 
 ```bash
-git clone --branch v1.2.0 https://github.com/DCGM/MetaKat.git && cd MetaKat
+git clone --branch v1.3.1 https://github.com/DCGM/MetaKat.git && cd MetaKat
 python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[registry]"
 DOCAPI_API_KEY=$ADMIN_KEY python -m metakat.engine_registry build --upload --activate --cleanup \
     --output-dir /tmp/metakat-engines --docapi-url "$API" \
@@ -85,16 +85,15 @@ detectors, and of the shared OCR, all active. A job that names no engine runs th
 default:
 
 ```bash
-curl -X PATCH "$API/v1/admin/engines/chapter/v1.9.0" -H "X-API-Key: $ADMIN_KEY" \
+curl -X PATCH "$API/v1/admin/engines/chapter/v1.12.0" -H "X-API-Key: $ADMIN_KEY" \
      -H "Content-Type: application/json" -d '{"default": true}'
 ```
 
 The other engines need more and can be added later with the same command and their names, or with `--all` in place of
 the names for every engine:
 
-- the `.vlm` engines carry Qwen models, so their packages are much larger: the build needs more disk space, the upload
-  takes longer and can run into the timeouts and upload limits of your reverse proxy, and the worker needs the `-vllm`
-  image;
+- the `.vlm` engines run Qwen models, so the worker needs the `-vllm` image and downloads several GB of models on the
+  first job of each;
 - the engines whose name contains `openai` call GPT-6 Luna through OpenRouter, so every worker needs an OpenRouter key,
   see [API keys](Deploying-the-worker#api-keys).
 
@@ -114,11 +113,11 @@ On the worker machine, put the key, `compose.worker.yml` of the release and a `w
 start the worker:
 
 ```bash
-RELEASE=https://raw.githubusercontent.com/DCGM/MetaKat/v1.2.0
+RELEASE=https://raw.githubusercontent.com/DCGM/MetaKat/v1.3.1
 curl -fLO $RELEASE/metakat/worker/docapi/docker/compose.worker.yml
 mkdir -p data
 cat > worker.env <<EOF
-WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:v1.2.0
+WORKER_IMAGE=ghcr.io/dcgm/metakat-worker:v1.3.1
 API_URL=https://metakat.example.org
 WORKER_DATA_DIR=$PWD/data
 WORKER_KEY_PATH=$PWD/worker.key
@@ -129,7 +128,7 @@ docker compose --env-file worker.env -f compose.worker.yml up -d
 docker compose --env-file worker.env -f compose.worker.yml logs -f worker
 ```
 
-The worker keeps its jobs, engine packages and logs in `data/` on the host, where you can watch them. The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `v1.2.0-vllm`,
+The worker keeps its jobs, the models it downloads and its logs in `data/` on the host, where you can watch them. The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `v1.3.1-vllm`,
 which is about 9 GB larger. More workers are more such directories, each with a key of its own.
 
 ## Trying it out

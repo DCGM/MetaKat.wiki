@@ -6,7 +6,7 @@ setup are in the [DocAPI repository](https://github.com/DCGM/DocAPI/tree/main/do
 ## Data and backups
 
 DocAPI keeps everything it receives and sends in its data directory, `/srv/docapi/data` in the quick start: the
-uploaded images, ALTO and metadata files, the results, the engine packages and its log, `logs/server.log`. Size it for
+uploaded images, ALTO and metadata files, the results, the files of engines that have them, and its log, `logs/server.log`. Size it for
 the batches you expect, or let DocAPI delete the files of finished jobs after a time with `DELETE_JOB_INPUTS_ON_COMPLETION`
 and `DELETE_JOB_OUTPUTS`. The database in `/srv/docapi/db` holds the jobs and the keys; back it up, for example with the
 `db-backup` service of the reference

@@ -1,7 +1,8 @@
-An engine is what a job runs: a named, versioned configuration of the MetaKat pipeline with a package of the models
-it uses. MetaKat's engines are defined in the
-[engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md) of the repository, which builds their
-packages from the models on Hugging Face and registers them in DocAPI, see
+An engine is what a job runs: a named, versioned configuration of the MetaKat pipeline and the models it uses. The
+released engines name their models on Hugging Face, from where the workers download them; an engine can also bring its
+model files with it from DocAPI. MetaKat's engines are defined in the
+[engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md) of the repository, which registers
+them in DocAPI, see
 [Registering the engines](Deployment-guide#registering-the-engines). A released version never changes; a changed model
 or setting is a new version. What the engines are for is described in [Engines](User-guide#engines).
 
@@ -10,25 +11,25 @@ or setting is a new version. What the engines are for is described in [Engines](
 Every engine finds page numbers with metakat-page-number-yolo v1.0.3 and page types and document boundaries with
 metakat-page-type v1.0.4, and reads text lines with the OCR engine pero-ocr-eu-cz-print-newspapers v1.0.0, which the
 registry registers as a private engine that workers use for every job. The engines differ in the models of the
-bibliographic stage and of the table of contents, whose alignment needs no model. The models of each engine's
-latest version, without the `metakat-` prefix of their names:
+bibliographic stage and of the table of contents, whose alignment needs no model. The latest version of every
+engine is v1.12.0, with these models, named without the `metakat-` prefix:
 
-| Engine | Version | Bibliographic metadata | TOC extraction | TOC destination |
-|---|---|---|---|---|
-| `monograph` | v1.9.0 | monograph-biblio-yolo v5.0.0 | - | - |
-| `monograph.vlm` | v1.11.0 | monograph-biblio-qwen v1.0.0 | - | - |
-| `monograph.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | - | - |
-| `chapter` | v1.9.0 | monograph-biblio-yolo v5.0.0 | chapter-toc-yolo v2.0.1 | chapter-title-page-yolo v2.0.1 |
-| `chapter.vlm` | v1.11.0 | monograph-biblio-qwen v1.0.0 | chapter-toc-qwen v1.0.0 | chapter-title-page-qwen v1.0.0 |
-| `chapter.openai.gpt-6-luna.medium` | v1.10.0 | GPT-6 Luna | GPT-6 Luna | chapter-title-page-qwen v1.0.0 |
-| `periodical` | v1.9.0 | periodical-biblio-yolo v5.0.0 | - | - |
-| `periodical.vlm` | v1.10.0 | periodical-biblio-qwen v1.0.0 | - | - |
-| `periodical.openai.gpt-6-luna.medium` | v1.9.0 | GPT-6 Luna | - | - |
-| `article.vlm` | v1.10.0 | periodical-biblio-qwen v1.0.0 | article-toc-qwen v1.0.0 | article-title-page-qwen v1.0.1 |
-| `article.openai.gpt-6-luna.medium` | v1.10.0 | GPT-6 Luna | GPT-6 Luna | article-title-page-qwen v1.0.1 |
+| Engine | Bibliographic metadata | TOC extraction | TOC destination |
+|---|---|---|---|
+| `monograph` | monograph-biblio-yolo v5.0.0 | - | - |
+| `monograph.vlm` | monograph-biblio-qwen v1.0.0 | - | - |
+| `monograph.openai.gpt-6-luna.medium` | GPT-6 Luna | - | - |
+| `chapter` | monograph-biblio-yolo v5.0.0 | chapter-toc-yolo v2.0.1 | chapter-title-page-yolo v2.0.1 |
+| `chapter.vlm` | monograph-biblio-qwen v1.0.0 | chapter-toc-qwen v1.0.0 | chapter-title-page-qwen v1.0.0 |
+| `chapter.openai.gpt-6-luna.medium` | GPT-6 Luna | GPT-6 Luna | chapter-title-page-qwen v1.0.0 |
+| `periodical` | periodical-biblio-yolo v5.0.0 | - | - |
+| `periodical.vlm` | periodical-biblio-qwen v1.0.0 | - | - |
+| `periodical.openai.gpt-6-luna.medium` | GPT-6 Luna | - | - |
+| `article.vlm` | periodical-biblio-qwen v1.0.0 | article-toc-qwen v1.0.0 | article-title-page-qwen v1.0.1 |
+| `article.openai.gpt-6-luna.medium` | GPT-6 Luna | GPT-6 Luna | article-title-page-qwen v1.0.1 |
 
 The engines with a Qwen model, the `.vlm` engines and the GPT-6 Luna chapter and article engines, need a worker with
-the `-vllm` image, and their packages of several GB take longer to build and upload. The engines with GPT-6 Luna need
+the `-vllm` image, and the worker downloads several GB of their models on the first job. The engines with GPT-6 Luna need
 an OpenRouter key on the worker, and send the title pages and TOC pages they read, with their text, to OpenRouter;
 their descriptions tell the users so.
 

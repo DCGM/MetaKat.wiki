@@ -51,7 +51,10 @@ options of each engine are described with the engine, on the page linked above, 
 
 Every option whose name ends in `_path`, `_dir`, `_paths` or `_dirs` is a path, or a list of paths. Relative paths are
 resolved against the directory of the configuration: for a local run the directory of the `--engine-config` file, for
-a DocAPI job the unpacked engine package. A DocAPI job whose paths lead outside the package fails.
+a DocAPI job the unpacked engine package. A DocAPI job whose paths lead outside the package fails. A path may also
+name files on Hugging Face as `hf://<owner>/<repo>@<tag or commit>[/<path>]`; they are downloaded into the Hugging
+Face cache, and the field gets their local path. The released engines name their models this way and DocAPI
+holds them without files; an engine can also come with its files in its package.
 
 ## Overrides
 
@@ -91,7 +94,7 @@ A client can change the engine's configuration for one job with `engine_config_o
 
 The override is merged as above, then the paths are resolved against the engine package; `--set` has no counterpart
 here. Two limits keep a job from reaching beyond its engine: paths must stay inside the package, and an override may not
-set up a local vision-language model (a `vllm_server` key anywhere), because that would start a process on the worker. It may
+add an `hf://` reference or set up a local vision-language model (a `vllm_server` key anywhere), because that would start a process on the worker. It may
 choose another API model. Either violation fails the job before any page is read.
 
 Overrides are meant for operators trying engine options. A result produced with an override is still recorded under the

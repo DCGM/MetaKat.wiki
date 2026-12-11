@@ -77,7 +77,7 @@ write and override configurations is described in the [[Configuration reference]
 The final configuration is logged before processing, with all secrets, such as API keys and passwords, redacted.
 
 The engines MetaKat ships are defined in the [engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md), which pins
-every model by its Hugging Face tag and sha256 and builds the engine packages from them.
+every model by its Hugging Face tag and sha256 and by default registers each engine in DocAPI with references to them.
 
 ## Supplied values
 
