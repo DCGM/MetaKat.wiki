@@ -59,6 +59,17 @@ methods, nor added functions or an adaptation of an existing application: it is 
 existing ones, such as ProArc and DocAPI, only through their interfaces.
 -->
 
+## License
+
+MetaKat's own code is under the [MIT License](https://github.com/DCGM/MetaKat/blob/main/LICENSE). The worker images
+also contain [Ultralytics](https://github.com/ultralytics/ultralytics), which runs the YOLO detectors, and
+[PyMuPDF](https://github.com/pymupdf/PyMuPDF), which writes the interactive PDF, both under the GNU Affero General
+Public License v3. The images as a whole are therefore distributed under AGPL-3.0, and their complete source is the
+MetaKat repository with the packages pinned in `metakat/worker/docapi/docker/requirements*.lock`. This does not affect
+MetaKat's outputs, nor programs that use MetaKat through its API. The models are each under the license on their
+model card: the YOLO detectors under AGPL-3.0, the fine-tuned Qwen models under Apache-2.0 and the PERO OCR model
+under BSD-3-Clause.
+
 ## What it recognizes
 
 MetaKat works in stages. Each stage builds on the results of the one before it:
@@ -138,17 +149,6 @@ Behind this layer, the model can be either:
 The engine decides which model each stage uses, and every engine's description says whether it sends pages to an
 external provider. Engines without a VLM, and engines with local models only, keep the whole batch on MetaKat's own
 machines.
-
-## License
-
-MetaKat's own code is under the [MIT License](https://github.com/DCGM/MetaKat/blob/main/LICENSE). The worker images
-also contain [Ultralytics](https://github.com/ultralytics/ultralytics), which runs the YOLO detectors, and
-[PyMuPDF](https://github.com/pymupdf/PyMuPDF), which writes the interactive PDF, both under the GNU Affero General
-Public License v3. The images as a whole are therefore distributed under AGPL-3.0, and their complete source is the
-MetaKat repository with the packages pinned in `metakat/worker/docapi/docker/requirements*.lock`. This does not affect
-MetaKat's outputs, nor programs that use MetaKat through its API. The models are each under the license on their
-model card: the YOLO detectors under AGPL-3.0, the fine-tuned Qwen models under Apache-2.0 and the PERO OCR model
-under BSD-3-Clause.
 
 <!-- pdf:only
 ## This manual
