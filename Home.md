@@ -37,22 +37,18 @@ or, for a value supplied with the batch, the catalogue record or the person it c
 
 ## What is new in MetaKat
 
-MetaKat automates the extraction of structural and descriptive metadata from scans of books and periodicals, and
-delivers it as MODS records under the NDK rules, the form in which Czech libraries record their digitized documents.
-It thus fits into the existing digitization workflow: a cataloguer checks and corrects a proposal instead of paging
-through the scans and typing the metadata by hand. No other tool currently does this for the Czech digitization
-workflow. What MetaKat recognizes is listed in [What it recognizes](#what-it-recognizes) below. Its most distinctive
-parts are:
+No other tool currently automates this first pass over a scanning run for Czech libraries. MetaKat writes its result as
+MODS records under the NDK rules, the form in which Czech libraries record their digitized documents, so it plugs into
+their existing digitization workflow. Its most distinctive parts are:
 
 - **Models tailored to Czech library collections.** The detectors, the page-type model and the fine-tuned
   vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
   prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published at
   ICDAR 2025 ([[Publications]]).
-- **Pages judged in context.** One model reads the whole batch as a sequence of pages, each with its image, OCR text,
-  layout and page number, and decides together the type and side of every page and where each document starts. This
-  is how a bound year of a journal is split into its issues.
-- **Evidence for every value.** Even when a vision-language model reads a page, its answer is located among the
-  page's OCR words, so every value can be traced to the scan and checked there.
+- **Pages judged in context.** Page types, sides and document starts are decided not page by page but by one model
+  reading the whole batch as a sequence. This is how a bound year of a journal is split into its issues.
+- **Evidence even from a language model.** When a vision-language model reads a page, its free-text answer is
+  located among the page's OCR words, so its values keep the evidence described above.
 
 <!-- pdf:only
 MetaKat is written in Python 3.12, which connects the parts: the data model of the result, the pipeline, its engines
