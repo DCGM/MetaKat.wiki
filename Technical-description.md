@@ -66,26 +66,22 @@ writes the core's result into `MetakatIO`, which goes on to the next stage. Afte
 validated and written:
 
 ```mermaid
-flowchart TD
-    Batch[Batch and supplied metadata] --> Initialize[Initialize MetakatIO]
-    Initialize --> Pair
+%%{init: {"flowchart": {"rankSpacing": 20, "nodeSpacing": 25}}}%%
+flowchart LR
+    Init[Initialize<br/>MetakatIO] --> Stage
 
     subgraph Stage[For each enabled stage]
-        Pair[Load the core and bind engines] --> Preprocess
-
+        direction TB
+        Pair[Load the core<br/>and bind engines] --> Bind
         subgraph Bind[Bind engine]
-            Preprocess[Prepare the input from MetakatIO]
-            Core[Core engine]
-            Postprocess[Write the result into MetakatIO]
-
-            Preprocess -->|Pages and evidence| Core
-            Core -->|Readings| Postprocess
+            direction TB
+            Preprocess[Prepare the input<br/>from MetakatIO] --> Core[Core engine] --> Postprocess[Write the result<br/>into MetakatIO]
         end
     end
 
-    Postprocess --> More{Another stage?}
-    More -->|Yes| Pair
-    More -->|No| Result[Validate and write the outputs]
+    Stage --> More{Another<br/>stage?}
+    More -->|Yes| Stage
+    More -->|No| Result[Validate and<br/>write outputs]
 ```
 
 <!-- pdf:only
