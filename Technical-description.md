@@ -23,11 +23,18 @@ options.
 MetaKat turns an ordered scan batch into documents with structured metadata and their internal parts. A batch can
 hold several documents. The pipeline first finds their boundaries, then describes each document and its parts, and
 connects the documents into a higher-level hierarchy, such as the shared title of a multipart monograph, or the volumes
-and title of a periodical. It does so in four stages:
+and title of a periodical.
+<!-- pdf:only
+It does so in the four stages shown in the [Introduction](Home#what-it-recognizes), each set up under its own key in
+the configuration and deciding one thing:
+-->
+<!-- pdf:skip -->
+It does so in four stages:
 
 ![Processing of a batch in the MetaKat Worker](images/pipeline.svg)
 
 Each stage is set up under its own key in the configuration and decides one thing:
+<!-- /pdf:skip -->
 
 | Stage | Configuration key | Decides |
 |---|---|---|
@@ -37,11 +44,37 @@ Each stage is set up under its own key in the configuration and decides one thin
 | 4. [Table of contents](TOC-processing) | `toc` | The chapters or articles of each document, from its table of contents, with their page ranges: extraction reads the entries, destination finds the opening pages, alignment links the two. |
 
 The page-number stage runs twice: before the page-type stage, to give it page numbers as evidence, and after it,
-when the document boundaries and page types are known.
+when the document boundaries and page types are known. All stages read and update one shared object, `MetakatIO`,
+described in [[Output formats]]. It starts from the batch and any supplied metadata ([[Input parsing]]), and is
+finally written as MetaKat JSON, MODS records and optionally an interactive PDF ([[Exporters]]).
 
-All stages read and update one shared object, `MetakatIO`, described in [[Output formats]]. It starts from the batch
-and any supplied metadata ([[Input parsing]]), and is finally written as MetaKat JSON, MODS records and optionally an
-interactive PDF ([[Exporters]]).
+## Core and bind engines
+
+Every stage is a pair of engines:
+
+- The **core** engine does the analysis. It receives page images and ALTO files, and returns readings with their
+  evidence: text, confidence, page, bounding box and ALTO IDs. It knows nothing about `MetakatIO`.
+- The **bind** engine connects the core to `MetakatIO`. It selects the pages to process, invokes the core, writes its
+  readings into the right elements, creates the IDs that link every value to its position on the page, and keeps
+  supplied values that are marked as known.
+
+<!-- pdf:only
+The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
+results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
+memory, so that the next stage, or a local VLM server, finds the GPU free.
+-->
+<!-- pdf:skip -->
+The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
+results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
+memory, so that the next stage, or a local VLM server, finds the GPU free. The engines of each stage:
+
+| Stage | Core engines | Bind engines |
+|---|---|---|
+| `page_number` | [`page_number_core_engine_yolo`](Page-number-processing#engine-yolo--alto-page_number_core_engine_yolo) | `page_number_bind_engine_base` |
+| `page_type` | [`page_type_core_engine_context`](Page-type-processing#engine-context-classification-page_type_core_engine_context), [`page_type_core_engine_vit`](Page-type-processing#engine-vit-page_type_core_engine_vit) | `page_type_bind_engine_base` |
+| `biblio` | [`biblio_core_engine_yolo_monograph`, `…_periodical`](Bibliographic-processing#engine-yolo--alto), [`biblio_core_engine_vlm_prompts_monograph`, `…_periodical`](Bibliographic-processing#engine-vision-language-model) | [`biblio_bind_engine_monograph`, `biblio_bind_engine_periodical`](Bibliographic-processing#building-the-hierarchy) |
+| `toc` | [`toc_core_engine_pipeline`](TOC-processing#extraction-destination-and-alignment), composed of an extraction, a destination and an alignment engine | [`toc_bind_engine_base`, `toc_bind_engine_article`](TOC-processing#writing-the-result) |
+<!-- /pdf:skip -->
 
 ## How the stages decide
 
@@ -71,34 +104,6 @@ other pages, and then links each entry to its first page. Entries whose printed 
 page number are anchors, which fix the offset between the printed and the physical numbering. A constraint solver
 resolves the other entries together, in TOC order, using each heading once and preferring an exact page-number
 match to a title match. An entry without a consistent page is left without one rather than guessed.
-
-## Core and bind engines
-
-Every stage is a pair of engines:
-
-- The **core** engine does the analysis. It receives page images and ALTO files, and returns readings with their
-  evidence: text, confidence, page, bounding box and ALTO IDs. It knows nothing about `MetakatIO`.
-- The **bind** engine connects the core to `MetakatIO`. It selects the pages to process, invokes the core, writes its
-  readings into the right elements, creates the IDs that link every value to its position on the page, and keeps
-  supplied values that are marked as known.
-
-<!-- pdf:only
-The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
-results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
-memory, so that the next stage, or a local VLM server, finds the GPU free.
--->
-<!-- pdf:skip -->
-The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
-results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
-memory, so that the next stage, or a local VLM server, finds the GPU free. The engines of each stage:
-
-| Stage | Core engines | Bind engines |
-|---|---|---|
-| `page_number` | [`page_number_core_engine_yolo`](Page-number-processing#engine-yolo--alto-page_number_core_engine_yolo) | `page_number_bind_engine_base` |
-| `page_type` | [`page_type_core_engine_context`](Page-type-processing#engine-context-classification-page_type_core_engine_context), [`page_type_core_engine_vit`](Page-type-processing#engine-vit-page_type_core_engine_vit) | `page_type_bind_engine_base` |
-| `biblio` | [`biblio_core_engine_yolo_monograph`, `…_periodical`](Bibliographic-processing#engine-yolo--alto), [`biblio_core_engine_vlm_prompts_monograph`, `…_periodical`](Bibliographic-processing#engine-vision-language-model) | [`biblio_bind_engine_monograph`, `biblio_bind_engine_periodical`](Bibliographic-processing#building-the-hierarchy) |
-| `toc` | [`toc_core_engine_pipeline`](TOC-processing#extraction-destination-and-alignment), composed of an extraction, a destination and an alignment engine | [`toc_bind_engine_base`, `toc_bind_engine_article`](TOC-processing#writing-the-result) |
-<!-- /pdf:skip -->
 
 ## Configuration
 
