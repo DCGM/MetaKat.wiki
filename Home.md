@@ -47,8 +47,10 @@ MetaKat is the outcome of research in the project, which designed its processing
 
 - **A pipeline for the whole description.** The main outcome of the research is the design of the processing as a
   whole, which takes a raw scanning run to the complete description that a library otherwise makes by hand. It is
-  divided into stages that follow the way a library describes a scanned document: first the pages, then the documents
-  and the periodicals and multipart works they belong to, and last the chapters and articles inside each document.
+  divided into stages (<!-- pdf:skip -->see the figure in [What it recognizes](#what-it-recognizes)<!-- /pdf:skip --><!-- pdf:only
+`\hyperref[fig:Home:1]{Figure~\ref*{fig:Home:1}}`{=latex}-->) that follow the way a library describes a scanned
+  document: first the pages, then the documents and the periodicals and multipart works they belong to, and last the
+  chapters and articles inside each document.
   Each stage decides one part of the description and passes it on as evidence for the next, every value keeps its
   trace to the printed page, and catalogue records and values checked by people are taken in and kept. The result is
   the full structural and bibliographic description of the run, in the form the libraries' systems take in.
@@ -56,11 +58,10 @@ MetaKat is the outcome of research in the project, which designed its processing
   vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
   prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published
   at ICDAR 2025 ([[Publications]]).
-- **Methods for whole runs.** Pages are judged in context: one model reads the whole batch as a sequence and decides
-  the type and side of every page and where each document starts. Page numbers are resolved as a sequence, and table
-  of contents entries are linked to their pages together by a constraint solver.
-- **Evidence from language models.** When a vision-language model reads a page, its free-text answer is located among
-  the page's OCR words, so its values keep the same evidence as those read by the detectors.
+- **Processing in context.** MetaKat does not judge a page alone. It reads the batch as one sequence and decides
+  every page in the context of the pages around it and of what the earlier stages found. The types of the pages and
+  where each document starts, the page numbers of a whole document, and the links between a table of contents and
+  the pages it points to are each decided together, so that they stay consistent with each other.
 
 <!-- pdf:only
 MetaKat is written in Python 3.12, which connects its parts: the data model of the result, the pipeline, its engines
