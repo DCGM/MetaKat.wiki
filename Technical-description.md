@@ -24,14 +24,15 @@ MetaKat turns an ordered scan batch, which can hold several documents, into docu
 their internal parts. The pipeline first reads the page numbers printed in the whole batch. With them as evidence, it
 decides the type and side of every page and where each document starts, and then completes the pagination of each
 document. It then reads the title pages of each document and connects the documents into their hierarchy, such as the
-shared title of a multipart monograph or the volumes and title of a periodical. Within each document, it last
-reads the table of contents and links its entries to the pages where the chapters or articles open.
+shared title of a multipart monograph or the volumes and title of a periodical.
 <!-- pdf:only
-It does so in the four stages shown in the [Introduction](Home#what-it-recognizes), each set up under its own key in
-the configuration and deciding one thing:
+Within each document, it last reads the table of contents and links its entries to the pages where the chapters or
+articles open. It does so in the four stages shown in the [Introduction](Home#what-it-recognizes), each set up under
+its own key in the configuration and deciding one thing:
 -->
 <!-- pdf:skip -->
-It does so in four stages:
+Within each document, it last reads the table of contents and links its entries to the pages where the chapters or
+articles open. It does so in four stages:
 
 ![Processing of a batch in the MetaKat Worker](images/pipeline.svg)
 

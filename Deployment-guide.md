@@ -2,10 +2,18 @@ How to run your own MetaKat service. Clients talk only to the MetaKat API, a dep
 [DocAPI](https://github.com/DCGM/DocAPI), which keeps the jobs in PostgreSQL and their files on a data volume and checks
 the API key of every request. Workers on GPU machines take the jobs one at a time, download the job's engine, a
 versioned pipeline configuration, and its models, run MetaKat and upload the result. Workers ask DocAPI for jobs rather than
-DocAPI sending them, so a worker machine only needs to reach the DocAPI URL over HTTPS, and Hugging Face for the models of the released engines. It needs no public address or
-open port and can sit on an internal network. Any number of workers can serve one DocAPI:
+DocAPI sending them, so a worker machine only needs to reach the DocAPI URL over HTTPS, and Hugging Face for the
+models of the released engines.
+<!-- pdf:only
+It needs no public address or open port and can sit on an internal network. Any number of workers can serve one
+DocAPI, as the figure in the [Introduction](Home#how-metakat-is-used) shows.
+-->
+<!-- pdf:skip -->
+It needs no public address or open port and can sit on an internal network. Any number of workers can serve one
+DocAPI:
 
 ![Deployment of the MetaKat service](images/deployment.svg)
+<!-- /pdf:skip -->
 
 The four steps below set up a working service with Docker: DocAPI on one machine, a worker on a machine with an NVIDIA
 GPU, and the engines that need nothing beyond the worker. They keep the defaults; the pages listed at the end describe the other choices.
