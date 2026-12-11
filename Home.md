@@ -13,8 +13,13 @@ Software MetaKat je výstupem projektu Smart digilinka – strojové učení pro
 <!-- /pdf:skip -->
 
 MetaKat is open source. Its code is at <https://github.com/DCGM/MetaKat>, its worker images are published as
-`ghcr.io/dcgm/metakat-worker`, and its models are on Hugging Face. Any institution can run its own MetaKat service,
-as the [[Deployment guide]] describes.
+`ghcr.io/dcgm/metakat-worker`, and its models are on Hugging Face. The [[User guide]] describes how to send batches to
+a MetaKat service and what comes back, and the [[Deployment guide]] how any institution can run its own service.
+<!-- pdf:only
+The official and complete reference is the MetaKat wiki at <https://github.com/DCGM/MetaKat/wiki>, which this manual
+is built from. Besides what the manual contains, it describes each stage of the pipeline with its engines and the
+datasets MetaKat is trained and evaluated on, with their annotation instructions.
+-->
 
 ## What MetaKat is
 
@@ -173,8 +178,6 @@ to do:
 - The **appendix** lists the fields of the output, the released engines with their models, and the settings of DocAPI
   and the worker.
 
-The online documentation, which also describes each stage of the pipeline with its engines, the datasets MetaKat is
-trained and evaluated on and their annotation instructions, is at <https://github.com/DCGM/MetaKat/wiki>.
 -->
 <!-- pdf:skip -->
 ## Where to read next
