@@ -69,13 +69,9 @@ DocAPI, independently of the worker.
 ## What a job leaves behind
 
 The worker keeps each job in a directory of its own in `jobs/` of its data directory, named
-`<start time>.<attempt>.<job id>`:
-
-| Path | Content |
-|---|---|
-| `images/`, `alto/`, `meta.json` | The job's input, as downloaded. |
-| `result/`, `result.zip` | `metakat.json` and `mods/`, and the archive uploaded to DocAPI. |
-| `worker.log` | The log of the job. |
+`<start time>.<attempt>.<job id>`. It holds the job's input as downloaded, in `images/`, `alto/` and `meta.json`, the
+result in `result/`, with `metakat.json` and `mods/`, the archive `result.zip` uploaded to DocAPI, and the job's log,
+`worker.log`.
 
 When a job fails, its client sees only a short message; the cause is in the job's `worker.log` and in `logs/worker.log`
 of the data directory. Beside `jobs/`, `huggingface/` holds the models downloaded from Hugging Face, each once
