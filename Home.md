@@ -12,10 +12,9 @@ Software MetaKat je výstupem projektu Smart digilinka – strojové učení pro
 <https://smart.lib.cas.cz/>.
 <!-- /pdf:skip -->
 
-MetaKat is openly available without registration. Its source code is at <https://github.com/DCGM/MetaKat>, its
-worker runs from the published container images `ghcr.io/dcgm/metakat-worker`, and its models are downloaded from
-Hugging Face, so any institution can run its own MetaKat service, as the [[Deployment guide]] describes. The project's
-service, with its API documentation, is at <https://metakat.smart.lib.cas.cz/docs>.
+MetaKat is open source. Its code is at <https://github.com/DCGM/MetaKat>, its worker images are published as
+`ghcr.io/dcgm/metakat-worker`, and its models are on Hugging Face. Any institution can run its own MetaKat service,
+as the [[Deployment guide]] describes.
 
 MetaKat's own code is under the [MIT License](https://github.com/DCGM/MetaKat/blob/main/LICENSE). The worker images
 also contain [Ultralytics](https://github.com/ultralytics/ultralytics), which runs the YOLO detectors, and
