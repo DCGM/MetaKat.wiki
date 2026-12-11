@@ -16,24 +16,6 @@ MetaKat is open source. Its code is at <https://github.com/DCGM/MetaKat>, its wo
 `ghcr.io/dcgm/metakat-worker`, and its models are on Hugging Face. Any institution can run its own MetaKat service,
 as the [[Deployment guide]] describes.
 
-<!-- pdf:only
-This document is MetaKat's user manual and its technical documentation. The rest of this introduction describes the
-purpose of MetaKat and the research its solution rests on, and the following chapters are organized by what you want
-to do:
-
-- The **[Technical description](Technical-description)** is for readers who want to know how MetaKat is implemented:
-  the pipeline, its engines and how its stages decide.
-- The **[User guide](User-guide)** is for anyone sending batches to MetaKat or integrating it into another product:
-  what to send, how to send it, what comes back.
-- The **[Deployment guide](Deployment-guide)** is for administrators running their own MetaKat service: the
-  architecture of the service and how to install, configure and update it.
-- The **appendix** lists the fields of the output, the released engines with their models, and the settings of DocAPI
-  and the worker.
-
-The online documentation, which also describes each stage of the pipeline with its engines, the datasets MetaKat is
-trained and evaluated on and their annotation instructions, is at <https://github.com/DCGM/MetaKat/wiki>.
--->
-
 ## What MetaKat is
 
 Scanning produces long, ordered runs of page images, usually with OCR text in ALTO XML beside them.
@@ -176,6 +158,24 @@ MetaKat's outputs, nor programs that use MetaKat through its API. The models are
 model card: the YOLO detectors under AGPL-3.0, the fine-tuned Qwen models under Apache-2.0 and the PERO OCR model
 under BSD-3-Clause.
 
+<!-- pdf:only
+## This manual
+
+This document is MetaKat's user manual and its technical documentation. Its chapters are organized by what you want
+to do:
+
+- The **[Technical description](Technical-description)** is for readers who want to know how MetaKat is implemented:
+  the pipeline, its engines and how its stages decide.
+- The **[User guide](User-guide)** is for anyone sending batches to MetaKat or integrating it into another product:
+  what to send, how to send it, what comes back.
+- The **[Deployment guide](Deployment-guide)** is for administrators running their own MetaKat service: the
+  architecture of the service and how to install, configure and update it.
+- The **appendix** lists the fields of the output, the released engines with their models, and the settings of DocAPI
+  and the worker.
+
+The online documentation, which also describes each stage of the pipeline with its engines, the datasets MetaKat is
+trained and evaluated on and their annotation instructions, is at <https://github.com/DCGM/MetaKat/wiki>.
+-->
 <!-- pdf:skip -->
 ## Where to read next
 
