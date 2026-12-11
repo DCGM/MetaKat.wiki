@@ -45,9 +45,13 @@ or, for a value supplied with the batch, the catalogue record or the person it c
 
 MetaKat is the outcome of research in the project, which designed its processing, its methods and its training data:
 
-- **Stages that follow the library description.** The processing is divided the way a library describes a scanned
-  document: first the pages, then the documents and the periodicals and multipart works they belong to, and last the
-  chapters and articles inside each document.
+- **A pipeline for the whole description.** The main outcome of the research is the design of the processing as a
+  whole, which takes a raw scanning run to the complete description that a library otherwise makes by hand. It is
+  divided into stages that follow the way a library describes a scanned document: first the pages, then the documents
+  and the periodicals and multipart works they belong to, and last the chapters and articles inside each document.
+  Each stage decides one part of the description and passes it on as evidence for the next, every value keeps its
+  trace to the printed page, and catalogue records and values checked by people are taken in and kept. The result is
+  the full structural and bibliographic description of the run, in the form the libraries' systems take in.
 - **Datasets and models for Czech collections.** The detectors, the page-type model and the fine-tuned
   vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
   prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published
