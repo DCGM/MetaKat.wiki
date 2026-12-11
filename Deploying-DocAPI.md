@@ -65,10 +65,15 @@ time your longest batch takes. Otherwise a long batch goes to a second worker wh
 A job that ended `failed` can be queued again by hand with `PATCH /v1/jobs/{job_id}` and `{"state": "queued"}`, using
 the administrator key.
 
-## Upgrading
+## Updating
 
 Read the release notes of every DocAPI version between yours and the new one: they list the settings to rename and say
-whether the database changes. Then change the image tag in `compose.yml` and run
-`docker compose pull && docker compose up -d`. A version that changes the database refuses to start until it is
-migrated: back the database up and start once with `DATABASE_REQUIRE_MATCHING_SCHEMA=false` and
+whether the database changes. Then set the new image tag in `compose.yml` and run:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+A version that changes the database refuses to start until it is migrated: back the database up and start once with `DATABASE_REQUIRE_MATCHING_SCHEMA=false` and
 `DATABASE_ALLOW_SCHEMA_UPDATE=true`, then remove the two settings again. DocAPI cannot go back to an older schema.

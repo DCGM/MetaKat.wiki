@@ -43,7 +43,7 @@ in groups:
 | `LOGGING_FILE_LEVEL`, `LOGGING_CONSOLE_LEVEL` | `INFO` | The detail of `logs/server.log` in the data directory and of `docker compose logs`. |
 | `SHOW_SECTIONS` | `User, Worker, Admin, Monitor` | The endpoint groups `/docs` lists. A public service may show only `User`; the others still work. |
 | `SHOW_PUT_PAGE` | `true` | Whether `/docs` lists the upload of PAGE XML, which MetaKat does not use. |
-| `DATABASE_REQUIRE_MATCHING_SCHEMA`, `DATABASE_ALLOW_SCHEMA_UPDATE` | `true`, `false` | Switched for one start to migrate the database, see [Upgrading](Deploying-DocAPI#upgrading). |
+| `DATABASE_REQUIRE_MATCHING_SCHEMA`, `DATABASE_ALLOW_SCHEMA_UPDATE` | `true`, `false` | Switched for one start to migrate the database, see [Updating](Deploying-DocAPI#updating). |
 
 ## Worker
 
