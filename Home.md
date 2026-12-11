@@ -114,9 +114,8 @@ models and training data were developed for this purpose in the project, and the
 MetaKat is written in Python 3.12, which connects the parts: the data model of the result, the pipeline, its engines
 and the worker. Established libraries do the generic work, such as PyTorch for the neural networks, Ultralytics for
 the detectors, OR-Tools for constraint solving and vLLM for serving the models. What is new is what MetaKat builds
-with them: the methods, the trained models and the datasets listed above. MetaKat is thus neither an information
-system assembled from known methods nor added functions of an existing application. It is a new, standalone system
-that also works with existing ones, such as ProArc and DocAPI, through their interfaces.
+with them: the methods, the trained models and the datasets listed above. MetaKat is a standalone system that works
+with existing ones, such as ProArc and DocAPI, through their interfaces.
 -->
 
 ## How MetaKat is used
