@@ -23,45 +23,32 @@ datasets MetaKat is trained and evaluated on, with their annotation instructions
 
 ## Purpose and approach
 
-Scanning produces long, ordered runs of page images, usually with their OCR text beside them.
-Turning such a run into catalog records is mostly manual work: someone has to page through the scans,
-mark where each volume or issue starts, assign page numbers and page types, copy the title, authors,
-publisher and dates from the title page, and transcribe the table of contents.
+Scanning produces long, ordered runs of page images with their OCR text. Turning such a run into catalogue records is
+mostly manual work: someone has to page through the scans, mark where each volume or issue starts, assign page numbers
+and page types, copy the bibliographic data from the title pages and transcribe the tables of contents. MetaKat does
+this first pass automatically, and a cataloguer only checks and corrects its proposal against the scan.
 
-MetaKat does this first pass automatically, so that a cataloguer checks and corrects a proposal against the scan
-instead of typing it. You give it a **batch**: the page images of one scanning run, in order, with their OCR text. A
-batch may contain several documents, for example a bound year of a journal holding many issues, or several volumes of
-a multipart work. MetaKat:
+MetaKat processes a batch: the page images of one scanning run, in order, with their OCR text. A batch may hold several
+documents, such as a bound year of a journal with many issues or several volumes of a multipart work. MetaKat splits
+the batch into its documents, links each document to the larger work it belongs to, such as a periodical and its
+volume, and describes the parts inside it, such as chapters, articles and reviews. It writes the result as MODS
+records under the NDK rules, the form in which Czech libraries record their digitized documents, and it can start from
+the catalogue record of the scan in ProArc, so it fits into the libraries' existing digitization workflow.
 
-- splits the batch into its individual documents (books, periodical issues);
-- describes every document and links it to the larger work it belongs to: a periodical title and its
-  volume, or the shared title of a multipart monograph;
-- describes the parts inside a document, such as the chapters of a book or the articles and reviews of a periodical issue.
+Every value MetaKat produces, such as a title, an author or a page number, carries three pieces of information: its
+confidence, which says how sure MetaKat is; its evidence, the page and the printed words it was read from, so that it
+can be checked against the scan and told apart from inferred values; and its source, which is the MetaKat run and
+engine, or the catalogue record or person that supplied the value.
 
-The result is written as MODS records under the NDK rules, the form in which Czech libraries record their digitized
-documents, and MetaKat can start from the catalogue record of the scan in ProArc. It thus takes its place in the
-libraries' existing digitization workflow.
-
-Every value MetaKat produces, such as a title, an author or a page number, comes with three pieces of information.
-Its **confidence** says how sure MetaKat is about the value. Its **evidence** says on which page the value was found
-and exactly which printed words it was read from, so a cataloguer can check it against the scan and tell values read
-directly from the page from those MetaKat inferred. Its **source** says who produced it: the MetaKat run and engine,
-or, for a value supplied with the batch, the catalogue record or the person it came from.
-
-MetaKat is the outcome of research in the project, which designed its processing, its methods and its training data:
-
-- **Stages that follow the library description.** The processing is divided the way a library describes a scanned
-  document: first the pages, then the documents and the periodicals and multipart works they belong to, and last the
-  chapters and articles inside each document.
-- **Datasets and models for Czech collections.** The detectors, the page-type model and the fine-tuned
-  vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
-  prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published
-  at ICDAR 2025 ([[Publications]]).
-- **Methods for whole runs.** Pages are judged in context: one model reads the whole batch as a sequence and decides
-  the type and side of every page and where each document starts. Page numbers are resolved as a sequence, and table
-  of contents entries are linked to their pages together by a constraint solver.
-- **Evidence from language models.** When a vision-language model reads a page, its free-text answer is located among
-  the page's OCR words, so its values keep the same evidence as those read by the detectors.
+MetaKat is the outcome of research in the project, which designed its processing, its methods and its training data.
+The processing follows the way a library describes a scanned document: first the pages, then the documents and the
+works they belong to, and last the chapters and articles inside each document. The detectors, the page-type model and
+the fine-tuned vision-language models are trained on [[Datasets]] annotated in the project from Czech digital
+libraries, with prints from the 15th century to today; the first of them, BiblioPage, has been published at ICDAR 2025
+([[Publications]]). The methods work on whole runs: one model reads the batch as a sequence and decides the type and
+side of every page and where each document starts, page numbers are resolved as a sequence, and a constraint solver
+links the entries of a table of contents to their pages together. When a vision-language model reads a page, its
+answer is located among the page's OCR words, so its values keep the same evidence as those read by the detectors.
 
 <!-- pdf:only
 MetaKat is written in Python 3.12, which connects its parts: the data model of the result, the pipeline, its engines
