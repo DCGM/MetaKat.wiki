@@ -60,15 +60,14 @@ Every stage is a pair of engines:
   readings into the right elements, creates the IDs that link every value to its position on the page, and keeps
   supplied values that are marked as known.
 
-The pipeline initializes `MetakatIO` from the batch and any supplied metadata and passes it through the enabled stages
-in turn. For each, it loads the stage's pair of engines; the bind engine prepares the input, invokes the core and
-writes the core's result into `MetakatIO`, which goes on to the next stage. After the last stage, the result is
-validated and written:
+The pipeline initializes `MetakatIO` from the batch and any supplied metadata, passes it through the enabled stages
+in turn and, after the last one, validates and writes the result. For each stage, it loads the stage's pair of engines;
+the bind engine prepares the input, invokes the core and writes the core's result into `MetakatIO`, which goes on to
+the next stage:
 
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 18, "nodeSpacing": 18, "padding": 10}}}%%
-flowchart TD
-    Init[Initialize MetakatIO from the batch] --> Stage
+flowchart LR
     subgraph Stage[For each enabled stage, in turn]
         direction LR
         Load[Load its<br/>engines] --> Bind
@@ -77,7 +76,6 @@ flowchart TD
             Prepare[Prepare input<br/>from MetakatIO] --> Core[Core<br/>engine] --> Write[Write result<br/>to MetakatIO]
         end
     end
-    Stage --> Result[Validate and write the outputs]
 ```
 
 <!-- pdf:only
