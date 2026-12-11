@@ -35,6 +35,33 @@ and exactly which printed words it was read from, so a cataloguer can check it a
 directly from the page from those MetaKat inferred. Its **source** says who produced it: the MetaKat run and engine,
 or, for a value supplied with the batch, the catalogue record or the person it came from.
 
+## What is new in MetaKat
+
+MetaKat automates the extraction of structural and descriptive metadata from scans of books and periodicals, and
+delivers it as MODS records under the NDK rules, the form in which Czech libraries record their digitized documents.
+It thus fits into the existing digitization workflow: a cataloguer checks and corrects a proposal instead of paging
+through the scans and typing the metadata by hand. No other tool currently does this for the Czech digitization
+workflow. What MetaKat recognizes is listed in [What it recognizes](#what-it-recognizes) below. Its most distinctive
+parts are:
+
+- **Models tailored to Czech library collections.** The detectors, the page-type model and the fine-tuned
+  vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
+  prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published at
+  ICDAR 2025 ([[Publications]]).
+- **Pages judged in context.** One model reads the whole batch as a sequence of pages, each with its image, OCR text,
+  layout and page number, and decides together the type and side of every page and where each document starts. This
+  is how a bound year of a journal is split into its issues.
+- **Evidence for every value.** Even when a vision-language model reads a page, its answer is located among the
+  page's OCR words, so every value can be traced to the scan and checked there.
+
+<!-- pdf:only
+MetaKat is written in Python 3.12, which connects the parts: the data model of the result, the pipeline, its engines
+and the worker. Established libraries do the generic work, such as PyTorch for the neural networks, Ultralytics for
+the detectors, OR-Tools for constraint solving and vLLM for serving the models. What is new is what MetaKat builds
+with them: the methods, the trained models and the datasets listed above. MetaKat is a standalone system that works
+with existing ones, such as ProArc and DocAPI, through their interfaces.
+-->
+
 ## What it recognizes
 
 MetaKat works in stages. Each stage builds on the results of the one before it:
@@ -85,33 +112,6 @@ A batch can come with what is already known about it, and MetaKat builds on that
 
 Chapters and articles that are already known are not used yet. How to send either kind of metadata is described in
 [[Preparing input]].
-
-## What is new in MetaKat
-
-MetaKat automates the extraction of structural and descriptive metadata from scans of books and periodicals, and
-delivers it as MODS records under the NDK rules, the form in which Czech libraries record their digitized documents.
-It thus fits into the existing digitization workflow: a cataloguer checks and corrects a proposal instead of paging
-through the scans and typing the metadata by hand. No other tool currently does this for the Czech digitization
-workflow. What MetaKat recognizes is listed in [What it recognizes](#what-it-recognizes) above. Its most distinctive
-parts are:
-
-- **Models tailored to Czech library collections.** The detectors, the page-type model and the fine-tuned
-  vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
-  prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published at
-  ICDAR 2025 ([[Publications]]).
-- **Pages judged in context.** One model reads the whole batch as a sequence of pages, each with its image, OCR text,
-  layout and page number, and decides together the type and side of every page and where each document starts. This
-  is how a bound year of a journal is split into its issues.
-- **Evidence for every value.** Even when a vision-language model reads a page, its answer is located among the
-  page's OCR words, so every value can be traced to the scan and checked there.
-
-<!-- pdf:only
-MetaKat is written in Python 3.12, which connects the parts: the data model of the result, the pipeline, its engines
-and the worker. Established libraries do the generic work, such as PyTorch for the neural networks, Ultralytics for
-the detectors, OR-Tools for constraint solving and vLLM for serving the models. What is new is what MetaKat builds
-with them: the methods, the trained models and the datasets listed above. MetaKat is a standalone system that works
-with existing ones, such as ProArc and DocAPI, through their interfaces.
--->
 
 ## How MetaKat is used
 
