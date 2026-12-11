@@ -2,6 +2,10 @@ This guide is for anyone who sends scanned documents to MetaKat and uses what co
 batches by hand, or a developer connecting MetaKat to another product. It treats MetaKat as a black box. What goes in,
 how to send it, and what comes out are described here; how MetaKat arrives at its results is in the technical
 description.
+<!-- pdf:only
+The [User guide on the MetaKat wiki](https://github.com/DCGM/MetaKat/wiki/User-guide) is its maintained version, kept
+up to date with every release, and the full reference of the API is the service's Swagger documentation.
+-->
 
 ## The service
 

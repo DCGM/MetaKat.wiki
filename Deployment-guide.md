@@ -14,6 +14,13 @@ DocAPI:
 
 ![Deployment of the MetaKat service](images/deployment.svg)
 <!-- /pdf:skip -->
+<!-- pdf:only
+
+The [Deployment guide on the MetaKat wiki](https://github.com/DCGM/MetaKat/wiki/Deployment-guide) is its maintained
+version, kept up to date with every release. How the worker images are built and released is in the
+[worker image README](https://github.com/DCGM/MetaKat/blob/main/metakat/worker/docapi/docker/README.md), and DocAPI's
+own options in the [DocAPI repository](https://github.com/DCGM/DocAPI).
+-->
 
 The four steps below set up a working service with Docker: DocAPI on one machine, a worker on a machine with an NVIDIA
 GPU, and the engines that need nothing beyond the worker. They keep the defaults; the pages listed at the end describe the other choices.

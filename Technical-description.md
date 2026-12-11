@@ -6,10 +6,11 @@ install, configure and run MetaKat is in the [[Deployment guide]]; what MetaKat 
 [[User guide]].
 
 <!-- pdf:only
-This chapter gives an overview, enough to follow a result back to how it was made. The online wiki describes every
-part of MetaKat in more detail, and the READMEs next to the code in the
-[MetaKat repository](https://github.com/DCGM/MetaKat) document the data models, every decision rule and all engine
-options.
+This chapter gives an overview, enough to follow a result back to how it was made. The
+[MetaKat wiki](https://github.com/DCGM/MetaKat/wiki/Technical-description) describes every stage in more detail, on a
+page of its own, and the READMEs next to the code in the [MetaKat repository](https://github.com/DCGM/MetaKat), such
+as the [pipeline README](https://github.com/DCGM/MetaKat/blob/main/metakat/README.md), document the data models,
+every decision rule and all engine options.
 -->
 <!-- pdf:skip -->
 This page gives an overview, enough to follow a result back to how it was made. The pages of this section describe

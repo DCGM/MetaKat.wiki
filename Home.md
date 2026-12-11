@@ -17,8 +17,10 @@ MetaKat is open source. Its code is at <https://github.com/DCGM/MetaKat>, its wo
 a MetaKat service and what comes back, and the [[Deployment guide]] how any institution can run its own service.
 <!-- pdf:only
 The official and complete reference is the MetaKat wiki at <https://github.com/DCGM/MetaKat/wiki>, which this manual
-is built from. Besides what the manual contains, it describes each stage of the pipeline with its engines and the
-datasets MetaKat is trained and evaluated on, with their annotation instructions.
+is built from and which is kept up to date with every release. Besides what the manual contains, it describes each
+stage of the pipeline with its engines and the datasets MetaKat is trained and evaluated on, with their annotation
+instructions. The technical details below that, the data models, every decision rule and all engine options, are in
+the READMEs next to the code in the repository.
 -->
 
 ## Purpose and approach
