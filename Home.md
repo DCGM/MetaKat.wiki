@@ -142,6 +142,19 @@ The engine decides which model each stage uses, and every engine's description s
 external provider. Engines without a VLM, and engines with local models only, keep the whole batch on MetaKat's own
 machines.
 
+## License
+
+MetaKat's own code is under the [MIT License](https://github.com/DCGM/MetaKat/blob/main/LICENSE). The models are
+published on Hugging Face, each under the license on its model card: the YOLO detectors under AGPL-3.0, the fine-tuned
+Qwen models under Apache-2.0 and the PERO OCR model under BSD-3-Clause.
+
+The worker images, `ghcr.io/dcgm/metakat-worker`, also contain third-party packages under their own licenses. Two of
+them are under the GNU Affero General Public License v3: [Ultralytics](https://github.com/ultralytics/ultralytics),
+which runs the YOLO detectors, and [PyMuPDF](https://github.com/pymupdf/PyMuPDF), which writes the interactive PDF.
+The images as a whole are therefore distributed under AGPL-3.0, and their complete source is the MetaKat repository
+with the packages pinned in `metakat/worker/docapi/docker/requirements*.lock`. This does not affect MetaKat's outputs,
+nor programs that use MetaKat through its API.
+
 ## Where to read next
 
 <!-- pdf:skip -->
