@@ -42,8 +42,9 @@ The engines each stage offers, and their options:
 | `biblio` | `biblio_core_engine_yolo_monograph`, `biblio_core_engine_yolo_periodical`, `biblio_core_engine_vlm_prompts_monograph`, `biblio_core_engine_vlm_prompts_periodical` | `biblio_bind_engine_monograph`, `biblio_bind_engine_periodical` | [[Bibliographic processing]] |
 | `toc` | `toc_core_engine_pipeline`, with stages `extraction` (`toc_extraction_engine_yolo_alto`, `toc_extraction_engine_vlm_prompts`, `toc_extraction_engine_vlm_windowed`), `destination` (`toc_destination_engine_yolo_alto`, `toc_destination_engine_vlm_article_opening`) and `alignment` (`toc_alignment_engine_fuzzy`) | `toc_bind_engine_base`, `toc_bind_engine_article` | [[TOC processing]] |
 
-Released engines take their configuration from the [engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md). The
-options of each engine are described with the engine, on the page linked above, in the
+Released engines take their configuration from the
+[engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md), which pins every model by its Hugging
+Face tag and sha256 and by default registers each engine in DocAPI with references to them. The options of each engine are described with the engine, on the page linked above, in the
 [[Technical description]]. The options of the vision-language model client shared by the VLM engines are described in
 [Shared components](Shared-components#configuration).
 

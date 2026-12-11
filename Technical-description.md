@@ -87,12 +87,15 @@ flowchart LR
 <!-- pdf:only
 The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
 results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
-memory, so that the next stage, or a local VLM server, finds the GPU free.
+memory, so that the next stage, or a local VLM server, finds the GPU free. Which engines a stage
+uses, and with which options, is set in the pipeline configuration, described in the [[Configuration reference]].
 -->
 <!-- pdf:skip -->
 The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
 results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
-memory, so that the next stage, or a local VLM server, finds the GPU free. The engines of each stage:
+memory, so that the next stage, or a local VLM server, finds the GPU free. Which engines a stage
+uses, and with which options, is set in the pipeline configuration, described in the [[Configuration reference]].
+The engines of each stage:
 
 | Stage | Core engines | Bind engines |
 |---|---|---|
@@ -130,31 +133,6 @@ other pages, and then links each entry to its first page. Entries whose printed 
 page number are anchors, which fix the offset between the printed and the physical numbering. A constraint solver
 resolves the other entries together, in TOC order, using each heading once and preferring an exact page-number
 match to a title match. An entry without a consistent page is left without one rather than guessed.
-
-## Configuration
-
-A pipeline configuration is a mapping of stages. Each enabled stage has a `core` and a `bind` mapping, each selecting
-an engine by `name`, with the engine's options beside it:
-
-```yaml
-<stage>:
-  core:
-    name: <core-engine-name>
-    <core-option>: <value>
-  bind:
-    name: <bind-engine-name>
-```
-
-Omitting a stage disables it. Anything the pipeline does not support is an error before any page is processed: an
-unknown stage or engine, only one of `core` and `bind`, or a setting the selected engine does not read (each engine
-lists the settings it accepts). Configurations can be overridden by a
-second file and by single assignments. All paths ending in `_path` or `_dir` are resolved centrally, against the
-configuration's directory or, in the worker, against the downloaded engine, which they may not leave. How operators
-write and override configurations is described in the [[Configuration reference]].
-
-The final configuration is logged before processing, with all secrets, such as API keys and passwords, redacted.
-The engines MetaKat ships are defined in the [engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md), which pins
-every model by its Hugging Face tag and sha256 and by default registers each engine in DocAPI with references to them.
 
 ## Supplied values
 
