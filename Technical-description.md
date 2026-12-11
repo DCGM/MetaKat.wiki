@@ -60,6 +60,34 @@ Every stage is a pair of engines:
   readings into the right elements, creates the IDs that link every value to its position on the page, and keeps
   supplied values that are marked as known.
 
+The pipeline initializes `MetakatIO` from the batch and any supplied metadata and passes it through the enabled stages
+in turn. For each, it loads the stage's pair of engines; the bind engine prepares the input, invokes the core and
+writes the core's result into `MetakatIO`, which goes on to the next stage. After the last stage, the result is
+validated and written:
+
+```mermaid
+flowchart TD
+    Batch[Batch and supplied metadata] --> Initialize[Initialize MetakatIO]
+    Initialize --> Pair
+
+    subgraph Stage[For each enabled stage]
+        Pair[Load the core and bind engines] --> Preprocess
+
+        subgraph Bind[Bind engine]
+            Preprocess[Prepare the input from MetakatIO]
+            Core[Core engine]
+            Postprocess[Write the result into MetakatIO]
+
+            Preprocess -->|Pages and evidence| Core
+            Core -->|Readings| Postprocess
+        end
+    end
+
+    Postprocess --> More{Another stage?}
+    More -->|Yes| Pair
+    More -->|No| Result[Validate and write the outputs]
+```
+
 <!-- pdf:only
 The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
 results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
