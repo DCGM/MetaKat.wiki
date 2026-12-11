@@ -58,6 +58,15 @@ downloads the files itself; they are then not uploaded:
 }
 ```
 
+For a real batch, generate the body from the batch directory, here from its JPEG files in the order of their names,
+which must then sort in page order:
+
+```bash
+ls batch | grep '\.jpg$' | jq -R . | jq -s '{images: [to_entries[] | {name: .value, order: .key}],
+    alto_required: true, meta_json_required: true, engine_name: "chapter"}' > job.json
+curl -X POST "$API/v1/jobs" -H "X-API-Key: $KEY" -H "Content-Type: application/json" -d @job.json
+```
+
 The new job's ID is `data.id` in the response; the job is in state `new`:
 
 ```bash
@@ -129,7 +138,8 @@ curl -H "X-API-Key: $KEY" "$API/v1/jobs/$JOB"
 
 A job may go from `processing` back to `queued`, and from `error` back to `queued`, before it ends. Neither is a reason
 to give up on it: wait for `done` or `failed`. MetaKat does not report intermediate progress: `data.progress` is 0 until
-the job is finished and 1 afterwards. When a job fails, `data.log_user` carries a short message.
+the job is finished and 1 afterwards. When the job ends, `data.final_log_user` sums it up: for a `done` job the
+engine, the worker, the input and output counts and the documents found, for a `failed` one a short message.
 
 **Download Result** (`GET /v1/jobs/{job_id}/result`) returns the result, a ZIP archive described in
 [[Output formats]], once the state is `done`:
@@ -146,7 +156,9 @@ curl -X PATCH "$API/v1/jobs/$JOB" -H "X-API-Key: $KEY" -H "Content-Type: applica
      -d '{"state": "cancelled"}'
 ```
 
-**Get Jobs** (`GET /v1/jobs`) lists your jobs and can filter them by state, engine and date.
+**Get Jobs** (`GET /v1/jobs`) lists your jobs, newest first. Its query parameters filter them: `state`, repeated for
+several states, `engine_name` and `engine_version`, and `from_created_date` or `from_finished_date` for the jobs
+created or finished since a time; `limit` and `offset` page through them, and `sort_by` and `sort_order` sort them.
 
 ## Responses
 
@@ -162,6 +174,7 @@ download returns a ZIP file instead. The codes you will meet most often, and wha
 | Creating a job | `404 ENGINE_NOT_FOUND`, `409 ENGINE_INACTIVE` | The named engine (or version) does not exist, or is switched off. |
 | Uploading | `200 IMAGE_REUPLOADED` (and likewise for ALTO and metadata) | The file replaced one uploaded before. |
 | Uploading | `415 IMAGE_INVALID` | The file could not be read as an image. |
+| Uploading | `409 META_JSON_NOT_REQUIRED` | The job was created without `meta_json_required`, so it takes no metadata file. |
 | Uploading | `409 JOB_NOT_IN_NEW` | The job is no longer `new`: files can be added only before it is queued. |
 | Downloading the result | `425 JOB_RESULT_NOT_READY` | The job is not finished yet; `details.state` gives its state. Try again later. |
 | Downloading the result | `409 JOB_FAILED`, `409 JOB_CANCELLED` | The job ended without a result. |
@@ -185,6 +198,8 @@ as it is:
 
 ```bash
 pip install -e . "doc-api[client] @ git+https://github.com/DCGM/DocAPI.git"
+mkdir -p ~/.config/metakat && printf '%s\n' "$KEY" > ~/.config/metakat/docapi_key
+chmod 600 ~/.config/metakat/docapi_key
 
 export DOCAPI_URL=https://metakat.smart.lib.cas.cz
 python -m metakat.worker.docapi.submit_job batch/ --engine monograph \
