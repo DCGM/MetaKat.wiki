@@ -6,11 +6,11 @@ can check and correct a proposal instead of typing everything by hand.
 <!-- pdf:skip -->
 MetaKat is an output of the project Smart digiline – machine learning for digitization of printed heritage
 (ID: DH23P03OVV066), funded by the Ministry of Culture of the Czech Republic from the research programme NAKI III.
-More info at [smart.lib.cas.cz](https://smart.lib.cas.cz/).
+More info at <https://smart.lib.cas.cz/>.
 
 Software MetaKat je výstupem projektu Smart digilinka – strojové učení pro digitalizaci tištěného dědictví
 (ID: DH23P03OVV066) podpořeného z dotačního programu Ministerstva kultury ČR NAKI III. Více o projektu
-[smart.lib.cas.cz](https://smart.lib.cas.cz/).
+<https://smart.lib.cas.cz/>.
 <!-- /pdf:skip -->
 
 ## What MetaKat is
