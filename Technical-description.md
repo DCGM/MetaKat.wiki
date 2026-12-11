@@ -20,10 +20,12 @@ options.
 
 ## The pipeline
 
-MetaKat turns an ordered scan batch into documents with structured metadata and their internal parts. A batch can
-hold several documents. The pipeline first finds their boundaries, then describes each document and its parts, and
-connects the documents into a higher-level hierarchy, such as the shared title of a multipart monograph, or the volumes
-and title of a periodical.
+MetaKat turns an ordered scan batch, which can hold several documents, into documents with structured metadata and
+their internal parts. The pipeline first reads the page numbers printed in the whole batch. With them as evidence, it
+decides the type and side of every page and where each document starts, and then completes the pagination of each
+document. It then reads the title pages of each document and connects the documents into their hierarchy, such as the
+shared title of a multipart monograph or the volumes and title of a periodical. Within each document, it last
+reads the table of contents and links its entries to the pages where the chapters or articles open.
 <!-- pdf:only
 It does so in the four stages shown in the [Introduction](Home#what-it-recognizes), each set up under its own key in
 the configuration and deciding one thing:
@@ -43,10 +45,10 @@ Each stage is set up under its own key in the configuration and decides one thin
 | 3. [Bibliographic metadata](Bibliographic-processing) | `biblio` | What the title pages say, and how the documents form monographs, multipart works or periodical volumes and issues. |
 | 4. [Table of contents](TOC-processing) | `toc` | The chapters or articles of each document, from its table of contents, with their page ranges: extraction reads the entries, destination finds the opening pages, alignment links the two. |
 
-The page-number stage runs twice: before the page-type stage, to give it page numbers as evidence, and after it,
-when the document boundaries and page types are known. All stages read and update one shared object, `MetakatIO`,
-described in [[Output formats]]. It starts from the batch and any supplied metadata ([[Input parsing]]), and is
-finally written as MetaKat JSON, MODS records and optionally an interactive PDF ([[Exporters]]).
+The page-number stage thus runs twice, before and after the page-type stage. All stages read and update one shared
+object, `MetakatIO`, described in [[Output formats]]. It starts from the batch and any supplied metadata
+([[Input parsing]]), and once the last stage is done, it is written as MetaKat JSON, MODS records and optionally an
+interactive PDF ([[Exporters]]).
 
 ## Core and bind engines
 
