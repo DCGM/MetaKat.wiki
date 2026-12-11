@@ -21,7 +21,7 @@ is built from. Besides what the manual contains, it describes each stage of the 
 datasets MetaKat is trained and evaluated on, with their annotation instructions.
 -->
 
-## What MetaKat is
+## Purpose and approach
 
 Scanning produces long, ordered runs of page images, usually with OCR text in ALTO XML beside them.
 Turning such a run into catalog records is mostly manual work: someone has to page through the scans,
