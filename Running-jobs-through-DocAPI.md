@@ -179,7 +179,8 @@ metadata file, wait, and download and unpack the result.
 ### With MetaKat installed
 
 MetaKat's submission script, `submit_job`, needs MetaKat with the DocAPI client, installed from a clone of the
-[MetaKat repository](https://github.com/DCGM/MetaKat), and takes a [batch directory](Preparing-input#the-batch-directory)
+[MetaKat repository](https://github.com/DCGM/MetaKat) at the release the service's workers run, such as the one from
+[Registering the engines](Deployment-guide#registering-the-engines), and takes a [batch directory](Preparing-input#the-batch-directory)
 as it is:
 
 ```bash
