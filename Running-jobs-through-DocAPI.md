@@ -178,9 +178,13 @@ metadata file, wait, and download and unpack the result.
 
 ### With MetaKat installed
 
-MetaKat's submission script, `submit_job`, takes a [batch directory](Preparing-input#the-batch-directory) as it is:
+MetaKat's submission script, `submit_job`, needs MetaKat with the DocAPI client, installed from a clone of the
+[MetaKat repository](https://github.com/DCGM/MetaKat), and takes a [batch directory](Preparing-input#the-batch-directory)
+as it is:
 
 ```bash
+pip install -e . "doc-api[client] @ git+https://github.com/DCGM/DocAPI.git"
+
 export DOCAPI_URL=https://metakat.smart.lib.cas.cz
 python -m metakat.worker.docapi.submit_job batch/ --engine monograph \
   --api-key-file ~/.config/metakat/docapi_key --result-dir result/
@@ -214,4 +218,6 @@ python -m doc_client.dummy_client \
 - `--meta-file`, the [metadata file](#the-metadata-file) written from the batch's JSON files, and `--engine-name` are
   optional.
 - Without `--result-dir`, the client only submits the job and does not wait for it.
+- The key is taken only from the command line, where other users of the machine can see it; on a shared machine
+  use `submit_job`.
 

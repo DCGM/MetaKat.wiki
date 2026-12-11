@@ -14,13 +14,13 @@ The examples use `https://metakat.example.org` for the address of the service.
 ## Starting DocAPI
 
 On the DocAPI machine, create a directory with this `compose.yml`, which runs DocAPI and its database and keeps their
-data under `/srv/docapi`:
+data under `/srv/docapi`, which Docker creates as root when it is missing; any other directory will do:
 
 ```yaml
 services:
   doc-api:
     image: ghcr.io/dcgm/doc-api:v1.7.0
-    ports: ["9999:9999"]
+    ports: ["127.0.0.1:9999:9999"]
     volumes: ["/srv/docapi/data:/app/doc_api_data"]
     env_file: .env
     environment:
@@ -56,8 +56,11 @@ chmod 600 .env
 docker compose up -d
 ```
 
-DocAPI serves plain HTTP on port 9999; put it behind your HTTPS reverse proxy at `APP_BASE_URL`, since every request
-carries a key. The service then answers to the administrator key:
+DocAPI serves plain HTTP on port 9999 of the machine's loopback; put it behind your HTTPS reverse proxy at
+`APP_BASE_URL`, since every request carries a key. To only try the service out on one machine, leave the proxy out
+and use `http://127.0.0.1:9999` for `APP_BASE_URL`, `API` and the worker's `API_URL`, with the worker on the host's
+network as [Reaching DocAPI](Deploying-the-worker#reaching-docapi) describes. The service then answers to the
+administrator key:
 
 ```bash
 API=https://metakat.example.org
@@ -68,8 +71,8 @@ curl -H "X-API-Key: $ADMIN_KEY" "$API/v1/me"
 ## Registering the engines
 
 The engines come from the engine registry in the MetaKat repository, which registers each engine in DocAPI with
-references to its models on Hugging Face; the workers download the models themselves. Run it on any machine with Python 3.12 that reaches the service, from the
-release your workers will run. The examples use `v1.3.1`; take the newest of the
+references to its models on Hugging Face; the workers download the models themselves. Run it on any machine with Python 3.12 or newer that
+reaches the service, from the release your workers will run. The examples use `v1.3.1`; take the newest of the
 [releases](https://github.com/DCGM/MetaKat/tags) and the same one for the worker image below:
 
 ```bash
@@ -82,7 +85,7 @@ DOCAPI_API_KEY=$ADMIN_KEY python -m metakat.engine_registry build --upload --act
 
 This registers the latest versions of `monograph`, `chapter` and `periodical`, which find the fields with YOLO
 detectors, and of the shared OCR, all active. A job that names no engine runs the default one, so make one engine the
-default:
+default, with the version just registered, which `GET $API/v1/engines` lists:
 
 ```bash
 curl -X PATCH "$API/v1/admin/engines/chapter/v1.12.0" -H "X-API-Key: $ADMIN_KEY" \
@@ -130,8 +133,11 @@ docker compose up -d
 docker compose logs -f worker
 ```
 
-The worker keeps its jobs, the models it downloads and its logs in `data/` on the host, where you can watch them. The plain image runs the engines registered above; for the `.vlm` engines use the `-vllm` image, `v1.3.1-vllm`,
-which is about 9 GB larger. More workers are more such directories, each with a key of its own.
+The worker keeps its jobs, the models it downloads and its logs in `data/` on the host, where you can watch them. Its
+log warns about unauthenticated requests to Hugging Face, which is harmless for the public models of the released
+engines; an `HF_TOKEN` in `.env` silences it and raises Hugging Face's rate limits. The plain image runs the engines
+registered above; for the `.vlm` engines use the `-vllm` image, `v1.3.1-vllm`, which takes 28 GB on disk against
+14 GB. More workers are more such directories, each with a key of its own.
 
 ## Trying it out
 
@@ -139,10 +145,12 @@ Clients get `user` keys, made the same way:
 
 ```bash
 curl -s -X POST "$API/v1/admin/keys" -H "X-API-Key: $ADMIN_KEY" -H "Content-Type: application/json" \
-     -d '{"label": "test-client", "role": "user"}' | jq -r .data.secret
+     -d '{"label": "test-client", "role": "user"}' | jq -r .data.secret > client.key
+chmod 600 client.key
 ```
 
-With such a key, send a small batch as [[Running jobs through DocAPI]] describes. The worker's log shows it being
+With such a key, send a small batch as [[Running jobs through DocAPI]] describes, for example with its
+[ready-made client](Running-jobs-through-DocAPI#ready-made-clients) and `--api-key-file client.key`. The worker's log shows it being
 processed, and the job ends `done` with its result ready to download.
 
 [[Deploying DocAPI]] and [[Deploying the worker]] describe what comes after: keys, engines, the job timeout, updates,

@@ -9,7 +9,7 @@ Every MetaKat release publishes two worker images, `ghcr.io/dcgm/metakat-worker`
 | Image | Runs |
 |---|---|
 | `vX.Y.Z` | The engines without a local Qwen model: `monograph`, `chapter`, `periodical`, and `monograph.openai.*` and `periodical.openai.*`, whose model is behind an API. |
-| `vX.Y.Z-vllm` | All engines, also those with a local Qwen model, which it serves with vLLM. It is about 9 GB larger. |
+| `vX.Y.Z-vllm` | All engines, also those with a local Qwen model, which it serves with vLLM. It takes 28 GB on disk, twice as much as the plain image. |
 
 The host needs Linux on x86-64, Docker Engine 28.3 or newer with Compose, an NVIDIA GPU, and the
 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
