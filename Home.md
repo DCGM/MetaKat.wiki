@@ -88,27 +88,22 @@ Chapters and articles that are already known are not used yet. How to send eithe
 
 ## What is new in MetaKat
 
-MetaKat automates the first pass over a whole scanning run, which until now has been left to people. Its methods,
-models and training data were developed for this purpose in the project, and they bring the following:
+MetaKat automates the extraction of structural and descriptive metadata from scans of books and periodicals, and
+delivers it as MODS records under the NDK rules, the form in which Czech libraries record their digitized documents.
+It thus fits into the existing digitization workflow: a cataloguer checks and corrects a proposal instead of paging
+through the scans and typing the metadata by hand. No other tool currently does this for the Czech digitization
+workflow. What MetaKat recognizes is listed in [What it recognizes](#what-it-recognizes) above. Its most distinctive
+parts are:
 
-- **The batch read as one sequence.** A page is not classified alone. One model reads the whole batch, each page by
-  its image, OCR text, layout and page number, and decides the type and side of every page and where each document
-  starts. This is how a bound year of a journal is split into its issues without a person paging through it.
-- **Pagination solved as a sequence.** Printed page numbers are checked against each other, so misread numbers are
-  corrected, missed ones recovered and unnumbered pages labelled under the NDK rules.
-- **A bibliographic hierarchy, not only fields.** From the title pages MetaKat reads names together with their
-  roles and which values belong together, and it binds the documents into monographs, multipart works, or a
-  periodical's titles, volumes and issues.
-- **A table of contents linked to the pages.** Entries are matched to the pages where chapters and articles open by a
-  constraint solver that resolves them together, anchored by the page references that are unambiguous. An entry
-  without a consistent page is left without one rather than guessed.
+- **Models tailored to Czech library collections.** The detectors, the page-type model and the fine-tuned
+  vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
+  prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published at
+  ICDAR 2025 ([[Publications]]).
+- **Pages judged in context.** One model reads the whole batch as a sequence of pages, each with its image, OCR text,
+  layout and page number, and decides together the type and side of every page and where each document starts. This
+  is how a bound year of a journal is split into its issues.
 - **Evidence for every value.** Even when a vision-language model reads a page, its answer is located among the
-  page's OCR words, so every value, read or inferred, can be traced to the scan and checked there.
-- **A catalogue record as a constraint.** A supplied ProArc record decides how the scan is divided, and a record that
-  does not match what is printed is reported instead of being silently accepted.
-- **Models and data of its own.** The detectors, the page-type model and the fine-tuned vision-language models are
-  trained on [[Datasets]] annotated in the project, from which BiblioPage has been published at ICDAR 2025
-  ([[Publications]]). The models run locally, so the pages need not leave the institution.
+  page's OCR words, so every value can be traced to the scan and checked there.
 
 <!-- pdf:only
 MetaKat is written in Python 3.12, which connects the parts: the data model of the result, the pipeline, its engines
