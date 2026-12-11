@@ -54,14 +54,14 @@ MetaKat is the outcome of research in the project, which designed its processing
   Each stage decides one part of the description and passes it on as evidence for the next, and every value keeps its
   trace to the printed page. The result is the full structural and bibliographic description of the run, in the form
   the libraries' systems take in.
-- **Processing in context.** MetaKat does not judge a page alone. It reads the batch as one sequence and decides
-  every page in the context of the pages around it and of what the earlier stages found. The types of the pages and
-  where each document starts, the page numbers of a whole document, and the links between a table of contents and
-  the pages it points to are each decided together, so that they stay consistent with each other.
 - **Building on existing metadata.** A batch can come with what is already known about it: a catalogue record from
   ProArc, or values a person has already checked. MetaKat keeps them, uses them to guide its own decisions and fills
   in what is missing. It also compares a catalogue record with what is printed in the scan and warns when they
   disagree, so that a record describing another scan is caught.
+- **Processing in context.** MetaKat does not judge a page alone. It reads the batch as one sequence and decides
+  every page in the context of the pages around it and of what the earlier stages found. The types of the pages and
+  where each document starts, the page numbers of a whole document, and the links between a table of contents and
+  the pages it points to are each decided together, so that they stay consistent with each other.
 - **Datasets and models for Czech collections.** The detectors, the page-type model and the fine-tuned
   vision-language models are trained on [[Datasets]] annotated in the project from Czech digital libraries, with
   prints from the 15th century to today, following the NDK rules. BiblioPage, the first of them, has been published
