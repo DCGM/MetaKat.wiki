@@ -1,11 +1,13 @@
 <!-- summarizes: metakat/README.md (overview, Pipeline components, Supplied annotations, Pipeline configuration, Installation, Tests) @ bb4fa8f -->
 
-This section describes how MetaKat works inside: the pipeline, what each stage decides and which engines implement
-it. It is written for developers and for anyone who needs to know why a result came out as it did. How to install,
-configure and run MetaKat is in the [[Deployment guide]]; what MetaKat reads and writes is in the [[User guide]].
+This section describes how MetaKat works inside: the pipeline, what each stage decides and the approaches it decides
+them by. It is written for developers and for anyone who needs to know why a result came out as it did. How to
+install, configure and run MetaKat is in the [[Deployment guide]]; what MetaKat reads and writes is in the
+[[User guide]].
 
-The pages here summarize. The data models, every decision rule and all engine options are documented in the READMEs
-next to the code, in the [MetaKat repository](https://github.com/DCGM/MetaKat), and each page links to its README.
+Each stage has a page of its own on the wiki, which describes its engines and links to the README next to its code
+in the [MetaKat repository](https://github.com/DCGM/MetaKat), where the data models, every decision rule and all
+engine options are documented.
 
 ## The pipeline
 
@@ -32,6 +34,35 @@ All stages read and update one shared object, `MetakatIO`, described in [[Output
 and any supplied metadata ([[Input parsing]]), and is finally written as MetaKat JSON, MODS records and optionally an
 interactive PDF ([[Exporters]]).
 
+## How the stages decide
+
+**Detection on the ALTO.** The base of reading the pages is a set of YOLO detectors, one trained for each task: page
+numbers, the fields of title pages, the entries of a table of contents and chapter headings. The text of a detected region comes from the
+page's ALTO, or, for page numbers, from a shared PERO OCR line reader that reads the region in the scan. Every value
+therefore keeps the page, the bounding box and the ALTO words it was read from, with a confidence.
+
+**Vision-language models.** The bibliographic and TOC stages can read the pages with a vision-language model instead:
+through an API with prompts developed for each kind of page, as the `openai` engines do with GPT-6 Luna, or with
+MetaKat's fine-tuned Qwen3.5 models running locally, as the `.vlm` engines do. They read more than a detector, such as
+names with their roles, parallel titles, reviewed works and which values belong together. A model answers with text,
+which MetaKat locates among the ALTO words, so that its values keep the same evidence.
+
+**Pages in context.** No page is judged alone. Page numbers read on single pages are checked against the whole
+document, whose sequence corrects misread numbers, recovers missed ones and gives unnumbered pages their labels under
+the NDK rules. Page types, sides and document starts are predicted by a model that reads the whole batch as a
+sequence of pages, each described by its image, its OCR text, its layout and its page number: a page between a title
+page and a table of contents is not a cover.
+
+**Hierarchy from the title pages.** The bibliographic stage reads each run of title pages as one record and decides
+from the records how the documents bind together: into monographs and the parts of a multipart monograph, or into a
+periodical's issues, volumes and title.
+
+**TOC alignment.** The TOC stage reads the table of contents and, separately, the headings or article openings on the
+other pages, and then links each entry to its first page. Entries whose printed page reference matches exactly one
+page number are anchors, which fix the offset between the printed and the physical numbering. A constraint solver
+resolves the other entries together, in TOC order, using each heading once and preferring an exact page-number
+match to a title match. An entry without a consistent page is left without one rather than guessed.
+
 ## Core and bind engines
 
 Every stage is a pair of engines:
@@ -42,6 +73,12 @@ Every stage is a pair of engines:
   readings into the right elements, creates the IDs that link every value to its position on the page, and keeps
   supplied values that are marked as known.
 
+<!-- pdf:only
+The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
+results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
+memory, so that the next stage, or a local VLM server, finds the GPU free.
+-->
+<!-- pdf:skip -->
 The core can therefore be replaced, for example a YOLO detector by a vision-language model, without changing how
 results are written. A stage's engines are loaded only while it runs and are then released, together with their GPU
 memory, so that the next stage, or a local VLM server, finds the GPU free. The engines of each stage:
@@ -52,6 +89,7 @@ memory, so that the next stage, or a local VLM server, finds the GPU free. The e
 | `page_type` | [`page_type_core_engine_context`](Page-type-processing#engine-context-classification-page_type_core_engine_context), [`page_type_core_engine_vit`](Page-type-processing#engine-vit-page_type_core_engine_vit) | `page_type_bind_engine_base` |
 | `biblio` | [`biblio_core_engine_yolo_monograph`, `…_periodical`](Bibliographic-processing#engine-yolo--alto), [`biblio_core_engine_vlm_prompts_monograph`, `…_periodical`](Bibliographic-processing#engine-vision-language-model) | [`biblio_bind_engine_monograph`, `biblio_bind_engine_periodical`](Bibliographic-processing#building-the-hierarchy) |
 | `toc` | [`toc_core_engine_pipeline`](TOC-processing#extraction-destination-and-alignment), composed of an extraction, a destination and an alignment engine | [`toc_bind_engine_base`, `toc_bind_engine_article`](TOC-processing#writing-the-result) |
+<!-- /pdf:skip -->
 
 ## Configuration
 
@@ -75,7 +113,6 @@ configuration's directory or, in the worker, against the downloaded engine, whic
 write and override configurations is described in the [[Configuration reference]].
 
 The final configuration is logged before processing, with all secrets, such as API keys and passwords, redacted.
-
 The engines MetaKat ships are defined in the [engine registry](https://github.com/DCGM/MetaKat/blob/main/engines/README.md), which pins
 every model by its Hugging Face tag and sha256 and by default registers each engine in DocAPI with references to them.
 
@@ -97,6 +134,7 @@ was imported from, or a person (see [Sources and provenance](Exporters#sources-a
 - The TOC stage does not yet take supplied chapters and articles into account.
 - The MODS export writes a field's annotated values and keeps what MetaKat read for it in provenance.
 
+<!-- pdf:skip -->
 ## Development
 
 MetaKat installs in tiers, from the bare data model to the full worker, so that each environment installs only what
@@ -114,9 +152,10 @@ pytest metakat/toc           # one stage
 Tests that need a model runtime, the PDF exporter or the worker need the corresponding tier. The development
 workflow is described in the [MetaKat README](https://github.com/DCGM/MetaKat/blob/main/metakat/README.md#tests).
 
+
 ## Pages of this section
 
-The pages that follow describe:
+Each part of MetaKat is described in detail on a page of its own:
 
 | Page | Content |
 |---|---|
@@ -128,3 +167,5 @@ The pages that follow describe:
 | [[Input parsing]] | The worker's metadata file and the reading of ProArc packages. |
 | [[Exporters]] | MODS export with provenance, value sources, and the interactive PDF. |
 | [[Configuration reference]] | The pipeline configuration, its paths and per-job overrides. |
+
+<!-- /pdf:skip -->
