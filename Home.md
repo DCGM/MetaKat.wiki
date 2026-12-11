@@ -86,6 +86,39 @@ A batch can come with what is already known about it, and MetaKat builds on that
 Chapters and articles that are already known are not used yet. How to send either kind of metadata is described in
 [[Preparing input]].
 
+## What is new in MetaKat
+
+MetaKat automates the first pass over a whole scanning run, which until now has been left to people. Its methods,
+models and training data were developed for this purpose in the project, and they bring the following:
+
+- **The batch read as one sequence.** A page is not classified alone. One model reads the whole batch, each page by
+  its image, OCR text, layout and page number, and decides the type and side of every page and where each document
+  starts. This is how a bound year of a journal is split into its issues without a person paging through it.
+- **Pagination solved as a sequence.** Printed page numbers are checked against each other, so misread numbers are
+  corrected, missed ones recovered and unnumbered pages labelled under the NDK rules.
+- **A bibliographic hierarchy, not only fields.** From the title pages MetaKat reads names together with their
+  roles and which values belong together, and it binds the documents into monographs, multipart works, or a
+  periodical's titles, volumes and issues.
+- **A table of contents linked to the pages.** Entries are matched to the pages where chapters and articles open by a
+  constraint solver that resolves them together, anchored by the page references that are unambiguous. An entry
+  without a consistent page is left without one rather than guessed.
+- **Evidence for every value.** Even when a vision-language model reads a page, its answer is located among the
+  page's OCR words, so every value, read or inferred, can be traced to the scan and checked there.
+- **A catalogue record as a constraint.** A supplied ProArc record decides how the scan is divided, and a record that
+  does not match what is printed is reported instead of being silently accepted.
+- **Models and data of its own.** The detectors, the page-type model and the fine-tuned vision-language models are
+  trained on [[Datasets]] annotated in the project, from which BiblioPage has been published at ICDAR 2025
+  ([[Publications]]). The models run locally, so the pages need not leave the institution.
+
+<!-- pdf:only
+MetaKat is written in Python 3.12, which connects the parts: the data model of the result, the pipeline, its engines
+and the worker. Established libraries do the generic work, such as PyTorch for the neural networks, Ultralytics for
+the detectors, OR-Tools for constraint solving and vLLM for serving the models. What is new is what MetaKat builds
+with them: the methods, the trained models and the datasets listed above. MetaKat is thus neither an information
+system assembled from known methods nor added functions of an existing application. It is a new, standalone system
+that also works with existing ones, such as ProArc and DocAPI, through their interfaces.
+-->
+
 ## How MetaKat is used
 
 MetaKat runs as a web service. A client application, or a script, sends the batch to the MetaKat API,
