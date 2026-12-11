@@ -3,7 +3,7 @@ only the few in the [quick start](Deployment-guide) and changes the others when 
 here, such as connection pools, mail rate limits and subject templates, secret masking and the texts of error
 messages, are listed with their defaults and descriptions in DocAPI's
 [`.env_example`](https://github.com/DCGM/DocAPI/blob/v1.7.0/doc_api/.env_example) and the worker's
-[`.env.example`](https://github.com/DCGM/MetaKat/blob/v1.4.0/metakat/worker/docapi/docker/.env.example).
+[`.env.example`](https://github.com/DCGM/MetaKat/blob/v1.4.1/metakat/worker/docapi/docker/.env.example).
 
 ## DocAPI
 
