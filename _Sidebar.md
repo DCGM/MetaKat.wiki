@@ -1,5 +1,7 @@
 **[[Home]]**
 
+**[Manual (PDF)](https://github.com/DCGM/MetaKat/blob/main/docs/manual/MetaKat-manual.pdf)**
+
 **[[User guide]]**
 - [[Preparing input]]
 - [[Running jobs through DocAPI]]

@@ -1,3 +1,8 @@
+<!-- pdf:skip -->
+The user guide and the technical documentation are also available as one PDF, the
+[MetaKat manual](https://github.com/DCGM/MetaKat/blob/main/docs/manual/MetaKat-manual.pdf), built from this wiki.
+<!-- /pdf:skip -->
+
 In the digitization of books and periodicals, MetaKat reads their scans and describes them: it finds where each
 document begins and ends, what every page is, the documents' bibliographic metadata, and how the table of contents
 maps onto the pages. Its output is structured, catalog-ready metadata.
