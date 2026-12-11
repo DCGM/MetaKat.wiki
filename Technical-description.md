@@ -5,9 +5,18 @@ them by. It is written for developers and for anyone who needs to know why a res
 install, configure and run MetaKat is in the [[Deployment guide]]; what MetaKat reads and writes is in the
 [[User guide]].
 
-Each stage has a page of its own on the wiki, which describes its engines and links to the README next to its code
-in the [MetaKat repository](https://github.com/DCGM/MetaKat), where the data models, every decision rule and all
-engine options are documented.
+<!-- pdf:only
+This chapter gives an overview, enough to follow a result back to how it was made. The online wiki describes every
+part of MetaKat in more detail, and the READMEs next to the code in the
+[MetaKat repository](https://github.com/DCGM/MetaKat) document the data models, every decision rule and all engine
+options.
+-->
+<!-- pdf:skip -->
+This page gives an overview, enough to follow a result back to how it was made. The pages of this section describe
+every part of MetaKat in more detail, and the READMEs next to the code in the
+[MetaKat repository](https://github.com/DCGM/MetaKat) document the data models, every decision rule and all engine
+options.
+<!-- /pdf:skip -->
 
 ## The pipeline
 
